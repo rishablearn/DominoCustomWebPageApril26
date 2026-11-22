@@ -1,7 +1,7 @@
 '===========================================================================
 ' LoginAuditLib.lss  -  Script Library "LoginAuditLib"
 '
-' Version  : 3.2.0
+' Version  : 4.0.0
 ' Requires : HCL Domino 12.0.1+ (developed against Domino 14 class docs)
 '
 ' PURPOSE
@@ -9,7 +9,10 @@
 ' Shared configuration and helper functions for the login-audit agents:
 '   LoginLanding, Heartbeat, GetLoginHistory, NotMe, PurgeLoginAudit
 '
-' DEPLOY: LoginAUDIT.NSF -> Shared Code -> Script Libraries -> New
+' HOST   : the database the installer targets - domcfg.nsf (default, no extra
+'          database) or a dedicated loginaudit.nsf.  No code depends on the
+'          host's file name; URLs are built from NotesDatabase.FilePath.
+' DEPLOY: <host>.nsf -> Shared Code -> Script Libraries -> New
 '         Name: LoginAuditLib   (exact), language LotusScript,
 '         paste this whole file, save.  Every agent starts with:
 '             Use "LoginAuditLib"
@@ -159,6 +162,29 @@ Function GetParamFromString(ByVal src As String, ByVal paramName As String) As S
             End If
         End If
     Next i
+End Function
+
+' True if the query string contains the argument (with or without "=value"),
+' e.g. HasQueryArg(web, "login") for ...?OpenAgent&next=/verse&Login
+Function HasQueryArg(web As NotesDocument, ByVal argName As String) As Boolean
+    Dim pairs As Variant
+    Dim i     As Integer
+    Dim k     As String
+    HasQueryArg = False
+    pairs = Split(GetCgi(web, "Query_String"), "&")
+    For i = 0 To UBound(pairs)
+        k = CStr(pairs(i))
+        If InStr(k, "=") > 0 Then k = Left$(k, InStr(k, "=") - 1)
+        If LCase$(Trim$(k)) = LCase$(argName) Then
+            HasQueryArg = True
+            Exit Function
+        End If
+    Next i
+End Function
+
+' URL path of a database, e.g. "/domcfg.nsf" or "/apps/loginaudit.nsf".
+Function DbUrlPath(db As NotesDatabase) As String
+    DbUrlPath = "/" & Replace(Replace(db.FilePath, "\", "/"), " ", "%20")
 End Function
 
 ' Query-string parameter of the current request.
@@ -495,7 +521,7 @@ Sub SendNotMeNotice(db As NotesDatabase, ByVal userName As String, ByVal ip As S
     Call rt.AppendText("User      : " & userName & Chr$(10))
     Call rt.AppendText("Sign-in   : " & whenUtc & " UTC from " & ip & Chr$(10))
     Call rt.AppendText("Event UNID: " & unid & Chr$(10) & Chr$(10))
-    Call rt.AppendText("Review it in LOGINAUDIT.NSF, view (NotMeReports).")
+    Call rt.AppendText("Review it in " & db.FilePath & ", view (NotMeReports).")
     memo.SaveMessageOnSend = False
     Call memo.Send(False)
 End Sub

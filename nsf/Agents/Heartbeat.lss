@@ -1,7 +1,7 @@
 '===========================================================================
-' Heartbeat.lss  -  Agent "Heartbeat"  (LOGINAUDIT.NSF)
+' Heartbeat.lss  -  Agent "Heartbeat"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 3.2.0
+' Version  : 4.0.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -16,7 +16,7 @@
 ' Verse 3.2.7 documents no always-on background extension point, so a login
 ' that never had a heartbeat shows duration "not measured" - never a guess.
 '
-' REQUEST   POST or GET  /loginaudit.nsf/Heartbeat?OpenAgent[&end=1]
+' REQUEST   POST or GET  /<host>.nsf/Heartbeat?OpenAgent[&end=1]
 '           Header required:  X-Requested-With: LoginAudit
 '           (blocks cross-site form posts; a browser cannot set this header
 '            cross-origin without a CORS preflight that Domino will not grant)

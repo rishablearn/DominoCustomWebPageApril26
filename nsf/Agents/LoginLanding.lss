@@ -1,14 +1,20 @@
 '===========================================================================
-' LoginLanding.lss  -  Agent "LoginLanding"  (LOGINAUDIT.NSF)
+' LoginLanding.lss  -  Agent "LoginLanding"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 3.2.0
+' Version  : 4.0.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
 ' ------------
-' The login form sends the browser here AFTER Domino has authenticated the
-' user (RedirectTo = /loginaudit.nsf/LoginLanding?OpenAgent&next=/verse).
-' Because the request only reaches this agent with a valid session:
+' The browser arrives here AFTER Domino has authenticated the user, in one of
+' two ways (works with ANY login form):
+'   a) the login form's RedirectTo points here
+'      (RedirectTo = /domcfg.nsf/LoginLanding?OpenAgent&next=/verse), set by
+'      domcfg/loginaudit-hook.js, a RedirectTo formula, or the branded page;
+'   b) the user's entry URL is this agent.  An anonymous request is sent back
+'      to this same URL with &Login appended, so Domino shows whatever login
+'      form is configured and returns here after sign-in (FORCE_LOGIN).
+' Because only an authenticated request is recorded:
 '   * the user identity is the server-verified Remote_User (not a POSTed name)
 '   * a record means a SUCCESSFUL login (failed logins never get here)
 ' The agent writes one LoginEvent document (server time, IP, parsed
@@ -24,9 +30,10 @@
 '   Sign with                : service ID that is a member of LocalDomainAdmins
 '
 ' TEST (authenticated browser):
-'   https://<server>/loginaudit.nsf/LoginLanding?OpenAgent&next=/verse
+'   https://<server>/<host>.nsf/LoginLanding?OpenAgent&next=/verse
 '   -> 302 to /verse, one new LoginEvent document.
-'   Anonymous / no session -> redirect only, nothing recorded.
+'   Anonymous / no session -> redirect to the same URL + &Login (Domino login
+'   prompt), nothing recorded; with FORCE_LOGIN = False: redirect to next.
 '===========================================================================
 Option Public
 Option Declare
@@ -34,6 +41,8 @@ Use "LoginAuditLib"
 
 Const DIAG_MODE = False   ' True: show identity/IP diagnostics instead of redirecting
                           ' (testing only; shows the caller's OWN request data)
+Const FORCE_LOGIN = True  ' anonymous request -> same URL + &Login, so Domino prompts with
+                          ' the configured login form and returns here after sign-in
 
 Sub Initialize()
     Dim session As New NotesSession
@@ -50,6 +59,13 @@ Sub Initialize()
     If DIAG_MODE Then
         Call PrintDiagnostics(session, web, nextUrl)
         Exit Sub
+    End If
+
+    If FORCE_LOGIN Then
+        If GetCaller(web, session) = "" And Not HasQueryArg(web, "login") Then
+            Call SendRedirect(SelfLoginUrl(db, web))
+            Exit Sub
+        End If
     End If
 
     Call RecordLogin(session, db, web, nextUrl)
@@ -177,6 +193,16 @@ Function BoolFlag(ByVal b As Boolean) As String
     End If
 End Function
 
+' This agent's own URL with the original query string and &Login appended.
+' Only the query string comes from the request; it is stripped of control
+' characters and capped, and the path is our own, so this is no open redirect.
+Function SelfLoginUrl(db As NotesDatabase, web As NotesDocument) As String
+    Dim qs As String
+    qs = CleanText(GetCgi(web, "Query_String"), 600)
+    If qs = "" Then qs = "OpenAgent"
+    SelfLoginUrl = DbUrlPath(db) & "/LoginLanding?" & qs & "&Login"
+End Function
+
 Sub SendRedirect(ByVal url As String)
     If url = "" Then url = DEFAULT_NEXT
     Print "Cache-Control: no-store"
@@ -203,4 +229,6 @@ Sub PrintDiagnostics(session As NotesSession, web As NotesDocument, ByVal nextUr
     Print "User-Agent            : " & CleanText(GetCgi(web, "HTTP_USER_AGENT"), 300)
     Print "next (validated)      : " & nextUrl
     Print "HTTPS                 : " & GetCgi(web, "HTTPS")
+    Print "Database URL path     : " & DbUrlPath(session.CurrentDatabase)
+    Print "Self login URL        : " & SelfLoginUrl(session.CurrentDatabase, web)
 End Sub

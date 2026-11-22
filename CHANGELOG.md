@@ -4,6 +4,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-11-22
+
+### Changed (breaking)
+- **Login tracking is independent of the login page and lives in `domcfg.nsf` by default.** The installer's default target is now `TARGET_FILE = "domcfg.nsf"`, `INSTALL_MODE = "UPDATE"`. For `domcfg.nsf` it never creates the database, never changes its title, `-Default-` or `Anonymous`, and only adds or raises `SIGNER_ID` and `REVIEW_GROUP` to Editor; `NEW` is refused. A dedicated `loginaudit.nsf` still works as before (set `TARGET_FILE`). `CHECK` and the final report show the `-Default-` / `Anonymous` levels with a warning when they are too low.
+- Default landing URL is `/domcfg.nsf/LoginLanding?OpenAgent` (branded page, hook, Verse link). Upgrading from 3.x: Deployment.md section 3.3.
+- Agents and viewer no longer assume a database name: URLs come from `NotesDatabase.FilePath` (`DbUrlPath`) and the viewer's own location; the "not me" mail names the actual database.
+
+### Added
+- `domcfg/loginaudit-hook.js`: one `<script>` line connects **any** login form (template `$$LoginUserForm`, pass-thru HTML, third-party page). Rewrites `RedirectTo` on `?Login` forms, adds the field if missing, keeps the original target (form value, `?RedirectTo=`, or the protected URL Domino served the form at), drops external targets. Configurable with `data-*` attributes or `window.LoginAuditHookConfig`.
+- `LoginLanding`: `FORCE_LOGIN` (default on). An anonymous request is redirected to the same URL with `&Login`, so the entry URL `/domcfg.nsf/LoginLanding?OpenAgent&next=/verse` records logins without changing the login form; loop-safe. `DIAG_MODE` shows the database URL path and the self login URL.
+- Deployment.md section 6: four ways to connect a login form (entry URL, hook, `RedirectTo` formula, branded page); new tests 20-24 and troubleshooting rows.
+- `tools/build_login_page.py`: builds `domcfg/DominoEmbeddedForm.min.html` (indentation and comments removed, lines never joined; checks ids, script blocks, multi-line template literals and, with Node, JavaScript syntax). `bump-version.sh` runs it and versions the hook.
+
+### Changed (login page performance)
+- No external requests: the Google Fonts stylesheet and preconnects were removed (system font stack, Inter if installed locally).
+- The card's `backdrop-filter` blur is applied only when `effects.glassMorphism` is `true` (the setting was ignored and the blur always on).
+- Debug `console.log` calls removed (one ran on every keystroke).
+- Unused dark-theme CSS rules removed; config text is no longer written with `innerHTML` (logo fallback, split-layout tagline).
+- The page uses the protected URL it is served at as the post-login target when no `RedirectTo` is given (previously always `defaultNext`).
+- Deployable build is 35% smaller (185 KB source -> 120 KB `.min.html`).
+
+### Fixed
+- Logo `<img src="">` fired an `onerror` after the script had replaced it (console `TypeError`); the empty `src` is gone and the handler is null-safe.
+
 ## [3.2.0] - 2026-10-29
 
 ### Changed

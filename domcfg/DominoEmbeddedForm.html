@@ -67,10 +67,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
     
     <title>Secure Login - HCL Domino</title>
     
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- No external fonts: system font stack (Inter is used if installed locally) -->
     
     <!-- ========== EMBEDDED CONFIGURATION ========== -->
     <script>
@@ -83,8 +80,8 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
      */
     const DominoLoginConfig = {
         // Version info - displayed at bottom of page
-        version: "3.2.0",
-        versionDate: "2026-10-29",
+        version: "4.0.0",
+        versionDate: "2026-11-22",
         
         branding: {
             companyName: "Your Company Name",
@@ -200,7 +197,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             enableTranslations: true,            // Multi-language support
             enableCaptcha: true,                 // CAPTCHA verification
             enableMFA: false,                    // TOTP multi-factor authentication (Domino 12.0.1+)
-            enableLoginAudit: true               // Record successful logins via LoginLanding agent (loginaudit.nsf)
+            enableLoginAudit: true               // Record successful logins via the LoginLanding agent (domcfg.nsf)
         },
 
         // =====================================================================
@@ -247,11 +244,13 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         //   authenticated the user it redirects to the LoginLanding agent
         //   (RedirectTo is rewritten below).  That agent identifies the user
         //   from the server session, records IP / time / browser / access
-        //   source in loginaudit.nsf, then redirects to "next".
+        //   source in the host database (domcfg.nsf), then redirects to "next".
         //   Failed logins never reach the agent, so only successful logins
         //   are recorded.
         //
-        // PREREQUISITES: loginaudit.nsf + agents deployed (Deployment.md)
+        // PREREQUISITES: tracking design installed in domcfg.nsf (Deployment.md).
+        //   The same mechanism works for ANY login form via domcfg/loginaudit-hook.js;
+        //   this page has it built in, so it does not need the hook.
         //
         // landingUrl : agent URL, server-relative, must contain ?OpenAgent
         // defaultNext: where users go when the login page had no RedirectTo
@@ -259,7 +258,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         // =====================================================================
         loginAudit: {
             enable: true,
-            landingUrl: "/loginaudit.nsf/LoginLanding?OpenAgent",
+            landingUrl: "/domcfg.nsf/LoginLanding?OpenAgent",   // "/loginaudit.nsf/..." for a dedicated database
             defaultNext: "/verse"
         },
 
@@ -811,19 +810,10 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         opacity: 0.15;
     }
     
-    [data-theme="dark"] .bg-pattern {
-        opacity: 0.1;
-    }
-    
     [data-theme="dark"] .login-card {
         background: rgba(30, 30, 46, 0.95);
         border: 1px solid rgba(255, 255, 255, 0.1);
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-    
-    [data-theme="dark"] .card-header {
-        background: linear-gradient(135deg, rgba(0, 102, 204, 0.3), rgba(0, 82, 163, 0.3));
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     
     [data-theme="dark"] .form-input {
@@ -987,28 +977,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         color: #a1a1aa;
     }
     
-    /* Dark mode: Company branding */
-    [data-theme="dark"] .company-name {
-        color: #f4f4f5;
-    }
-    
-    [data-theme="dark"] .company-tagline {
-        color: #a1a1aa;
-    }
-    
-    /* Dark mode: Remember me and options */
-    [data-theme="dark"] .form-check-label {
-        color: #a1a1aa;
-    }
-    
-    [data-theme="dark"] .forgot-link {
-        color: #60a5fa;
-    }
-    
-    [data-theme="dark"] .forgot-link:hover {
-        color: #93c5fd;
-    }
-    
     /* Dark mode: Submit button disabled */
     [data-theme="dark"] .submit-btn:disabled {
         background: #3f3f46;
@@ -1035,10 +1003,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         color: #e4e4e7;
     }
     
-    [data-theme="dark"] .captcha-instruction {
-        color: #a1a1aa;
-    }
-    
     [data-theme="dark"] .captcha-question {
         background: rgba(255, 255, 255, 0.1);
         color: #e4e4e7;
@@ -1060,11 +1024,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         color: #a1a1aa;
     }
     
-    /* Dark mode: Security notice */
-    [data-theme="dark"] .security-text {
-        color: #a1a1aa;
-    }
-    
     /* Dark mode: Session warning */
     [data-theme="dark"] .session-warning {
         background: rgba(30, 30, 46, 0.98);
@@ -1079,12 +1038,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         color: #a1a1aa;
     }
     
-    /* Dark mode: Offline indicator */
-    [data-theme="dark"] .offline-indicator {
-        background: rgba(239, 68, 68, 0.2);
-        color: #fca5a5;
-    }
-    
     /* Dark mode: Input error text */
     [data-theme="dark"] .input-error-text {
         color: #fca5a5;
@@ -1093,10 +1046,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
     /* Dark mode: Footer text */
     [data-theme="dark"] .footer-text {
         color: rgba(255, 255, 255, 0.6);
-    }
-    
-    [data-theme="dark"] .footer-link {
-        color: rgba(255, 255, 255, 0.8);
     }
     
     @media (prefers-reduced-motion: reduce) {
@@ -1115,14 +1064,14 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
     }
     
     /* Smooth theme transition */
-    html, body, .login-card, .card-header, .form-input, .submit-btn, 
+    html, body, .login-card, .form-input, .submit-btn, 
     .quick-link, .security-notice, .login-footer, .top-bar-btn, .captcha-container,
     .error-container, .background-layer, .domino-badge, .version-info {
         transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
     }
     
     body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
         /* dvh accounts for mobile browser chrome */
         min-height: 100vh;
         min-height: 100dvh;
@@ -1186,12 +1135,12 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         border-radius: var(--card-border-radius);
         padding: 48px;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        backdrop-filter: blur(20px);
         border: 1px solid rgba(255, 255, 255, 0.2);
         transition: transform var(--animation-duration) var(--animation-easing);
     }
     
     .login-card:hover { transform: translateY(-2px); }
+    body.glass .login-card { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
     
     .logo-section { text-align: center; margin-bottom: 24px; }
     .company-logo { max-width: 200px; max-height: 80px; object-fit: contain; }
@@ -1653,7 +1602,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
     /* ===== MFA / TOTP Step ===== */
     .mfa-step { display: none; padding: 8px 0 4px; }
     .mfa-step.visible { display: block; }
-    .credentials-step.hidden { display: none; }
     .mfa-header { text-align: center; margin-bottom: 20px; }
     .mfa-icon-ring { font-size: 2.5rem; line-height: 1; margin-bottom: 10px; }
     .mfa-title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin: 0 0 6px; }
@@ -1964,7 +1912,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         <!-- Branding shown only in split layout mode -->
         <div class="split-panel-brand" id="splitPanelBrand" aria-hidden="true">
             <div class="sp-logo-wrap" id="spLogoWrap">
-                <img id="spLogo" src="" alt="" class="sp-logo">
+                <img id="spLogo" alt="" class="sp-logo">
             </div>
             <div class="sp-divider"></div>
             <div class="sp-name" id="spName">Your Organisation</div>
@@ -1984,8 +1932,8 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         <div class="login-card">
             <!-- Logo -->
             <div class="logo-section" id="logoSection">
-                <img src="" alt="Company Logo" id="companyLogo" class="company-logo" 
-                     onerror="this.parentElement.style.display='none';">
+                <img alt="Company Logo" id="companyLogo" class="company-logo"
+                     onerror="if (this.parentElement) this.parentElement.style.display='none';">
             </div>
             
             <!-- Welcome Text -->
@@ -2312,8 +2260,8 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                 <strong>HCL Domino</strong>
             </div>
             <div class="version-info" id="versionInfo">
-                <span>Version <span id="versionNumber">3.2.0</span></span>
-                <span class="version-date" id="versionDate">2026-10-29</span>
+                <span>Version <span id="versionNumber">4.0.0</span></span>
+                <span class="version-date" id="versionDate">2026-11-22</span>
             </div>
         </footer>
     </div>
@@ -2337,7 +2285,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             } else {
                 delete document.body.dataset.layout;
             }
-            console.log('[Layout] style:', style);
         }
 
         function applyConfig() {
@@ -2360,14 +2307,9 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                         if (c.branding.logoMaxWidth) logo.style.maxWidth = c.branding.logoMaxWidth + 'px';
                         logoSection.style.display = 'block';
                         // Hide logo section if image fails to load
-                        logo.onerror = function() {
-                            logoSection.innerHTML = '<div class="logo-text-fallback">' + (c.branding.companyName || 'Your Organization') + '</div>';
-                            logoSection.style.display = 'block';
-                            console.warn('Logo failed to load:', c.branding.logoUrl);
-                        };
+                        logo.onerror = function() { logoFallback(logoSection, c); };
                     } else {
-                        logoSection.innerHTML = '<div class="logo-text-fallback">' + (c.branding.companyName || 'Your Organization') + '</div>';
-                        logoSection.style.display = 'block';
+                        logoFallback(logoSection, c);
                     }
                 }
                 
@@ -2381,10 +2323,14 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                 var spLogoWrap = document.getElementById('spLogoWrap');
                 if (spName && c.branding.companyName) spName.textContent = c.branding.companyName;
                 if (spTagline) {
-                    spTagline.innerHTML = (c.branding.welcomeTitle || '') +
-                        (c.branding.welcomeSubtitle
-                            ? '<br><small style="opacity:0.82;font-size:0.88em;">' + c.branding.welcomeSubtitle + '</small>'
-                            : '');
+                    spTagline.textContent = c.branding.welcomeTitle || '';
+                    if (c.branding.welcomeSubtitle) {
+                        var small = document.createElement('small');
+                        small.style.cssText = 'opacity:0.82;font-size:0.88em;';
+                        small.textContent = c.branding.welcomeSubtitle;
+                        spTagline.appendChild(document.createElement('br'));
+                        spTagline.appendChild(small);
+                    }
                 }
                 if (spLogo && spLogoWrap && c.branding.logoUrl && c.branding.logoUrl.trim() !== '') {
                     spLogo.src = c.branding.logoUrl;
@@ -2459,7 +2405,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                 const redirect = document.getElementById('RedirectTo');
                 if (redirect) {
                     const urlParams = new URLSearchParams(window.location.search);
-                    const requested = urlParams.get('RedirectTo') || c.domino.defaultRedirectTo || '/';
+                    const requested = urlParams.get('RedirectTo') || protectedUrl() || c.domino.defaultRedirectTo || '/';
                     redirect.value = (c.features?.enableLoginAudit && c.loginAudit?.enable)
                         ? buildLandingUrl(c, requested)
                         : requested;
@@ -2474,6 +2420,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             }
             
             // Effects
+            if (c.effects && c.effects.glassMorphism) document.body.classList.add('glass');
             if (c.effects && !c.effects.backgroundAnimation) {
                 document.querySelectorAll('.bg-shape').forEach(s => s.style.display = 'none');
             }
@@ -2493,6 +2440,15 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             }
         }
         
+        function logoFallback(section, c) {
+            var div = document.createElement('div');
+            div.className = 'logo-text-fallback';
+            div.textContent = c.branding.companyName || 'Your Organization';
+            section.textContent = '';
+            section.appendChild(div);
+            section.style.display = 'block';
+        }
+
         function setCSS(prop, val) { if (val) document.documentElement.style.setProperty(prop, val); }
         function setText(id, text) { const el = document.getElementById(id); if (el && text) el.textContent = text; }
         function setLabelText(id, text) { const el = document.getElementById(id); if (el && text) { const span = el.querySelector('span'); if (span) span.textContent = text; } }
@@ -2592,11 +2548,8 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                 return;
             }
             
-            console.log('[LoginForm] Validation initialized, CAPTCHA enabled:', c.features?.enableCaptcha);
-            
             // Single unified submit handler
             form.addEventListener('submit', function(e) {
-                console.log('[LoginForm] Submit triggered, MFA active:', _mfaActive);
                 clearAllErrors();
 
                 if (_mfaActive) {
@@ -2837,8 +2790,15 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                 return (path.charAt(0) === '/' && path.charAt(1) !== '/') ? path : '';
             } catch (e) { return ''; }
         }
+        // Domino serves the login form AT the protected URL (e.g. /mail/jdoe.nsf), so the
+        // address itself is the target unless it is a ?Login / ?Logout URL.
+        function protectedUrl() {
+            const p = window.location.pathname + window.location.search;
+            return /[?&](login|logout)(?:[&=]|$)/i.test(p) || /\$\$login/i.test(p) || p === '/' ? '' : p;
+        }
         function buildLandingUrl(c, requested) {
-            const base = c.loginAudit.landingUrl || '/loginaudit.nsf/LoginLanding?OpenAgent';
+            const base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
+            if (/loginlanding/i.test(requested)) return requested;
             let next = auditNext(requested);
             if (!next || next === '/') next = c.loginAudit.defaultNext || '';
             return next ? base + '&next=' + encodeURIComponent(next) : base;
@@ -3438,10 +3398,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
 
             submitBtn.disabled = !allValid;
 
-            console.log('[Validation] Username:', usernameValid, 'Password:', passwordValid,
-                        'captcha.type:', c.captcha?.type || 'math',
-                        '=> Submit enabled:', allValid);
-
             return allValid;
         }
         
@@ -3461,7 +3417,6 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             // Initial validation
             validateFormRealtime();
             
-            console.log('[Validation] Real-time validation setup complete');
         }
         
         // =====================================================================

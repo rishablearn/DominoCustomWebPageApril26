@@ -1,23 +1,27 @@
 '==============================================================================
 ' Agent 0 : Installer (DXL)        RUN ONCE, FROM A NOTES CLIENT, AS AN ADMIN
-' Project : HCL Domino Custom Login Page + Login Activity (loginaudit.nsf)
+' Project : HCL Domino Login Tracking + Login Activity (host: domcfg.nsf or loginaudit.nsf)
 ' Pattern : same installer pattern as DominoPasswordReset-March2026 (NotesDXLImporter)
 ' Where   : paste into a NEW agent in ANY scratch database (for example a blank
 '           database on your workstation). Trigger = Actions menu, Target = None.
-'           It is NOT part of loginaudit.nsf. Delete it after use.
+'           It is NOT part of the host database. Delete it after use.
 ' Needs   : only a Notes client and the repository folder. NO external tools:
 '           everything runs in LotusScript. Files are read from THIS workstation's
 '           disk (REPO_FOLDER), never from the server.
-' Does    : 1. creates loginaudit.nsf (or, if you allow it, updates an existing one)
-'           2. sets the ACL on a NEW database only (Deployment.md section 3)
+' Does    : 1. HOST = domcfg.nsf (default): imports the tracking design into the EXISTING
+'              domcfg.nsf. Never creates it, never changes its title, never changes
+'              -Default- or Anonymous; only ADDS or raises the signer and reviewer ACL entries.
+'              HOST = any other file (e.g. loginaudit.nsf): creates it (NEW) or updates it.
+'           2. dedicated database: sets the full ACL on a NEW database (Deployment.md section 3)
 '           3. imports the design in stages and writes a log file per stage
 '              nsf\Forms\*.form, nsf\Views\*.view   (stage 1)
-'              nsf\ScriptLibraries\*.lss, nsf\Agents\*.lss   (stage 2)                   (stage 2)
+'              nsf\ScriptLibraries\*.lss, nsf\Agents\*.lss   (stage 2)
 '                 DXL for the code is BUILT HERE from the .lss files, so the .lss
 '                 files stay the single source of truth for all code.
 '           The file list and the library order come from nsf\MANIFEST.txt.
-' It never touches names.nsf or domcfg.nsf. It does NOT import the login page
-' (domcfg\, Deployment.md section 2) or the Verse viewer file resource (Deployment.md section 6).
+' It never touches names.nsf, never imports documents and never changes any login form.
+' It does NOT import the file resources loginaudit-hook.js and LoginActivityViewer.html
+' (Deployment.md section 5).
 ' STATUS  : the pattern is the one used in DominoPasswordReset-March2026; THIS file has
 '           not been run against a Domino server yet. Use a non-production server first.
 ' Every <PLACEHOLDER> below MUST be replaced. The agent refuses to run otherwise.
@@ -30,13 +34,13 @@ Option Declare
 '(Declarations)
 ' ---- DEPLOYMENT SETTINGS: you provide these -------------------------------
 Const TARGET_SERVER = "<TARGET_SERVER>"          ' server to create the NSF on; the word LOCAL = this workstation
-Const TARGET_FILE = "loginaudit.nsf"             ' path/file name on that server, e.g. apps\loginaudit.nsf
-Const TARGET_TITLE = "Login Audit"
+Const TARGET_FILE = "domcfg.nsf"                 ' HOST database: domcfg.nsf (recommended, no extra database; must already exist: UPDATE or CHECK) or a dedicated file such as loginaudit.nsf or apps\loginaudit.nsf
+Const TARGET_TITLE = "Login Audit"               ' title of a DEDICATED database only; domcfg.nsf keeps its own title
 Const REPO_FOLDER = "<REPO_FOLDER_PATH>"         ' repository root (the folder that CONTAINS the nsf folder), AS SEEN BY THIS WORKSTATION, e.g. C:\Temp\DominoCustomWebPage or /Users/<you>/CascadeProjects/DominoCustomWebPageApril26
 Const SIGNER_ID = "<SIGNER_ID>"                  ' service ID that signs the app (Editor, new DB only). MUST be a member of REVIEW_GROUP (Readers fields apply to agents)
 Const REVIEW_GROUP = "LocalDomainAdmins"         ' Editor; reviews "not me" reports; must equal READER_ADMIN_GROUP in LoginAuditLib.lss
 Const SERVER_GROUP = "LocalDomainServers"        ' Manager (new DB only)
-Const INSTALL_MODE = "NEW"                       ' NEW = create the database (stops if it exists) | UPDATE = import into the EXISTING database (stops if it is not found; same-named design REPLACED; ACL not changed) | CHECK = change nothing, show which database was found and what it contains
+Const INSTALL_MODE = "UPDATE"                    ' domcfg.nsf: UPDATE or CHECK (ACL: signer + REVIEW_GROUP added/raised to Editor, nothing else). Dedicated database: NEW = create the database (stops if it exists) | UPDATE = import into the EXISTING database (stops if it is not found; same-named design REPLACED; ACL not changed) | CHECK = change nothing, show which database was found and what it contains
 Const APPLY_ACL = False                          ' False = the ACL is set only on a NEW database. True = also apply it (idempotent) to the EXISTING database in UPDATE mode, e.g. after a failed first run
 Const INSTALL_DESIGN = True                      ' stage 1: forms + views
 Const INSTALL_CODE = True                        ' stage 2: script libraries + agents. False = paste the .lss code by hand
@@ -44,10 +48,11 @@ Const AGENTS_UNRESTRICTED = False                ' False = restricted agents (De
 ' ---------------------------------------------------------------------------
 
 Const MANIFEST_REL = "MANIFEST.txt"
-Const INSTALLER_VERSION = "3.2.0"                 ' this installer's version; must equal the ' Version header of nsf\ScriptLibraries\LoginAuditLib.lss or the install stops
+Const INSTALLER_VERSION = "4.0.0"                 ' this installer's version; must equal the ' Version header of nsf\ScriptLibraries\LoginAuditLib.lss or the install stops
 Dim gVersion As String        ' read from the LoginAuditLib.lss header (single source of the version number)
 Dim gRoot As String           ' REPO_FOLDER with a trailing path separator
 Dim gSep As String            ' path separator used by REPO_FOLDER
+Dim gShared As Boolean        ' True when the host is domcfg.nsf: additive ACL only, title kept, never created
 
 Sub Initialize
 	On Error GoTo EH
@@ -102,7 +107,7 @@ Sub Initialize
 			Exit Sub
 		End If
 		okVerify = VerifyInstall(session, srv, probe.FilePath, True, True, report)
-		Messagebox "CHECK ONLY - nothing was changed." & Chr$(10) & Chr$(10) & DescribeDb(probe) & Chr$(10) & Chr$(10) & report, , "Installer"
+		Messagebox "CHECK ONLY - nothing was changed." & Chr$(10) & Chr$(10) & DescribeDb(probe) & Chr$(10) & AclSummary(probe) & Chr$(10) & Chr$(10) & report, , "Installer"
 		Exit Sub
 	End If
 	If mode = "NEW" And existed Then
@@ -119,7 +124,12 @@ Sub Initialize
 	' --- confirm before creating or replacing anything --------------------------
 	question = "VERSION " & gVersion & "    MODE " & mode & Chr$(10) & Chr$(10)
 	question = question & "TARGET" & Chr$(10)
-	If existed Then
+	If existed And gShared Then
+		question = question & "  EXISTING shared database opened:" & Chr$(10) & "  " & DescribeDb(probe) & Chr$(10)
+		question = question & "  Same-named tracking forms, views, library and agents will be REPLACED. Its other design, documents, title, -Default- and Anonymous are NOT changed." & Chr$(10)
+		question = question & "  ACL: " & SIGNER_ID & " and " & REVIEW_GROUP & " are added or raised to Editor (never lowered)." & Chr$(10)
+		question = question & "  " & AclSummary(probe) & Chr$(10)
+	ElseIf existed Then
 		question = question & "  EXISTING database opened:" & Chr$(10) & "  " & DescribeDb(probe) & Chr$(10)
 		If APPLY_ACL Then
 			question = question & "  Same-named forms, views, libraries and agents will be REPLACED. The ACL from the settings WILL BE APPLIED (APPLY_ACL = True)." & Chr$(10)
@@ -153,7 +163,7 @@ Sub Initialize
 		Call ApplyAclOrStop(db, aclFailed)
 		If aclFailed Then Exit Sub
 	End If
-	If existed And APPLY_ACL Then
+	If existed And (APPLY_ACL Or gShared) Then
 		Call ApplyAclOrStop(db, aclFailed)
 		If aclFailed Then Exit Sub
 	End If
@@ -183,14 +193,15 @@ Sub Initialize
 		End If
 	End If
 
-	db.Title = TARGET_TITLE & " v" & gVersion	' the title shows the installed version; an import can reset it
+	If Not gShared Then db.Title = TARGET_TITLE & " v" & gVersion	' dedicated database only: the title shows the installed version
 
 	' --- read the database back from disk: did the design really arrive? -------------
 	okVerify = VerifyInstall(session, srv, db.FilePath, INSTALL_DESIGN, INSTALL_CODE, report)
 	Call WriteDiagFile("install end", "v" & gVersion & " design=" & ok1 & " code=" & ok2 & " verified=" & okVerify & Chr$(10) & DescribeDb(db) & Chr$(10) & report)
 	Messagebox IfText(okVerify, "Installer finished and VERIFIED.", "Installer finished, but VERIFICATION FAILED - the design is NOT all in the database.") & Chr$(10) & Chr$(10) & _
 	"Version " & gVersion & Chr$(10) & DescribeDb(db) & Chr$(10) & Chr$(10) & report & Chr$(10) & Chr$(10) & _
-	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the whole database with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) import nsf\WebContent\LoginActivityViewer.html as a file resource, (5) continue with Deployment.md sections 4-8. Delete this installer agent." & Chr$(10) & _
+	AclSummary(db) & Chr$(10) & Chr$(10) & _
+	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the whole database with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) import nsf\WebContent\LoginActivityViewer.html and domcfg\loginaudit-hook.js as file resources, (5) continue with Deployment.md sections 4-8. Delete this installer agent." & Chr$(10) & _
 	"Stage logs: " & gRoot & "installer_*.log", , "Installer"
 	Exit Sub
 
@@ -210,7 +221,9 @@ Function CheckSettings() As String
 		If InStr(chk(i), "<") > 0 Or Trim$(CStr(chk(i))) = "" Then s = s & "  - setting #" & (i + 1) & " still a placeholder/empty" & Chr$(10)
 	Next
 	If UCase$(Trim$(INSTALL_MODE)) <> "NEW" And UCase$(Trim$(INSTALL_MODE)) <> "UPDATE" And UCase$(Trim$(INSTALL_MODE)) <> "CHECK" Then s = s & "  - INSTALL_MODE must be NEW, UPDATE or CHECK" & Chr$(10)
-	If InStr(LCase$(TARGET_FILE), "names.nsf") > 0 Or InStr(LCase$(TARGET_FILE), "domcfg.nsf") > 0 Then s = s & "  - TARGET_FILE must not be names.nsf or domcfg.nsf" & Chr$(10)
+	If InStr(LCase$(TARGET_FILE), "names.nsf") > 0 Then s = s & "  - TARGET_FILE must not be names.nsf" & Chr$(10)
+	gShared = (InStr(LCase$(TARGET_FILE), "domcfg.nsf") > 0)
+	If gShared And UCase$(Trim$(INSTALL_MODE)) = "NEW" Then s = s & "  - domcfg.nsf is never created by this installer: create it from DOMCFG5.NTF first, then use INSTALL_MODE = ""UPDATE""" & Chr$(10)
 	If LCase$(Right$(Trim$(TARGET_FILE), 4)) <> ".nsf" Then s = s & "  - TARGET_FILE must end with .nsf" & Chr$(10)
 
 	' REPO_FOLDER: the separator style is taken from the path; a missing trailing separator is added.
@@ -246,6 +259,26 @@ End Function
 
 Function ServerLabel(srv As String) As String
 	If srv = "" Then ServerLabel = "LOCAL (this workstation)" Else ServerLabel = srv
+End Function
+
+Function AclSummary(d As NotesDatabase) As String
+	' -Default- and Anonymous levels, with a warning when the tracking cannot work with them.
+	Dim e As NotesACLEntry
+	Dim lDef As Integer, lAnon As Integer
+	On Error GoTo EH
+	lDef = ACLLEVEL_NOACCESS
+	Set e = d.ACL.GetEntry("-Default-")
+	If Not (e Is Nothing) Then lDef = e.Level
+	lAnon = lDef
+	Set e = d.ACL.GetEntry("Anonymous")
+	If Not (e Is Nothing) Then lAnon = e.Level
+	AclSummary = "ACL: -Default- = " & AccessLevelName(lDef) & ", Anonymous = " & AccessLevelName(lAnon)
+	If lDef < ACLLEVEL_READER Then AclSummary = AclSummary & Chr$(10) & "  WARNING: -Default- must be at least Reader, or signed-in users cannot run the agents."
+	If gShared And lAnon < ACLLEVEL_READER Then AclSummary = AclSummary & Chr$(10) & "  WARNING: in domcfg.nsf Anonymous must be at least Reader, or the login form cannot be shown."
+	Exit Function
+EH:
+	AclSummary = "ACL: cannot be read (" & Error$ & ")"
+	Exit Function
 End Function
 
 Function DescribeDb(d As NotesDatabase) As String
@@ -443,9 +476,11 @@ Sub SetupACL(db As NotesDatabase)
 	Set me1 = s.CreateName(s.UserName)
 	Set signer = s.CreateName(SIGNER_ID)
 
-	' 1) Managers FIRST (lowering -Default- with no Manager gives error 4005).
-	Call EnsureLevel(acl, s.UserName, ACLLEVEL_MANAGER)
-	Call EnsureLevel(acl, SERVER_GROUP, ACLLEVEL_MANAGER)
+	' 1) Managers FIRST (lowering -Default- with no Manager gives error 4005). Dedicated database only.
+	If Not gShared Then
+		Call EnsureLevel(acl, s.UserName, ACLLEVEL_MANAGER)
+		Call EnsureLevel(acl, SERVER_GROUP, ACLLEVEL_MANAGER)
+	End If
 
 	' 2) Reviewers and the agent signer: at least Editor. The signer deletes documents in PurgeLoginAudit.
 	Call EnsureLevel(acl, REVIEW_GROUP, ACLLEVEL_EDITOR)
@@ -454,6 +489,12 @@ Sub SetupACL(db As NotesDatabase)
 		Set e = acl.GetEntry(SIGNER_ID)
 		e.CanDeleteDocuments = True
 		e.CanCreateDocuments = True
+	End If
+
+	' Shared host (domcfg.nsf): stop here. -Default-, Anonymous and all other entries stay as they are.
+	If gShared Then
+		Call acl.Save
+		Exit Sub
 	End If
 
 	' 3) The running ID must now be Manager, and a named Manager must exist, before the defaults change.

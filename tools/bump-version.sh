@@ -4,7 +4,8 @@
 #   tools/bump-version.sh 3.2.0
 # Updates: VERSION, header of nsf/ScriptLibraries/*.lss and nsf/Agents/*.lss,
 #          INSTALLER_VERSION in installer/Agent0_Installer_DXL.lss, version of
-#          nsf/WebContent/LoginActivityViewer.html and domcfg/DominoEmbeddedForm.html,
+#          nsf/WebContent/LoginActivityViewer.html, domcfg/DominoEmbeddedForm.html (+ .min.html rebuild),
+#          domcfg/loginaudit-hook.js,
 #          Version / Last Updated lines of README.md and Deployment.md,
 #          then rebuilds Deployment.html.
 # Then: add the entry to CHANGELOG.md, run tools/lint_lss.py and tools/validate_dxl.py.
@@ -40,6 +41,14 @@ if [ -f "$f" ]; then
        -e "s/id=\"versionDate\">[0-9][0-9-]*<\/span>/id=\"versionDate\">${NEW_DATE}<\/span>/" "$f"
   echo "  ${f#$ROOT/}"
 fi
+
+f="$ROOT/domcfg/loginaudit-hook.js"
+if [ -f "$f" ]; then
+  sedi -e "s/loginaudit-hook.js  v[0-9][0-9.]*/loginaudit-hook.js  v${NEW_VERSION}/" \
+       -e "s/version: '[0-9][0-9.]*'/version: '${NEW_VERSION}'/" "$f"
+  echo "  ${f#$ROOT/}"
+fi
+python3 "$ROOT/tools/build_login_page.py" && echo "  domcfg/DominoEmbeddedForm.min.html (rebuilt)"
 
 for f in "$ROOT/README.md" "$ROOT/Deployment.md"; do
   sedi -e "s/\*\*Version:\*\* [0-9][0-9.]*/**Version:** ${NEW_VERSION}/" \

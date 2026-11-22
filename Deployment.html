@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HCL Domino Login Page + Login Activity: Deployment Guide</title>
+<title>HCL Domino Login Tracking + Login Activity: Deployment Guide</title>
 <style>
 :root{--bg:#fff;--fg:#1d2430;--mut:#5b6677;--line:#d9dee7;--code:#f3f5f9;--acc:#0b5cab;--nav:#f7f9fc}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e4e9f0;--mut:#9aa6b8;--line:#2a3340;--code:#1a222d;--acc:#6db2ff;--nav:#151c26}}
@@ -18,43 +18,80 @@ blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--acc);backgr
 @media (max-width:860px){.wrap{display:block}nav{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
 @media print{nav{display:none}main{max-width:none;padding:0}}
 </style></head><body><div class="wrap">
-<nav><b>v3.2.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements">2. Requirements</a><a href="#3-build-loginauditnsf-with-the-dxl-installer">3. Build loginaudit.nsf with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-viewer-file-resource">5. Viewer file resource</a><a href="#6-login-page-in-domcfgnsf">6. Login page in domcfg.nsf</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
+<nav><b>v4.0.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements">2. Requirements</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
 <main>
-<h1 id="hcl-domino-login-page-login-activity-deployment-guide">HCL Domino Login Page + Login Activity: Deployment Guide</h1>
+<h1 id="hcl-domino-login-tracking-login-activity-deployment-guide">HCL Domino Login Tracking + Login Activity: Deployment Guide</h1>
 <blockquote>
-<p><strong>Version:</strong> 3.2.0 | <strong>Last Updated:</strong> 2026-10-29 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
+<p><strong>Version:</strong> 4.0.0 | <strong>Last Updated:</strong> 2026-11-22 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
 Written to documented HCL behaviour; <strong>not yet executed on a server</strong>. Items marked <em>(verify)</em> must be confirmed in testing. Use a non-production server first.</p>
 </blockquote>
-<p>Placeholders used below: <code>&lt;SERVER&gt;</code>, <code>&lt;SERVICE_ID&gt;</code> (the ID that signs the agents), <code>&lt;REPO_FOLDER&gt;</code> (this repository on the admin workstation), <code>&lt;PROXY_IP_1&gt;</code>. Never put real credentials in these files.</p>
+<p>Placeholders used below: <code>&lt;SERVER&gt;</code>, <code>&lt;SERVICE_ID&gt;</code> (the ID that signs the agents), <code>&lt;REPO_FOLDER&gt;</code> (this repository on the admin workstation), <code>&lt;PROXY_IP_1&gt;</code>, <code>&lt;HOST&gt;</code> (the host database, <code>domcfg.nsf</code> by default). Never put real credentials in these files.</p>
 <h2 id="1-overview">1. Overview</h2>
-<p>A branded Domino login page (self-contained HTML, deployed in <code>domcfg.nsf</code>) plus a server-side <strong>login audit</strong>: users see their last 5 successful logins (IP, time, approximate session duration, access source, new-IP / new-device flags) in an HCL Verse <strong>Login Activity</strong> window and can report a sign-in as <strong>This wasn't me</strong>.</p>
-<pre><code>Browser --POST /names.nsf?Login--&gt; Domino authenticates (password [+ TOTP])
-        &lt;-- redirect: /loginaudit.nsf/LoginLanding?OpenAgent&amp;next=/verse
+<p>A <strong>server-side login audit</strong> that works with <strong>any Domino login form</strong>: users see their last 5 successful logins (IP, time, approximate session duration, access source, new-IP / new-device flags) in an HCL Verse <strong>Login Activity</strong> window and can report a sign-in as <strong>This wasn't me</strong>.</p>
+<p>By default everything lives in <strong><code>domcfg.nsf</code></strong>, the database that already holds your login form; no extra database and no custom login page are needed. A dedicated <code>loginaudit.nsf</code> is still supported (set <code>TARGET_FILE</code>, section 3). The branded page <code>domcfg/DominoEmbeddedForm.html</code> is optional.</p>
+<pre><code>Browser --POST /names.nsf?Login (any login form)--&gt; Domino authenticates (password [+ TOTP])
+        &lt;-- redirect: RedirectTo = /domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse
 Browser --&gt; LoginLanding agent   identity = server-set Remote_User (not client data)
                                  writes a LoginEvent document: server time, IP, User-Agent,
                                  access source, new-IP / new-device flags
         &lt;-- redirect to /verse
-Verse &gt; More &gt; Login Activity --&gt; LoginActivityViewer.html
+Verse &gt; More &gt; Login Activity --&gt; /domcfg.nsf/LoginActivityViewer.html
                                   +- GetLoginHistory  (last 5, exact user match)
                                   +- Heartbeat        (approximate session duration)
                                   +- NotMe            (&quot;This wasn't me&quot; report)
 Nightly: PurgeLoginAudit deletes events older than the retention period.
 </code></pre>
+<p><strong>How the browser gets to <code>LoginLanding</code></strong> (section 6 has the details):</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Change to the login form</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Entry URL</strong></td>
+<td><strong>none</strong></td>
+<td>Users start at <code>/domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> (bookmark, portal link, Internet Site home URL, IdP post-login URL). Anonymous requests are sent to the same URL with <code>&amp;Login</code>, Domino shows whatever login form is configured, then returns to the agent.</td>
+</tr>
+<tr>
+<td><strong>B. Hook script</strong></td>
+<td>one line</td>
+<td>Add <code>&lt;script src="/domcfg.nsf/loginaudit-hook.js" defer&gt;&lt;/script&gt;</code> to any login form. It rewrites <code>RedirectTo</code> on every <code>?Login</code> form, whichever URL the user started from.</td>
+</tr>
+<tr>
+<td><strong>C. RedirectTo formula</strong></td>
+<td>one field formula</td>
+<td>For Notes-designed forms (e.g. the DOMCFG5.NTF <code>$$LoginUserForm</code>): wrap the <code>RedirectTo</code> field formula. No JavaScript.</td>
+</tr>
+<tr>
+<td><strong>D. Branded page</strong></td>
+<td>use the page</td>
+<td><code>domcfg/DominoEmbeddedForm.min.html</code> has the logic built in.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>A</strong> together with <strong>B</strong> or <strong>C</strong> for the best coverage.</p>
 <h3 id="repository-layout">Repository layout</h3>
-<pre><code>nsf/                        everything that goes INTO loginaudit.nsf
+<pre><code>nsf/                        the tracking design that goes INTO the host database
   MANIFEST.txt              what the installer imports, in order
   Forms/  Views/            DXL (*.form, *.view)
   ScriptLibraries/          LoginAuditLib.lss
   Agents/                   LoginLanding, GetLoginHistory, Heartbeat, NotMe, PurgeLoginAudit (*.lss)
   WebContent/               LoginActivityViewer.html (imported by hand as a file resource)
 installer/                  Agent0_Installer_DXL.lss, runs once in a Notes client
-domcfg/                     DominoEmbeddedForm.html, the login page for domcfg.nsf
+domcfg/                     loginaudit-hook.js            generic hook for ANY login form (file resource)
+                            DominoEmbeddedForm.html       optional branded login page, readable source
+                            DominoEmbeddedForm.min.html   the same page, built for pasting (35% smaller)
 verse/                      applications.json, merge-snippet.json (Verse registration)
-tools/                      bump-version.sh, lint_lss.py, validate_dxl.py, build_docs.py, github-sync.sh
+tools/                      bump-version.sh, lint_lss.py, validate_dxl.py, build_docs.py,
+                            build_login_page.py, github-sync.sh
 archive/                    EVALUATION.md (review that led to this design)
 README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </code></pre>
-<p>Code lives in <code>.lss</code> files only (one copy). The installer imports forms and views as DXL and <strong>generates the DXL for the script library and agents from the <code>.lss</code> files</strong> at install time, so nothing is maintained twice.</p>
+<p>Code lives in <code>.lss</code> files only (one copy). The installer imports forms and views as DXL and <strong>generates the DXL for the script library and agents from the <code>.lss</code> files</strong> at install time, so nothing is maintained twice. No code depends on the host's file name: agents build URLs from <code>NotesDatabase.FilePath</code>, the viewer from its own URL.</p>
 <h3 id="design-rules">Design rules</h3>
 <table>
 <thead>
@@ -73,12 +110,16 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <td>Entries are real, successful logins</td>
 </tr>
 <tr>
+<td>Independent of the login form</td>
+<td>The form only chooses where Domino redirects after sign-in; it never sends tracking data</td>
+</tr>
+<tr>
 <td>Server time, server-side User-Agent parsing</td>
 <td>Client clocks and fields are user-controlled</td>
 </tr>
 <tr>
-<td>Separate database, one document per login, Readers-protected</td>
-<td>No writes to the Domino Directory; a user sees only own events</td>
+<td>One document per login, Readers-protected; no writes to the Domino Directory</td>
+<td>A user sees only own events, also in <code>domcfg.nsf</code> where Anonymous is Reader</td>
 </tr>
 <tr>
 <td>Agents run as a least-privilege signer and fail closed on unknown identity</td>
@@ -86,71 +127,82 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </tr>
 <tr>
 <td>Open-redirect and CSRF guards, input caps</td>
-<td>Landing, NotMe and Heartbeat are reachable by any signed-in user</td>
+<td>Landing, NotMe and Heartbeat are reachable by any user</td>
 </tr>
 </tbody>
 </table>
+<h3 id="why-domcfgnsf-works-as-the-host">Why <code>domcfg.nsf</code> works as the host</h3>
+<ul>
+<li>It already exists on every server that uses session authentication, and Anonymous must be able to read it for the login form, so the file resources load before sign-in.</li>
+<li>Event and error documents carry a <code>Readers</code> item (the user plus <code>REVIEW_GROUP</code>), so Anonymous or <code>-Default-</code> Reader access does not expose them.</li>
+<li>The installer never creates <code>domcfg.nsf</code>, never changes its title, <code>-Default-</code> or <code>Anonymous</code>, and only <strong>adds or raises</strong> <code>&lt;SERVICE_ID&gt;</code> and <code>REVIEW_GROUP</code> to Editor.</li>
+<li><code>domcfg.nsf</code> usually replicates to all servers in the domain, so events follow it. If you do not want login data replicated with your login configuration, use a dedicated <code>loginaudit.nsf</code> and set the landing URL to <code>/loginaudit.nsf/LoginLanding?OpenAgent</code>.</li>
+<li><strong>Design refresh</strong> <em>(verify)</em>: the tracking elements are not in the DOMCFG5.NTF template. Design elements a template does not contain are normally kept by a refresh/replace; confirm on a copy that a <code>load design</code> run leaves them in place. If not, tick <em>Prohibit design refresh or replace to modify</em> on the imported elements, or use a dedicated database.</li>
+</ul>
 <h3 id="known-limitations">Known limitations</h3>
 <ul>
 <li>Only <strong>successful</strong> web logins are recorded; a failed login never reaches the landing agent.</li>
 <li>Session duration is approximate and measured only while a heartbeat source (the viewer) is open; otherwise "Not measured".</li>
-<li>Notes-client, mobile-sync, API and SSO/OIDC logins that bypass the form are not recorded unless their post-login URL goes through <code>LoginLanding</code>.</li>
+<li>With option A alone, a user who bookmarks another URL (for example <code>/mail/jdoe.nsf</code>) and signs in there is not recorded; add option B or C.</li>
+<li>Notes-client, mobile-sync and API logins are not web form logins and are not recorded. SSO/OIDC logins are recorded only when the post-login URL goes through <code>LoginLanding</code> (option A).</li>
 <li>Behind a reverse proxy the real client IP depends on your proxy setup (section 9.1).</li>
 </ul>
 <h2 id="2-requirements">2. Requirements</h2>
 <ul>
-<li>HCL Domino 12.0.1+ / 14.x server; HCL Verse on-premises 3.2.x for the Login Activity window.</li>
-<li>A Notes client with Domino Designer and an admin ID that may create databases on <code>&lt;SERVER&gt;</code> (for the installer).</li>
+<li>HCL Domino 12.0.1+ / 14.x server with session authentication and <code>domcfg.nsf</code> (created from <em>Domino Web Server Configuration</em>, DOMCFG5.NTF); HCL Verse on-premises 3.2.x for the Login Activity window.</li>
+<li>A Notes client with Domino Designer and an admin ID with <strong>Designer or Manager</strong> access to the host database (and, for a dedicated database, the right to create databases on <code>&lt;SERVER&gt;</code>).</li>
 <li><code>&lt;SERVICE_ID&gt;</code>: a dedicated ID that signs the design. It must be a member of the reviewer group <code>LocalDomainAdmins</code> (Readers fields also apply to agents) and listed in <em>Run restricted LotusScript/Java agents</em> on the server.</li>
-<li>Python 3 (optional) for <code>tools/lint_lss.py</code> and <code>tools/validate_dxl.py</code>.</li>
+<li>Host ACL: <code>Anonymous</code> at least <strong>Reader</strong> in <code>domcfg.nsf</code> (login form and hook), <code>-Default-</code> at least <strong>Reader</strong> (signed-in users run the agents). The installer reports both.</li>
+<li>Python 3 (optional) for <code>tools/*.py</code>; Node.js (optional) lets <code>tools/build_login_page.py</code> syntax-check the page.</li>
 </ul>
-<h2 id="3-build-loginauditnsf-with-the-dxl-installer">3. Build <code>loginaudit.nsf</code> with the DXL installer</h2>
-<p>One LotusScript agent, <code>installer/Agent0_Installer_DXL.lss</code>, runs in the Notes client and builds the database with <code>NotesDXLImporter</code>. <strong>Not yet run on a Domino server</strong>; use a non-production server first. It never touches <code>names.nsf</code> or <code>domcfg.nsf</code>, and never imports documents.</p>
+<h2 id="3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</h2>
+<p>One LotusScript agent, <code>installer/Agent0_Installer_DXL.lss</code>, runs in the Notes client and imports the design with <code>NotesDXLImporter</code>. <strong>Not yet run on a Domino server</strong>; use a non-production server first (back up <code>domcfg.nsf</code>). It never touches <code>names.nsf</code>, never imports documents and never changes a login form.</p>
 <h3 id="31-what-it-creates">3.1 What it creates</h3>
 <table>
 <thead>
 <tr>
 <th>Element</th>
-<th>Names</th>
-<th>Source</th>
+<th>Host <code>domcfg.nsf</code> (default)</th>
+<th>Dedicated <code>loginaudit.nsf</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Database</td>
-<td><code>loginaudit.nsf</code>, title "Login Audit v3.1.0"</td>
-<td>installer constants</td>
+<td>must exist; title unchanged</td>
+<td>created by <code>NEW</code>, title "Login Audit vX.Y.Z"</td>
 </tr>
 <tr>
-<td>ACL (new database only)</td>
-<td><code>-Default-</code> Reader (signed-in users run the agents; documents stay protected by <code>Readers</code> fields), <code>Anonymous</code> No Access, <code>LocalDomainServers</code> Manager, <code>LocalDomainAdmins</code> Editor (reviews "not me" reports, sets <code>ReviewStatus</code>), <code>&lt;SERVICE_ID&gt;</code> Editor with create and delete (purge agent), the running ID Manager. <strong>No custom roles.</strong></td>
-<td>installer constants</td>
+<td>ACL</td>
+<td><strong>additive only</strong>: <code>&lt;SERVICE_ID&gt;</code> Editor with create and delete (purge agent), <code>REVIEW_GROUP</code> (<code>LocalDomainAdmins</code>) Editor. Entries are only added or raised, never lowered; <code>-Default-</code>, <code>Anonymous</code> and all others unchanged</td>
+<td>new database: <code>-Default-</code> Reader, <code>Anonymous</code> No Access, <code>LocalDomainServers</code> Manager, <code>LocalDomainAdmins</code> Editor, <code>&lt;SERVICE_ID&gt;</code> Editor with create and delete, the running ID Manager. No custom roles</td>
 </tr>
 <tr>
 <td>Forms (2)</td>
 <td><code>LoginEvent</code>, <code>AuditError</code></td>
-<td><code>nsf/Forms/</code></td>
+<td>same</td>
 </tr>
 <tr>
 <td>Views (3)</td>
 <td><code>(LoginsByUser)</code>, <code>(NotMeReports)</code>, <code>(AuditErrors)</code></td>
-<td><code>nsf/Views/</code></td>
+<td>same</td>
 </tr>
 <tr>
 <td>Script library (1)</td>
 <td><code>LoginAuditLib</code></td>
-<td><code>nsf/ScriptLibraries/</code></td>
+<td>same</td>
 </tr>
 <tr>
 <td>Agents (5)</td>
 <td><code>LoginLanding</code>, <code>GetLoginHistory</code>, <code>Heartbeat</code>, <code>NotMe</code>, <code>PurgeLoginAudit</code>: trigger <em>Action menu selection</em>, target None, <strong>not</strong> run as web user</td>
-<td><code>nsf/Agents/</code></td>
+<td>same</td>
 </tr>
 </tbody>
 </table>
+<p>These names do not exist in DOMCFG5.NTF; run <code>CHECK</code> first and make sure none of them is already used in your <code>domcfg.nsf</code> by something else, because same-named design elements are replaced.</p>
 <h3 id="32-run-it">3.2 Run it</h3>
 <ol>
-<li>Open a scratch NSF (not <code>loginaudit.nsf</code>) in Domino Designer: <strong>Agents &gt; New Agent</strong> <code>Installer</code>, LotusScript, trigger <em>Action menu selection</em>, target <em>None</em>.</li>
+<li>Open a scratch NSF (not the host database) in Domino Designer: <strong>Agents &gt; New Agent</strong> <code>Installer</code>, LotusScript, trigger <em>Action menu selection</em>, target <em>None</em>.</li>
 <li>Paste <code>installer/Agent0_Installer_DXL.lss</code>: the lines under <code>'(Options)</code> go to Options, the <code>Const</code>/<code>Dim</code> lines to Declarations, each <code>Sub</code>/<code>Function</code> into its own entry (<code>Initialize</code> into the Initialize event). Save; a compile error means stop.</li>
 <li>Set the constants at the top and replace every <code>&lt;PLACEHOLDER&gt;</code>:</li>
 </ol>
@@ -168,7 +220,7 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </tr>
 <tr>
 <td><code>TARGET_FILE</code></td>
-<td><code>loginaudit.nsf</code> (or a path such as <code>apps\loginaudit.nsf</code>)</td>
+<td><code>domcfg.nsf</code> (default) or a dedicated file such as <code>loginaudit.nsf</code> / <code>apps\loginaudit.nsf</code></td>
 </tr>
 <tr>
 <td><code>REPO_FOLDER</code></td>
@@ -184,7 +236,11 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </tr>
 <tr>
 <td><code>INSTALL_MODE</code></td>
-<td><code>NEW</code> first install (stops if the database exists); <code>UPDATE</code> import into the existing database (same-named design is replaced, ACL unchanged unless <code>APPLY_ACL = True</code>); <code>CHECK</code> changes nothing and reports what exists</td>
+<td><code>CHECK</code> first (changes nothing, reports what exists and the ACL); then <code>UPDATE</code> to import into an existing database (same-named design replaced). <code>NEW</code> creates a <strong>dedicated</strong> database only (refused for <code>domcfg.nsf</code>)</td>
+</tr>
+<tr>
+<td><code>APPLY_ACL</code></td>
+<td>dedicated database only: <code>True</code> re-applies its ACL in <code>UPDATE</code> mode. For <code>domcfg.nsf</code> the additive ACL step always runs</td>
 </tr>
 <tr>
 <td><code>INSTALL_DESIGN</code>, <code>INSTALL_CODE</code></td>
@@ -197,56 +253,105 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </tbody>
 </table>
 <ol start="4">
-<li><strong>Actions &gt; Installer.</strong> It checks the settings, that installer and files have the same version, and that every manifest file exists, all <strong>before creating anything</strong>. It then shows target and counts and asks to continue (default No), creates the NSF and ACL, imports stage 1 then stage 2, re-opens the database from disk and reports <code>Forms: 2 of 2 found</code> ... <code>Agents: 5 of 5 found</code>. Logs and the exact DXL sent are written to <code>&lt;REPO_FOLDER&gt;/installer_*.log</code> (git-ignored). <strong>Open exactly the database it names.</strong></li>
+<li><strong>Actions &gt; Installer.</strong> It checks the settings, that installer and files have the same version, and that every manifest file exists, all <strong>before changing anything</strong>. It then shows target, ACL changes and counts and asks to continue (default No), imports stage 1 then stage 2, re-opens the database from disk and reports <code>Forms: 2 of 2 found</code> ... <code>Agents: 5 of 5 found</code> plus the <code>-Default-</code> / <code>Anonymous</code> levels with a warning if they are too low. Logs and the exact DXL sent are written to <code>&lt;REPO_FOLDER&gt;/installer_*.log</code> (git-ignored). <strong>Open exactly the database it names.</strong></li>
 <li>Continue with section 4. Delete the <code>Installer</code> agent from the scratch database.</li>
 </ol>
 <h3 id="33-upgrade">3.3 Upgrade</h3>
-<p>Copy the matching <code>Agent0_Installer_DXL.lss</code> (its <code>INSTALLER_VERSION</code> must equal the <code>' Version</code> header of <code>LoginAuditLib.lss</code>), set <code>INSTALL_MODE = "UPDATE"</code>, run, then recompile and re-sign. <strong>Same-named design elements are replaced</strong>, including the constants in <code>LoginAuditLib</code>: back up the NSF and re-apply your production constants afterwards. Event documents are untouched.</p>
+<p>Copy the matching <code>Agent0_Installer_DXL.lss</code> (its <code>INSTALLER_VERSION</code> must equal the <code>' Version</code> header of <code>LoginAuditLib.lss</code>), set <code>INSTALL_MODE = "UPDATE"</code>, run, then recompile and re-sign. <strong>Same-named design elements are replaced</strong>, including the constants in <code>LoginAuditLib</code>: back up the database and re-apply your production constants afterwards. Event documents are untouched.</p>
+<p><strong>From 3.x (<code>loginaudit.nsf</code>) to 4.0:</strong> either keep <code>loginaudit.nsf</code> (set <code>TARGET_FILE = "loginaudit.nsf"</code>, and keep <code>/loginaudit.nsf/...</code> in the landing URL, hook and Verse link), or move to <code>domcfg.nsf</code>: install there, switch the landing URL, hook and Verse link to <code>/domcfg.nsf/...</code>, and keep <code>loginaudit.nsf</code> read-only for its history (events are not migrated).</p>
 <h2 id="4-configure-compile-and-sign">4. Configure, compile and sign</h2>
 <ol>
-<li><strong>Constants.</strong> In Designer open script library <code>LoginAuditLib</code> and edit the constants at the top (production values: section 9): <code>TRUSTED_PROXIES</code>, <code>SECURITY_MAILBOX</code>, <code>AUTH_METHOD_LABEL</code>, <code>RETENTION_DAYS</code>, <code>ALERT_ON_NEW_SIGNIN</code>, <code>READER_ADMIN_GROUP</code>, <code>EXTRA_READER</code>. Keep <code>PURGE_DRY_RUN = True</code> in <code>PurgeLoginAudit</code> until you have read its log.</li>
-<li><strong>Recompile and sign.</strong> Designer: <em>Tools &gt; Recompile All LotusScript</em>, then select all design elements and sign with <code>&lt;SERVICE_ID&gt;</code> (<em>Tools/File &gt; Sign</em>). Freshly imported agents are unsigned; Notes reports "Document is not signed" until this is done.</li>
-<li><strong>Schedule the purge agent.</strong> <code>PurgeLoginAudit</code> is imported as an Action-menu agent. Change it to <em>On schedule &gt; Daily, 02:00, run on server</em>, <em>Which documents</em> = None.</li>
+<li><strong>Constants.</strong> In Designer open script library <code>LoginAuditLib</code> in the host database and edit the constants at the top (production values: section 9): <code>TRUSTED_PROXIES</code>, <code>SECURITY_MAILBOX</code>, <code>AUTH_METHOD_LABEL</code>, <code>RETENTION_DAYS</code>, <code>ALERT_ON_NEW_SIGNIN</code>, <code>READER_ADMIN_GROUP</code>, <code>EXTRA_READER</code>, <code>DEFAULT_NEXT</code> (where users land when no target is known; default <code>/verse</code>). In agent <code>LoginLanding</code>, <code>FORCE_LOGIN = True</code> enables option A. Keep <code>PURGE_DRY_RUN = True</code> in <code>PurgeLoginAudit</code> until you have read its log.</li>
+<li><strong>Recompile and sign.</strong> Designer: <em>Tools &gt; Recompile All LotusScript</em>, then select <strong>the tracking elements</strong> (section 3.1) and sign them with <code>&lt;SERVICE_ID&gt;</code>. In <code>domcfg.nsf</code> do <strong>not</strong> sign the whole database with the service ID; sign only these elements. Freshly imported agents are unsigned; Notes reports "Document is not signed" until this is done.</li>
+<li><strong>Schedule the purge agent.</strong> <code>PurgeLoginAudit</code> is imported as an Action-menu agent. Change it to <em>On schedule &gt; Daily, 02:00, run on server</em>, <em>Which documents</em> = None. It only deletes <code>LoginEvent</code> and <code>AuditError</code> documents (selected by <code>Form</code>), so it is safe in <code>domcfg.nsf</code>. If <code>domcfg.nsf</code> replicates, schedule it on <strong>one</strong> server only.</li>
 <li><strong>Server security.</strong> Server document &gt; <strong>Security</strong> &gt; add <code>&lt;SERVICE_ID&gt;</code> to <em>Run restricted LotusScript/Java agents</em> (the agents use only standard Notes classes). <code>tell http restart</code>.</li>
-<li><strong>Database property.</strong> Advanced tab: tick <em>Don't maintain unread marks</em> (the DXL import does not set database properties).</li>
+<li><strong>Database property</strong> (dedicated database only): Advanced tab, tick <em>Don't maintain unread marks</em>. Leave <code>domcfg.nsf</code> properties as they are.</li>
 </ol>
 <blockquote>
 <p><strong>Agent triggers.</strong> The installer imports the web agents with <em>Action menu selection</em> and target None (the pattern used in <code>DominoPasswordReset-March2026</code>); this also answers <code>?OpenAgent</code>. If testing shows HTTP 500 on <code>?OpenAgent</code>, change the trigger to <em>On schedule &gt; Never</em>. Any event trigger makes <code>?OpenAgent</code> return HTTP 500.</p>
 <p><strong>Why "run as web user" is off.</strong> The agents run as the signer, so they can write although users only have Reader access. The user is identified from <code>Remote_User</code>, not from the run-as setting. Do <strong>not</strong> change the code to use <code>EffectiveUserName</code>.</p>
 </blockquote>
-<h2 id="5-viewer-file-resource">5. Viewer file resource</h2>
-<p>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Resources &gt; Files &gt; New File Resource</strong> &gt; <code>nsf/WebContent/LoginActivityViewer.html</code>, name <code>LoginActivityViewer.html</code>, MIME <code>text/html</code>. URL: <code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginActivityViewer.html</code>. The page and the agents share one origin, so no CORS setup is needed; the page uses only <code>textContent</code> and makes no external requests.</p>
-<h2 id="6-login-page-in-domcfgnsf">6. Login page in <code>domcfg.nsf</code></h2>
+<h2 id="5-file-resources-viewer-hook">5. File resources (viewer, hook)</h2>
+<p>In Designer &gt; <code>&lt;HOST&gt;</code> &gt; <strong>Resources &gt; Files &gt; New File Resource</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Name</th>
+<th>MIME</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nsf/WebContent/LoginActivityViewer.html</code></td>
+<td><code>LoginActivityViewer.html</code></td>
+<td><code>text/html</code></td>
+<td><code>https://&lt;SERVER&gt;/&lt;HOST&gt;/LoginActivityViewer.html</code></td>
+</tr>
+<tr>
+<td><code>domcfg/loginaudit-hook.js</code></td>
+<td><code>loginaudit-hook.js</code></td>
+<td><code>application/javascript</code></td>
+<td><code>https://&lt;SERVER&gt;/domcfg.nsf/loginaudit-hook.js</code></td>
+</tr>
+</tbody>
+</table>
+<p>Both use flat names (no sub-folders). The viewer derives the agent URLs from its own location, so it works in any host database without edits; the page and the agents share one origin, so no CORS setup is needed; it uses only <code>textContent</code> and makes no external requests. Put the hook in <code>domcfg.nsf</code> (Anonymous can read it before sign-in) even when the agents live in a dedicated database.</p>
+<h2 id="6-connect-a-login-form-any-form">6. Connect a login form (any form)</h2>
+<p>Domino session authentication posts the login form to <code>/names.nsf?Login</code> with the fields <code>Username</code>, <code>Password</code> and <code>RedirectTo</code>; after a successful sign-in Domino redirects to <code>RedirectTo</code>. Tracking only needs <code>RedirectTo</code> to point at <code>LoginLanding</code>, with the original target in <code>&amp;next=</code>. The agent checks <code>next</code> again on the server (same-site paths only) and falls back to <code>DEFAULT_NEXT</code>.</p>
+<p><strong>Prerequisite</strong> for every option: a <em>Sign In Form Mapping</em> in <code>domcfg.nsf</code> if you use your own form (Notes client &gt; <code>domcfg.nsf</code> &gt; <strong>Create &gt; Sign In Form Mapping</strong>: <em>Login form database</em> <code>domcfg.nsf</code>, <em>Login form name</em> e.g. <code>$$LoginUserForm</code>), <code>Anonymous = Reader</code> on <code>domcfg.nsf</code>, then <code>tell http restart</code>.</p>
+<h3 id="61-option-a-entry-url-no-change-to-the-login-form">6.1 Option A: entry URL (no change to the login form)</h3>
+<p>Send users to:</p>
+<pre><code>https://&lt;SERVER&gt;/domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse
+</code></pre>
+<p>for example as the portal or bookmark link, the Internet Site / Web Server <em>Home URL</em> <em>(verify the setting name in your Directory)</em>, or the post-login URL of an IdP or reverse proxy. Not yet signed in: the agent redirects to the same URL with <code>&amp;Login</code>; Domino answers with the <strong>configured login form, whatever it is</strong> (the built-in one, the template form or your own) and returns to the agent after sign-in <em>(verify <code>&amp;Login</code> on <code>?OpenAgent</code> URLs on your Domino version)</em>. Already signed in: the login is recorded and the user goes straight on. A loop is impossible: a request that already carries <code>&amp;Login</code> and is still anonymous is sent to <code>next</code>.</p>
+<h3 id="62-option-b-hook-script-one-line-any-html-login-form">6.2 Option B: hook script (one line, any HTML login form)</h3>
+<p>Import <code>loginaudit-hook.js</code> (section 5) and add this line at the end of the login form as <strong>Pass-Thru HTML</strong>:</p>
+<pre><code class="language-html">&lt;script src=&quot;/domcfg.nsf/loginaudit-hook.js&quot; defer&gt;&lt;/script&gt;
+</code></pre>
+<p>On every form that posts to <code>?Login</code> (or contains a password field) it sets <code>RedirectTo</code> to the landing URL, adding the field if the form has none. The original target is, in order: the form's own <code>RedirectTo</code> value, <code>?RedirectTo=</code> in the address bar, or the address itself (Domino serves the login form at the protected URL, e.g. <code>/mail/jdoe.nsf</code>). External targets are dropped. It runs at page load and again on submit, is plain ES5 (about 3 KB) and sends nothing anywhere.</p>
+<p>Optional attributes on the tag: <code>data-landing="/loginaudit.nsf/LoginLanding?OpenAgent"</code> (dedicated database), <code>data-default-next="/verse"</code>, <code>data-field="RedirectTo"</code>, <code>data-enable="false"</code> (switch off without removing the tag). Alternatively define <code>window.LoginAuditHookConfig = { landingUrl, defaultNext, fieldName, enable }</code> before the tag. If you cannot add a file resource, paste the whole file inline in a <code>&lt;script&gt;</code> block instead.</p>
+<h3 id="63-option-c-redirectto-formula-notes-designed-forms-no-javascript">6.3 Option C: <code>RedirectTo</code> formula (Notes-designed forms, no JavaScript)</h3>
+<p>In the form's <code>RedirectTo</code> field (for the DOMCFG5.NTF <code>$$LoginUserForm</code>: copy the form into <code>domcfg.nsf</code> first and map it), keep the existing formula as <code>_orig</code> and wrap it:</p>
+<pre><code>_orig := &lt;the field's existing formula&gt;;
+_landing := &quot;/domcfg.nsf/LoginLanding?OpenAgent&quot;;
+_path := @If(@Contains(_orig; &quot;://&quot;); &quot;/&quot; + @Right(@Right(_orig; &quot;://&quot;); &quot;/&quot;); _orig);
+@If(@Contains(@LowerCase(_orig); &quot;loginlanding&quot;); _orig;
+    _path = &quot;&quot; | _path = &quot;/&quot;; _landing;
+    _landing + &quot;&amp;next=&quot; + @URLEncode(&quot;UTF-8&quot;; _path))
+</code></pre>
+<p><em>(verify)</em> the field's existing formula and type in your template version before editing; test with section 8 test 1. If the formula is wrong, sign-in still works: the agent sends users to <code>DEFAULT_NEXT</code>.</p>
+<h3 id="64-option-d-the-branded-page-optional">6.4 Option D: the branded page (optional)</h3>
+<p><code>domcfg/DominoEmbeddedForm.html</code> is a self-contained branded login page with the same logic built in (no hook needed). Edit its <code>DominoLoginConfig</code>, run <code>python3 tools/build_login_page.py</code>, and deploy the result:</p>
 <ol>
-<li>Domino Administrator &gt; <strong>File &gt; Application &gt; New</strong>, template <em>Domino Web Server Configuration (DOMCFG5.NTF)</em>, file <code>domcfg.nsf</code>.</li>
-<li>ACL: <code>Anonymous = Reader</code> (the form must be readable before sign-in), <code>LocalDomainServers = Manager</code>.</li>
-<li>Designer &gt; <code>domcfg.nsf</code> &gt; new form <strong><code>$$LoginUserForm</code></strong> &gt; paste all of <code>domcfg/DominoEmbeddedForm.html</code> &gt; select all &gt; <strong>Text &gt; Pass-Thru HTML</strong> (text turns green) &gt; save.</li>
-<li>Notes client &gt; <code>domcfg.nsf</code> &gt; <strong>Create &gt; Sign In Form Mapping</strong>: <em>Login form database</em> = <code>domcfg.nsf</code>, <em>Login form name</em> = <code>$$LoginUserForm</code>.</li>
-<li><code>tell http restart</code>.</li>
+<li>Designer &gt; <code>domcfg.nsf</code> &gt; new form <strong><code>$$LoginUserForm</code></strong> &gt; paste all of <code>domcfg/DominoEmbeddedForm.min.html</code> (or the readable <code>.html</code>; both work) &gt; select all &gt; <strong>Text &gt; Pass-Thru HTML</strong> (text turns green) &gt; save.</li>
+<li>Sign In Form Mapping and <code>tell http restart</code> as above.</li>
 </ol>
-<p><strong>Turn the audit on.</strong> In <code>DominoEmbeddedForm.html</code>, inline <code>DominoLoginConfig</code>:</p>
 <pre><code class="language-javascript">features: { enableLoginAudit: true, /* ... */ },
 loginAudit: {
     enable: true,
-    landingUrl: &quot;/loginaudit.nsf/LoginLanding?OpenAgent&quot;,
-    defaultNext: &quot;/verse&quot;          // where users land if no RedirectTo
+    landingUrl: &quot;/domcfg.nsf/LoginLanding?OpenAgent&quot;,   // &quot;/loginaudit.nsf/...&quot; for a dedicated database
+    defaultNext: &quot;/verse&quot;          // where users land if no target is known
 },
 debug: { showStatusPanel: false }  // true only while configuring
 </code></pre>
-<p><strong>Information row.</strong> Below the form the page shows chips for sign-in tracking, MFA and CAPTCHA (On/Off) and, when tracking is on, a one-line notice that sign-ins are recorded. It follows the settings above (<code>features.enableLoginAudit</code> + <code>loginAudit.enable</code>, <code>features.enableMFA</code> / <code>mfa.enable</code>, <code>features.enableCaptcha</code>). Text keys: <code>auditChipTracking</code>, <code>auditChipMFA</code>, <code>auditChipCaptcha</code>, <code>auditChipOn</code>, <code>auditChipOff</code>, <code>auditInfoText</code> in each language's <code>strings</code> (English is the fallback).</p>
-<p>Re-paste as Pass-Thru HTML after every edit, then <code>tell http restart</code>. The form then sets <code>RedirectTo</code> to the landing agent; the browser sends <strong>no</strong> tracking data.
-<strong>Rollback:</strong> set <code>features.enableLoginAudit = false</code>, re-paste. Data stays in <code>loginaudit.nsf</code>.</p>
+<p><strong>Performance.</strong> The page makes no external requests (system font stack; the Google Fonts link was removed), the card blur is used only with <code>effects.glassMorphism: true</code>, there is no debug logging, and the <code>.min.html</code> build is about 35% smaller than the source (indentation and comments removed, lines never joined).</p>
+<p><strong>Information row.</strong> Below the form the page shows chips for sign-in tracking, MFA and CAPTCHA (On/Off) and, when tracking is on, a one-line notice that sign-ins are recorded. Text keys: <code>auditChipTracking</code>, <code>auditChipMFA</code>, <code>auditChipCaptcha</code>, <code>auditChipOn</code>, <code>auditChipOff</code>, <code>auditInfoText</code> in each language's <code>strings</code> (English is the fallback).</p>
+<p>Re-paste as Pass-Thru HTML after every edit, then <code>tell http restart</code>.</p>
+<h3 id="65-rollback">6.5 Rollback</h3>
+<p>Option A: point the entry link back to the application. Option B: <code>data-enable="false"</code> or remove the line. Option C: restore the original formula. Option D: <code>features.enableLoginAudit = false</code>, rebuild, re-paste. Data stays in the host database.</p>
 <h2 id="7-verse-extension">7. Verse extension</h2>
 <p>Adds <strong>Login Activity</strong> to the Verse navbar <em>More</em> menu (<code>com.ibm.action.link</code>, order 96500; order values 96000-96999 place a link in the <em>More</em> menu; <code>link</code> must be an absolute HTTPS URL). It opens a window with the user's last 5 sign-ins, a <strong>This wasn't me</strong> button and a <strong>Sign out</strong> button.</p>
 <pre><code>Verse navbar &gt; More &gt; &quot;Login Activity&quot;
-        +--&gt; https://&lt;SERVER&gt;/loginaudit.nsf/LoginActivityViewer.html   (file resource, section 5)
-                +- GET  /loginaudit.nsf/GetLoginHistory?OpenAgent
-                +- POST /loginaudit.nsf/Heartbeat?OpenAgent     (every 60 s while open)
-                +- POST /loginaudit.nsf/NotMe?OpenAgent
+        +--&gt; https://&lt;SERVER&gt;/domcfg.nsf/LoginActivityViewer.html   (file resource, section 5)
+                +- GET  /domcfg.nsf/GetLoginHistory?OpenAgent
+                +- POST /domcfg.nsf/Heartbeat?OpenAgent     (every 60 s while open)
+                +- POST /domcfg.nsf/NotMe?OpenAgent
 </code></pre>
 <ol>
-<li><strong>No existing <code>applications.json</code>:</strong> edit <code>verse/applications.json</code>, replace <code>YOUR_DOMINO_SERVER</code> with your host name.</li>
-<li><strong>You already have one:</strong> it is a JSON <strong>array</strong>. Add the object from <code>verse/merge-snippet.json</code> (after replacing <code>YOUR_DOMINO_SERVER</code>) as one more element and validate the JSON.</li>
+<li><strong>No existing <code>applications.json</code>:</strong> edit <code>verse/applications.json</code>, replace <code>YOUR_DOMINO_SERVER</code> with your host name (and <code>domcfg.nsf</code> with your host database if it is a dedicated one).</li>
+<li><strong>You already have one:</strong> it is a JSON <strong>array</strong>. Add the object from <code>verse/merge-snippet.json</code> (after the same replacements) as one more element and validate the JSON.</li>
 <li><strong>Provider (Domino <code>notes.ini</code>)</strong>, local file:</li>
 </ol>
 <pre><code class="language-ini">VOP_Extensibility_Data_Provider_Name=localFileProvider
@@ -263,7 +368,7 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 <hr />
 <h2 id="8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</h2>
 <p>Run in order. Use two test users (A, B) and two browsers.</p>
-<p><strong>8.0 Quick flow check.</strong> Open <code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> while signed in: you are redirected to <code>/verse</code> and a <code>LoginEvent</code> appears in <code>(LoginsByUser)</code>.</p>
+<p><strong>8.0 Quick flow check.</strong> Open <code>https://&lt;SERVER&gt;/domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> while signed in: you are redirected to <code>/verse</code> and a <code>LoginEvent</code> appears in <code>(LoginsByUser)</code>.</p>
 <p><strong>8.1 Diagnostics first.</strong> Temporarily set <code>DIAG_MODE = True</code> in <code>LoginLanding</code>, re-save/sign, open the landing URL signed in. Confirm: <code>Remote_User (raw)</code> is the user (not blank/Anonymous), <code>Caller (canonical)</code> is <code>CN=.../O=...</code>, <code>Remote_Addr</code> is your client IP, <code>X-Forwarded-For</code> is empty. <code>EffectiveUserName</code> should show the <strong>signer</strong> — that confirms run-as-signer. Set <code>DIAG_MODE = False</code> again, re-sign.</p>
 <table>
 <thead>
@@ -326,7 +431,7 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 </tr>
 <tr>
 <td>11</td>
-<td>In DevTools run <code>fetch('/loginaudit.nsf/Heartbeat?OpenAgent&amp;end=1',{method:'POST',headers:{'X-Requested-With':'LoginAudit'},credentials:'same-origin'}).then(r=&gt;r.text()).then(console.log)</code></td>
+<td>In DevTools run <code>fetch('/domcfg.nsf/Heartbeat?OpenAgent&amp;end=1',{method:'POST',headers:{'X-Requested-With':'LoginAudit'},credentials:'same-origin'}).then(r=&gt;r.text()).then(console.log)</code></td>
 <td><code>state":"ended"</code>; viewer shows final duration</td>
 </tr>
 <tr>
@@ -351,7 +456,7 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 </tr>
 <tr>
 <td>16</td>
-<td>Open the DB views in a browser as B (<code>/loginaudit.nsf/(LoginsByUser)?OpenView</code>)</td>
+<td>Open the DB views in a browser as B (<code>/domcfg.nsf/(LoginsByUser)?OpenView</code>)</td>
 <td>B sees <strong>no</strong> documents of A (Readers)</td>
 </tr>
 <tr>
@@ -371,6 +476,11 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 </tr>
 </tbody>
 </table>
+<p>| 20 | Option A: private window, open <code>/domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> | Domino's configured login form appears; after sign-in you land on <code>/verse</code>; one event recorded |
+| 21 | Option B: add the hook to a plain test form, open a protected URL (e.g. <code>/mail/&lt;file&gt;.nsf</code>) signed out, view source / DevTools | <code>RedirectTo</code> = <code>/domcfg.nsf/LoginLanding?OpenAgent&amp;next=%2Fmail%2F...</code>; after sign-in you land on the mailbox; one event recorded |
+| 22 | Option B with <code>data-enable="false"</code> | <code>RedirectTo</code> unchanged; no event |
+| 23 | Anonymous, private window: <code>/domcfg.nsf/(LoginsByUser)?OpenView</code> and <code>/domcfg.nsf/GetLoginHistory?OpenAgent</code> | No documents listed; <code>{"ok":false,"reason":"auth",...}</code> |
+| 24 | Installer <code>CHECK</code> on <code>domcfg.nsf</code> after install | Title, <code>-Default-</code> and <code>Anonymous</code> unchanged; tracking elements found |</p>
 <p>Record the actual results; anything that differs from "Expected" is a defect to fix before production.</p>
 <p>Verify on the <strong>server console</strong> after test 1: <code>tell http</code> shows no agent errors; Domino log has no "Agent signer not allowed to run" messages.</p>
 <hr />
@@ -387,11 +497,13 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 <h3 id="92-mfa-totp-and-oidc">9.2 MFA (TOTP) and OIDC</h3>
 <ul>
 <li><strong>TOTP:</strong> configure Domino MFA on the server (see HCL docs); in the login form set <code>features.enableMFA = true</code>, <code>mfa.enable = true</code>. Domino enforces MFA; the login form is only the UI. In <code>LoginAuditLib</code> set <code>AUTH_METHOD_LABEL = "Domino password + TOTP"</code> (a label — the server's policy is authoritative).</li>
-<li><strong>OIDC / SAML:</strong> these flows normally do <strong>not</strong> go through the custom form, so the landing agent is not called automatically. To record those logins, the post-login start URL must be <code>/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> (for example the entry link users open, or an IdP/proxy post-login redirect). The agent identifies the user by <code>Remote_User</code> as long as the Domino session exists <em>(verify with your OIDC setup)</em>. Set <code>AUTH_METHOD_LABEL</code> accordingly.</li>
+<li><strong>OIDC / SAML:</strong> these flows normally do <strong>not</strong> go through the custom form, so the landing agent is not called automatically. To record those logins use option A (section 6.1): the post-login start URL must be <code>/domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> (for example the entry link users open, or an IdP/proxy post-login redirect). The agent identifies the user by <code>Remote_User</code> as long as the Domino session exists <em>(verify with your OIDC setup)</em>. Set <code>AUTH_METHOD_LABEL</code> accordingly.</li>
 </ul>
 <h3 id="93-go-live-checklist">9.3 Go-live checklist</h3>
 <ul>
-<li>[ ] <code>loginaudit.nsf</code> built (DXL installer, section 3, or Appendix A), recompiled and signed; installer agent deleted from the scratch database</li>
+<li>[ ] Tracking design installed in the host database (<code>domcfg.nsf</code> or a dedicated one; DXL installer, section 3, or Appendix A), recompiled and signed; installer agent deleted from the scratch database; <code>domcfg.nsf</code> backed up before the install</li>
+<li>[ ] Login form connected (section 6: A and B or C, or D); <code>loginaudit-hook.js</code> and <code>LoginActivityViewer.html</code> imported</li>
+<li>[ ] Design refresh of <code>domcfg.nsf</code> tested on a copy (section 1, <em>Why domcfg.nsf</em>); purge agent scheduled on one server only</li>
 <li>[ ] section 8 test plan passed in a staging copy</li>
 <li>[ ] <code>TRUSTED_PROXIES</code> set and verified with <code>DIAG_MODE</code>; <code>DIAG_MODE = False</code>; status panel off</li>
 <li>[ ] <code>ALERT_ON_NEW_SIGNIN</code> decision made (mail to the user on new IP/device; needs mail routing) — default <code>False</code></li>
@@ -401,7 +513,7 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 <li>[ ] <code>PURGE_DRY_RUN</code> run once, log reviewed, then set <code>False</code> and re-sign</li>
 <li>[ ] Signer ID is a dedicated service ID with the minimum rights above</li>
 <li>[ ] Verse extension deployed and tested (section 7)</li>
-<li>[ ] Rollback: set <code>features.enableLoginAudit = false</code> in the form (users then redirect as before) and re-paste; data stays in <code>loginaudit.nsf</code></li>
+<li>[ ] Rollback understood (section 6.5); data stays in the host database</li>
 </ul>
 <h3 id="94-known-behaviour-to-explain-to-users-and-stakeholders">9.4 Known behaviour to explain to users and stakeholders</h3>
 <ul>
@@ -533,7 +645,32 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 <tr>
 <td>Viewer window blank / 404</td>
 <td>File resource missing or wrong database</td>
-<td>URL must be <code>/loginaudit.nsf/LoginActivityViewer.html</code> (section 5)</td>
+<td>URL must be <code>/&lt;HOST&gt;/LoginActivityViewer.html</code> (section 5)</td>
+</tr>
+<tr>
+<td>Option A: login form loops or the agent never records</td>
+<td><code>&amp;Login</code> not honoured on <code>?OpenAgent</code> in your version, or Anonymous cannot run the agent</td>
+<td>Run <code>DIAG_MODE</code> (shows the self login URL); use option B/C; for a dedicated database keep <code>Anonymous = No Access</code> so Domino prompts by itself</td>
+</tr>
+<tr>
+<td>Option B: <code>RedirectTo</code> not rewritten</td>
+<td>Script not loaded (404 / not Pass-Thru), or the form does not post to <code>?Login</code> and has no password field</td>
+<td>Open <code>/domcfg.nsf/loginaudit-hook.js</code> signed out; in DevTools <code>LoginAuditHook.enabled</code>; <code>LoginAuditHook.apply(document.forms[0])</code></td>
+</tr>
+<tr>
+<td>Users always land on <code>/verse</code> instead of the page they asked for</td>
+<td>The form gives no target and the address is a <code>?Login</code> URL</td>
+<td>Expected fallback (<code>DEFAULT_NEXT</code>); with option B the protected URL is used automatically</td>
+</tr>
+<tr>
+<td>Installer: "domcfg.nsf is never created by this installer"</td>
+<td><code>INSTALL_MODE = "NEW"</code> with <code>TARGET_FILE = "domcfg.nsf"</code></td>
+<td>Use <code>UPDATE</code>; create <code>domcfg.nsf</code> from DOMCFG5.NTF first if it does not exist</td>
+</tr>
+<tr>
+<td>Installer: "WARNING: -Default- must be at least Reader" / "Anonymous must be at least Reader"</td>
+<td>Host ACL too strict</td>
+<td>Raise the entry in the host ACL (the installer never changes these two in <code>domcfg.nsf</code>)</td>
 </tr>
 <tr>
 <td>Viewer: "history is temporarily unavailable"</td>
@@ -549,7 +686,7 @@ VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/application
 </table>
 <hr />
 <h2 id="appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</h2>
-<p>Use this only if you do not use the installer; do <strong>not</strong> do both (the installer replaces same-named design elements). Create <code>loginaudit.nsf</code> (title "Login Audit") in Domino Administrator, set the ACL as in section 3.1, then:</p>
+<p>Use this only if you do not use the installer; do <strong>not</strong> do both (the installer replaces same-named design elements). For <code>domcfg.nsf</code> skip the database creation and ACL below; only add <code>&lt;SERVICE_ID&gt;</code> (Editor, create and delete documents) and check <code>-Default-</code> / <code>Anonymous</code> are Reader (section 3.1). For a dedicated database create <code>loginaudit.nsf</code> (title "Login Audit") in Domino Administrator, set the ACL as in section 3.1, then:</p>
 <h3 id="a1-views">A.1 Views</h3>
 <p>Designer &gt; New View; the names include the parentheses (hidden from menus).</p>
 <p><strong><code>(LoginsByUser)</code></strong>, required by every agent. Selection <code>SELECT Form = "LoginEvent"</code>:</p>
