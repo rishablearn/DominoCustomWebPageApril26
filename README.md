@@ -1,6 +1,6 @@
 # HCL Domino Login Tracking + Login Activity (HCL Verse)
 
-**Version:** 4.2.0  
+**Version:** 4.2.1  
 **Last Updated:** 2026-12-18  
 **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)
 
@@ -25,7 +25,7 @@ installer/    Agent0_Installer_DXL.lss  - run once in a Notes client; imports ns
 domcfg/       loginaudit-hook.js        - generic hook for ANY login form (file resource in domcfg.nsf)
               DominoEmbeddedForm.html   - optional branded login page (source); .min.html = build to paste
 verse/        applications.json, merge-snippet.json - Verse "Login Activity" menu entry
-tools/        bump-version.sh, lint_lss.py, validate_dxl.py, build_docs.py, build_login_page.py, github-sync.sh
+tools/        bump-version.sh, lint_lss.py, validate_dxl.py, validate_verse.py, build_docs.py, build_login_page.py, github-sync.sh
 archive/      EVALUATION.md - review that led to this design
 ```
 
@@ -43,6 +43,7 @@ archive/      EVALUATION.md - review that led to this design
 ```bash
 python3 tools/lint_lss.py .            # LotusScript checks
 python3 tools/validate_dxl.py nsf      # DXL structure checks
+python3 tools/validate_verse.py        # Verse extension JSON checks
 bash tools/bump-version.sh X.Y.Z       # version everywhere + rebuilds Deployment.html
 python3 tools/build_docs.py            # Deployment.md -> Deployment.html
 python3 tools/build_login_page.py      # DominoEmbeddedForm.html -> .min.html

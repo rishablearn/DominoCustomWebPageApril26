@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login Activity — HCL Verse</title>
 <style>
-/* Login Activity Viewer v4.2.0 — self-contained, no external requests. */
+/* Login Activity Viewer v4.2.1 — self-contained, no external requests. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
     --bg: #f4f4f4; --card: #ffffff; --text: #161616; --muted: #525252; --line: #e0e0e0;
@@ -82,7 +82,7 @@ tr.reported { background: var(--bad-bg); }
     </div>
     <div>
         <button class="btn" id="refreshBtn" type="button">Refresh</button>
-        <button class="btn" id="signOutBtn" type="button" title="Ends this session and signs you out">Sign out</button>
+        <button class="btn" id="signOutBtn" type="button" title="Records the sign-out and signs you out of HCL Verse and this server">Sign out</button>
     </div>
 </header>
 
@@ -346,9 +346,24 @@ tr.reported { background: var(--bad-bg); }
     }
 
     // LogoutLanding records the sign-out and time spent, then calls Domino ?Logout.
+    // Signing out ends the Domino session for HCL Verse too.  When this page was opened
+    // from Verse (More > Login Activity) the Verse window is sent through the sign-out
+    // and this window closes, so the user is not left with a signed-in Verse tab and a
+    // login page in a pop-up.  Falls back to signing out here (no opener, opener closed,
+    // other origin, or opened with noopener).
     function signOut() {
         $('signOutBtn').disabled = true;
-        window.location.href = URL_LOGOUT;
+        var target = location.protocol + '//' + location.host + URL_LOGOUT;
+        try {
+            var op = window.opener;
+            if (op && !op.closed && op.location.host === location.host) {
+                op.location.href = target;
+                // Close a moment later: closing at once can cancel the opener's navigation.
+                setTimeout(function () { window.close(); }, 800);
+                return;
+            }
+        } catch (e) { /* cross-origin opener: sign out in this window */ }
+        window.location.href = target;
     }
 
     $('refreshBtn').addEventListener('click', load);

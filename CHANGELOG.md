@@ -4,6 +4,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-18
+
+### Fixed (Verse integration)
+- Viewer **Sign out** opened from Verse (*More > Login Activity*) now signs out the Verse window through `LogoutLanding` and closes the Login Activity window, instead of showing the login page inside the pop-up while Verse stayed on screen. Without a Verse window (opened directly, or the browser blocks access) it signs out in its own window as before.
+
+### Added
+- `tools/validate_verse.py`: checks `verse/applications.json` and `merge-snippet.json` against the HCL Verse rules for `com.ibm.action.link` (required `id`, `type`, `path`, `title`, `payload.link`; order 96000-96999 for the *More* menu; `services` contains `Verse`), HTTPS link to `LoginActivityViewer.html`, matching snippet, optional `--server` host check.
+
+### Changed (documentation and artifacts)
+- Deployment.md section 7: table of every extension field with the matching rule from HCL's *Extension Points* and *Domino Server Deployment* pages; same-host requirement for the session cookie; documented no-restart behaviour for `applications.json` edits; sign-out step in the Verse test; time-spent note replaces the old duration note; new troubleshooting rows. Overview diagram shows `LogoutLanding` and idle-session closing.
+- `verse/*.json` descriptions mention sign-out and time spent.
+- `.windsurf/workflows/bump-version.md`: lists the hook and minified page, current re-deploy steps for `domcfg.nsf`; release checks include `validate_verse.py` (also in README, Deployment.md, `bump-version.sh`).
+
 ## [4.2.0] - 2026-12-18
 
 ### Added (sign-out and time spent)

@@ -18,16 +18,16 @@ blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--acc);backgr
 @media (max-width:860px){.wrap{display:block}nav{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
 @media print{nav{display:none}main{max-width:none;padding:0}}
 </style></head><body><div class="wrap">
-<nav><b>v4.2.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements-and-preparation">2. Requirements and preparation</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
+<nav><b>v4.2.1</b><a href="#1-overview">1. Overview</a><a href="#2-requirements-and-preparation">2. Requirements and preparation</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
 <main>
 <h1 id="hcl-domino-login-tracking-login-activity-deployment-guide">HCL Domino Login Tracking + Login Activity: Deployment Guide</h1>
 <blockquote>
-<p><strong>Version:</strong> 4.2.0 | <strong>Last Updated:</strong> 2026-12-18 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
+<p><strong>Version:</strong> 4.2.1 | <strong>Last Updated:</strong> 2026-12-18 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
 Written to documented HCL behaviour; <strong>not yet executed on a server</strong>. Items marked <em>(verify)</em> must be confirmed in testing. Use a non-production server first.</p>
 </blockquote>
 <p>Placeholders used below: <code>&lt;SERVER&gt;</code>, <code>&lt;SERVICE_ID&gt;</code> (the ID that signs the agents), <code>&lt;REPO_FOLDER&gt;</code> (this repository on the admin workstation), <code>&lt;PROXY_IP_1&gt;</code>, <code>&lt;HOST&gt;</code> (the host database, <code>domcfg.nsf</code> by default). Never put real credentials in these files.</p>
 <h2 id="1-overview">1. Overview</h2>
-<p>A <strong>server-side login audit</strong> that works with <strong>any Domino login form</strong>: users see their last 5 successful logins (IP, time, approximate session duration, access source, new-IP / new-device flags) in an HCL Verse <strong>Login Activity</strong> window and can report a sign-in as <strong>This wasn't me</strong>.</p>
+<p>A <strong>server-side login audit</strong> that works with <strong>any Domino login form</strong>: users see their last 5 successful logins (IP, sign-in and sign-out time, time spent, access source, new-IP / new-device flags) in an HCL Verse <strong>Login Activity</strong> window and can report a sign-in as <strong>This wasn't me</strong>.</p>
 <p>By default everything lives in <strong><code>domcfg.nsf</code></strong>, the database that already holds your login form; no extra database and no custom login page are needed. A dedicated <code>loginaudit.nsf</code> is still supported (set <code>TARGET_FILE</code>, section 3). The branded page <code>domcfg/DominoEmbeddedForm.html</code> is optional.</p>
 <pre><code>Browser --POST /names.nsf?Login (any login form)--&gt; Domino authenticates (password [+ TOTP])
         &lt;-- redirect: RedirectTo = /domcfg.nsf/LoginLanding?OpenAgent&amp;next=/verse
@@ -37,9 +37,11 @@ Browser --&gt; LoginLanding agent   identity = server-set Remote_User (not clien
         &lt;-- redirect to /verse
 Verse &gt; More &gt; Login Activity --&gt; /domcfg.nsf/LoginActivityViewer.html
                                   +- GetLoginHistory  (last 5, exact user match)
-                                  +- Heartbeat        (approximate session duration)
+                                  +- Heartbeat        (last activity while the page is open)
                                   +- NotMe            (&quot;This wasn't me&quot; report)
-Nightly: PurgeLoginAudit deletes events older than the retention period.
+Sign out (viewer, own links, hooked ?Logout links)
+        --&gt; LogoutLanding agent  records sign-out time and time spent --&gt; /names.nsf?Logout
+Nightly: PurgeLoginAudit closes idle sessions, deletes events older than the retention period.
 </code></pre>
 <p><strong>How the browser gets to <code>LoginLanding</code></strong> (section 6 has the details):</p>
 <table>
@@ -909,19 +911,75 @@ debug: { showStatusPanel: false }  // true only while configuring
 <p><strong>Reviewers.</strong> The <code>(Sessions)</code> view lists all events with sign-in, sign-out, time spent (minutes) and how the session ended (<code>OPEN</code> while it is still running).</p>
 <p><strong>Note.</strong> A sign-out link can be opened by another site (cross-site request). The only effect is that the user is signed out; no data can be read or changed.</p>
 <h2 id="7-verse-extension">7. Verse extension</h2>
-<p>Adds <strong>Login Activity</strong> to the Verse navbar <em>More</em> menu (<code>com.ibm.action.link</code>, order 96500; order values 96000-96999 place a link in the <em>More</em> menu; <code>link</code> must be an absolute HTTPS URL). It opens a window with the user's last 5 sign-ins, a <strong>This wasn't me</strong> button and a <strong>Sign out</strong> button.</p>
+<p>Adds <strong>Login Activity</strong> to the Verse navbar <em>More</em> menu. It opens a window with the user's last 5 sign-ins (sign-in, sign-out, time spent), a <strong>This wasn't me</strong> button and a <strong>Sign out</strong> button.</p>
+<p>The definition in <code>verse/applications.json</code> follows the HCL Verse Extension Documentation (<a href="https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/extension-points/">Extension Points &gt; Add New Links</a> and <a href="https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/domino-server-deployment/">Domino Server Deployment</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Rule from HCL's documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td><code>name</code>, <code>title</code>, <code>description</code>, <code>extensions</code>, <code>services: ["Verse"]</code></td>
+<td><code>name</code> must be unique; Verse extensions include <code>"Verse"</code> in <code>services</code></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>com.ibm.action.link</code></td>
+<td>navbar link extension point</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td><code>domino-login-activity</code></td>
+<td>required; used as the CSS class <code>navext-&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td><code>com.ibm.navbar.order.96500</code></td>
+<td>order values 96000-96999 place the link in the <em>More</em> menu</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td><code>Login Activity</code></td>
+<td>required; the link text</td>
+</tr>
+<tr>
+<td><code>payload.link</code></td>
+<td><code>https://&lt;SERVER&gt;/&lt;HOST&gt;/LoginActivityViewer.html</code></td>
+<td>required; absolute URL. HTTPS is this project's rule (Verse runs on HTTPS), not a documented Verse rule</td>
+</tr>
+<tr>
+<td><code>payload.window_features</code></td>
+<td><code>width=1040,height=720,resizable=yes,scrollbars=yes</code></td>
+<td>optional; HCL links it to the browser's <code>window.open</code> features. HCL's own example uses <code>target=_blank</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use the same server name as Verse in the link. The viewer and its agents need the user's Domino session cookie, so with another host name the user would be asked to sign in again (unless multi-server SSO covers both names).</p>
 <pre><code>Verse navbar &gt; More &gt; &quot;Login Activity&quot;
         +--&gt; https://&lt;SERVER&gt;/domcfg.nsf/LoginActivityViewer.html   (file resource, section 5)
                 +- GET  /domcfg.nsf/GetLoginHistory?OpenAgent
                 +- POST /domcfg.nsf/Heartbeat?OpenAgent     (every 60 s while open)
                 +- POST /domcfg.nsf/NotMe?OpenAgent
+                +- Sign out --&gt; /domcfg.nsf/LogoutLanding?OpenAgent&amp;next=/   (opened from Verse: the Verse
+                                window is signed out and the Login Activity window closes)
 </code></pre>
 <h3 id="71-prepare-applicationsjson">7.1 Prepare <code>applications.json</code></h3>
 <ol>
 <li><strong>No existing <code>applications.json</code>:</strong> copy <code>verse/applications.json</code>, replace <code>YOUR_DOMINO_SERVER</code> with <code>&lt;SERVER&gt;</code> (and <code>domcfg.nsf</code> with your host database if it is a dedicated one).</li>
 <li><strong>You already have one</strong> (check the <code>VOP_Extensibility_*</code> lines in the server's <code>notes.ini</code>): it is a JSON <strong>array</strong>. Add the object from <code>verse/merge-snippet.json</code> (after the same replacements) as one more element, with a comma between elements.</li>
-<li>Validate before copying it to the server, for example:</li>
+<li>Validate before copying it to the server. In the repository (checks the HCL rules above and that <code>merge-snippet.json</code> matches):</li>
 </ol>
+<pre><code class="language-bash">python3 tools/validate_verse.py
+</code></pre>
+<p>After replacing the placeholder in a copy (folder with both files), also check the host name:</p>
+<pre><code class="language-bash">python3 tools/validate_verse.py --server &lt;SERVER&gt; &lt;FOLDER&gt;
+</code></pre>
+<p>For an existing file with other applications, at least check the JSON syntax:</p>
 <pre><code class="language-bash">python3 -m json.tool applications.json
 </code></pre>
 <h3 id="72-register-it-with-verse">7.2 Register it with Verse</h3>
@@ -935,15 +993,16 @@ tell http restart
 set config VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/verse/applications.json
 tell http restart
 </code></pre>
-<p><code>set config</code> writes the same lines to <code>notes.ini</code>; you can also edit <code>notes.ini</code> directly with the server stopped. Later edits to <code>applications.json</code> should not need a restart <em>(verify on your deployment)</em>.</p>
+<p><code>set config</code> writes the same lines to <code>notes.ini</code>; you can also edit <code>notes.ini</code> directly with the server stopped. <code>localFileProvider</code> is the default provider. HCL documents that the provider checks <code>applications.json</code> for updates periodically, so later edits to the file need no restart (the interval is not documented). Changing the <code>notes.ini</code> lines themselves: restart HTTP as shown.</p>
 <h3 id="73-test">7.3 Test</h3>
 <ol>
 <li>Sign in to Verse as a test user, hard-refresh the browser (Ctrl+F5 / Cmd+Shift+R).</li>
 <li><strong>More &gt; Login Activity</strong> opens a window (allow pop-ups for <code>&lt;SERVER&gt;</code>).</li>
-<li>Expected: your sign-ins newest first, the current one tagged <em>This device</em>; after 3+ minutes <strong>Refresh</strong> shows "approx. N min (active)".</li>
+<li>Expected: your sign-ins newest first, the current one tagged <em>This device</em>, <em>Signed out</em> "Still signed in". After 3+ minutes <strong>Refresh</strong> shows <em>Time spent</em> "≈ N min / So far" for it.</li>
+<li>Press <strong>Sign out</strong> in the Login Activity window. Expected: the Verse window goes to the login page and the Login Activity window closes. Sign in again and open Login Activity: the previous row shows the sign-out time and an exact time spent.</li>
 <li>Then run section 8.</li>
 </ol>
-<p><strong>Session duration.</strong> Measured by the viewer's heartbeat while it is open and by <strong>Sign out</strong>, which ends the session record before redirecting to Domino's logout. Verse 3.2.7 documents no always-on background extension point; do not use <code>modifyOnSend</code> (it blocks sending if it does not answer within 30 seconds).</p>
+<p><strong>Time spent.</strong> Exact when the user signs out with the Login Activity <strong>Sign out</strong> button (or another tracked sign-out, section 6.6). Signing out with Verse's own menu is not seen by this design; those sessions end by idle timeout or the next sign-in. While the window is open its heartbeat records the last activity. Verse 3.2.7 documents no always-on background extension point; do not use <code>modifyOnSend</code> (it blocks sending if it does not answer within 30 seconds).</p>
 <p><strong>Security.</strong> Only the signed-in user's events are shown (exact canonical-name match). "This wasn't me" and heartbeat calls need a custom request header, and the event must belong to the caller. Stored: login time, IP, User-Agent (browser/OS), access source; no passwords, tokens or cookies. See HCL's <a href="https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/best-security-practices/">Verse security practices</a>.</p>
 <hr />
 <h2 id="8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</h2>
@@ -1260,8 +1319,23 @@ tell http restart
 </tr>
 <tr>
 <td>No "Login Activity" in Verse More menu</td>
-<td><code>applications.json</code> not loaded</td>
-<td>Section 7: check the <code>notes.ini</code> provider lines and path, restart HTTP, hard-refresh Verse</td>
+<td><code>applications.json</code> not loaded, or invalid</td>
+<td>Section 7: <code>python3 tools/validate_verse.py</code>; check the <code>notes.ini</code> provider lines and path, restart HTTP, hard-refresh Verse</td>
+</tr>
+<tr>
+<td>"Login Activity" appears on the navbar instead of in <em>More</em></td>
+<td><code>path</code> order outside 96000-96999</td>
+<td>Keep <code>com.ibm.navbar.order.96500</code></td>
+</tr>
+<tr>
+<td>Login Activity window asks to sign in although Verse is open</td>
+<td>Link uses another host name than Verse (no shared session cookie)</td>
+<td>Use the Verse host name in <code>payload.link</code> (section 7)</td>
+</tr>
+<tr>
+<td>Viewer <strong>Sign out</strong> leaves Verse signed in on screen</td>
+<td>Window was not opened from Verse (no opener), or the browser blocked access to it</td>
+<td>Expected fallback: the Login Activity window itself signs out; the Domino session is ended either way, Verse asks to sign in on its next request</td>
 </tr>
 <tr>
 <td>Viewer window blank / 404</td>
@@ -1413,6 +1487,6 @@ tell http restart
 </tbody>
 </table>
 <p>Rules checked by <code>tools/validate_dxl.py</code>: <code>&lt;run&gt;</code> holds plain text only; no whitespace between tags inside <code>par</code>, <code>field</code>, <code>code</code>, <code>column</code>; field types <code>text</code>, <code>number</code>, <code>datetime</code>, <code>names</code>, <code>keyword</code>, <code>richtext</code>, <code>readers</code>; a view is its <code>selection</code> code followed by columns. The importer uses <em>replace else create</em> for design and <strong>ignores documents and ACL</strong>.</p>
-<p>Run before every release: <code>python3 tools/lint_lss.py .</code> and <code>python3 tools/validate_dxl.py nsf</code>. Release: <code>bash tools/bump-version.sh X.Y.Z</code>, add the entry to <code>CHANGELOG.md</code>, <code>bash tools/github-sync.sh -m "release: vX.Y.Z"</code>.</p>
+<p>Run before every release: <code>python3 tools/lint_lss.py .</code>, <code>python3 tools/validate_dxl.py nsf</code> and <code>python3 tools/validate_verse.py</code>. Release: <code>bash tools/bump-version.sh X.Y.Z</code>, add the entry to <code>CHANGELOG.md</code>, <code>bash tools/github-sync.sh -m "release: vX.Y.Z"</code>.</p>
 <hr><p style="color:var(--mut);font-size:13px">Generated from Deployment.md by tools/build_docs.py. Edit the .md, not this file.</p>
 </main></div></body></html>

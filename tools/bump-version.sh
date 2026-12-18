@@ -8,7 +8,7 @@
 #          domcfg/loginaudit-hook.js,
 #          Version / Last Updated lines of README.md and Deployment.md,
 #          then rebuilds Deployment.html.
-# Then: add the entry to CHANGELOG.md, run tools/lint_lss.py and tools/validate_dxl.py.
+# Then: add the entry to CHANGELOG.md, run tools/lint_lss.py, tools/validate_dxl.py and tools/validate_verse.py.
 # =============================================================================
 set -euo pipefail
 NEW_VERSION="${1:-}"
@@ -57,4 +57,4 @@ done
 
 printf '%s\n' "$NEW_VERSION" > "$ROOT/VERSION"; echo "  VERSION"
 python3 "$ROOT/tools/build_docs.py" && echo "  Deployment.html (rebuilt)"
-echo "Done. Next: CHANGELOG.md entry, tools/lint_lss.py ., tools/validate_dxl.py nsf"
+echo "Done. Next: CHANGELOG.md entry, tools/lint_lss.py ., tools/validate_dxl.py nsf, tools/validate_verse.py"

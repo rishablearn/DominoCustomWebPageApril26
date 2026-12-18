@@ -39,24 +39,22 @@ The script updates **all** of the following in one shot:
 | `nsf/ScriptLibraries/*.lss`, `nsf/Agents/*.lss` | `Version  :` header line |
 | `installer/Agent0_Installer_DXL.lss` | `INSTALLER_VERSION` |
 | `nsf/WebContent/LoginActivityViewer.html` | Header comment version |
+| `domcfg/loginaudit-hook.js` | Header and `LoginAuditHook.version` |
+| `domcfg/DominoEmbeddedForm.min.html` | Rebuilt from the source page |
 | `README.md`, `Deployment.md` | **Version:** and **Last Updated:** lines |
 | `Deployment.html` | Rebuilt from `Deployment.md` |
 
 ### Step 3 — Add a changelog entry
 
-In `CHANGELOG.md`, add a `## [X.Y.Z] - YYYY-MM-DD` section under `[Unreleased]`, then run `python3 tools/lint_lss.py .` and `python3 tools/validate_dxl.py nsf`.
+In `CHANGELOG.md`, add a `## [X.Y.Z] - YYYY-MM-DD` section under `[Unreleased]`, then run `python3 tools/lint_lss.py .`, `python3 tools/validate_dxl.py nsf` and `python3 tools/validate_verse.py`.
 
-### Step 4 — Re-deploy HTML forms
+### Step 4 — Re-deploy what changed
 
-After a version bump, the HTML forms must be **re-pasted** into Domino Designer:
-
-1. Open `domcfg.nsf` in Designer → open the `$$LoginUserForm` form
-2. Select all (Ctrl+A) → Delete
-3. Paste updated HTML (Ctrl+V)
-4. Select all (Ctrl+A) → **Text → Pass-Thru HTML** (turns green)
-5. Save → `tell http restart`
-
-Also re-save and re-sign any changed LotusScript library/agents in `loginaudit.nsf` (re-run the installer in `UPDATE` mode, see `Deployment.md` section 3.3).
+1. Design (forms, views, library, agents): re-run the installer in `UPDATE` mode against the host database (`domcfg.nsf` by default), re-apply the library constants, recompile and sign (`Deployment.md` sections 3.7 and 4.2).
+2. File resources: re-import `LoginActivityViewer.html` and `loginaudit-hook.js` into the host database if they changed (section 5).
+3. Branded page (option D) only: open the login form in Designer, replace its content with `domcfg/DominoEmbeddedForm.min.html`, mark it **Text → Pass-Thru HTML**, save (section 6.4).
+4. Verse: only if `verse/applications.json` changed, merge it into the server's file (section 7).
+5. `tell http restart`.
 
 ### Step 5 — Commit
 

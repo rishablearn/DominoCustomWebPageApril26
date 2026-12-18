@@ -2,7 +2,7 @@
   {
     "name": "DominoLoginActivityViewer",
     "title": "Login Activity Viewer",
-    "description": "Adds a Login Activity link to the HCL Verse More menu. Opens a popup showing the current user's login history retrieved from domcfg.nsf (or loginaudit.nsf) via a Domino agent.",
+    "description": "Adds a Login Activity link to the HCL Verse More menu. Opens a window with the current user's recent sign-ins (sign-in, sign-out, time spent, IP, device) read from domcfg.nsf (or loginaudit.nsf) by Domino agents.",
     "extensions": [
       {
         "id": "domino-login-activity",
@@ -10,13 +10,15 @@
         "path": "com.ibm.navbar.order.96500",
         "name": "Login Activity",
         "title": "Login Activity",
-        "description": "View your last 5 sign-ins and report any you do not recognise",
+        "description": "View your last 5 sign-ins with sign-out and time spent, and report any you do not recognise",
         "payload": {
           "link": "https://YOUR_DOMINO_SERVER/domcfg.nsf/LoginActivityViewer.html",
           "window_features": "width=1040,height=720,resizable=yes,scrollbars=yes"
         }
       }
     ],
-    "services": ["Verse"]
+    "services": [
+      "Verse"
+    ]
   }
 ]

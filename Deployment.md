@@ -1,6 +1,6 @@
 # HCL Domino Login Tracking + Login Activity: Deployment Guide
 
-> **Version:** 4.2.0 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
+> **Version:** 4.2.1 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
 > Written to documented HCL behaviour; **not yet executed on a server**. Items marked *(verify)* must be confirmed in testing. Use a non-production server first.
 
 Placeholders used below: `<SERVER>`, `<SERVICE_ID>` (the ID that signs the agents), `<REPO_FOLDER>` (this repository on the admin workstation), `<PROXY_IP_1>`, `<HOST>` (the host database, `domcfg.nsf` by default). Never put real credentials in these files.
@@ -24,7 +24,7 @@ Placeholders used below: `<SERVER>`, `<SERVICE_ID>` (the ID that signs the agent
 
 ## 1. Overview
 
-A **server-side login audit** that works with **any Domino login form**: users see their last 5 successful logins (IP, time, approximate session duration, access source, new-IP / new-device flags) in an HCL Verse **Login Activity** window and can report a sign-in as **This wasn't me**.
+A **server-side login audit** that works with **any Domino login form**: users see their last 5 successful logins (IP, sign-in and sign-out time, time spent, access source, new-IP / new-device flags) in an HCL Verse **Login Activity** window and can report a sign-in as **This wasn't me**.
 
 By default everything lives in **`domcfg.nsf`**, the database that already holds your login form; no extra database and no custom login page are needed. A dedicated `loginaudit.nsf` is still supported (set `TARGET_FILE`, section 3). The branded page `domcfg/DominoEmbeddedForm.html` is optional.
 
@@ -37,9 +37,11 @@ Browser --> LoginLanding agent   identity = server-set Remote_User (not client d
         <-- redirect to /verse
 Verse > More > Login Activity --> /domcfg.nsf/LoginActivityViewer.html
                                   +- GetLoginHistory  (last 5, exact user match)
-                                  +- Heartbeat        (approximate session duration)
+                                  +- Heartbeat        (last activity while the page is open)
                                   +- NotMe            ("This wasn't me" report)
-Nightly: PurgeLoginAudit deletes events older than the retention period.
+Sign out (viewer, own links, hooked ?Logout links)
+        --> LogoutLanding agent  records sign-out time and time spent --> /names.nsf?Logout
+Nightly: PurgeLoginAudit closes idle sessions, deletes events older than the retention period.
 ```
 
 **How the browser gets to `LoginLanding`** (section 6 has the details):
@@ -510,7 +512,21 @@ Domino does not tell an application when a web session times out or when a user 
 
 ## 7. Verse extension
 
-Adds **Login Activity** to the Verse navbar *More* menu (`com.ibm.action.link`, order 96500; order values 96000-96999 place a link in the *More* menu; `link` must be an absolute HTTPS URL). It opens a window with the user's last 5 sign-ins, a **This wasn't me** button and a **Sign out** button.
+Adds **Login Activity** to the Verse navbar *More* menu. It opens a window with the user's last 5 sign-ins (sign-in, sign-out, time spent), a **This wasn't me** button and a **Sign out** button.
+
+The definition in `verse/applications.json` follows the HCL Verse Extension Documentation ([Extension Points > Add New Links](https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/extension-points/) and [Domino Server Deployment](https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/domino-server-deployment/)):
+
+| Item | Value | Rule from HCL's documentation |
+|---|---|---|
+| Application | `name`, `title`, `description`, `extensions`, `services: ["Verse"]` | `name` must be unique; Verse extensions include `"Verse"` in `services` |
+| `type` | `com.ibm.action.link` | navbar link extension point |
+| `id` | `domino-login-activity` | required; used as the CSS class `navext-<id>` |
+| `path` | `com.ibm.navbar.order.96500` | order values 96000-96999 place the link in the *More* menu |
+| `title` | `Login Activity` | required; the link text |
+| `payload.link` | `https://<SERVER>/<HOST>/LoginActivityViewer.html` | required; absolute URL. HTTPS is this project's rule (Verse runs on HTTPS), not a documented Verse rule |
+| `payload.window_features` | `width=1040,height=720,resizable=yes,scrollbars=yes` | optional; HCL links it to the browser's `window.open` features. HCL's own example uses `target=_blank` |
+
+Use the same server name as Verse in the link. The viewer and its agents need the user's Domino session cookie, so with another host name the user would be asked to sign in again (unless multi-server SSO covers both names).
 
 ```
 Verse navbar > More > "Login Activity"
@@ -518,13 +534,27 @@ Verse navbar > More > "Login Activity"
                 +- GET  /domcfg.nsf/GetLoginHistory?OpenAgent
                 +- POST /domcfg.nsf/Heartbeat?OpenAgent     (every 60 s while open)
                 +- POST /domcfg.nsf/NotMe?OpenAgent
+                +- Sign out --> /domcfg.nsf/LogoutLanding?OpenAgent&next=/   (opened from Verse: the Verse
+                                window is signed out and the Login Activity window closes)
 ```
 
 ### 7.1 Prepare `applications.json`
 
 1. **No existing `applications.json`:** copy `verse/applications.json`, replace `YOUR_DOMINO_SERVER` with `<SERVER>` (and `domcfg.nsf` with your host database if it is a dedicated one).
 2. **You already have one** (check the `VOP_Extensibility_*` lines in the server's `notes.ini`): it is a JSON **array**. Add the object from `verse/merge-snippet.json` (after the same replacements) as one more element, with a comma between elements.
-3. Validate before copying it to the server, for example:
+3. Validate before copying it to the server. In the repository (checks the HCL rules above and that `merge-snippet.json` matches):
+
+```bash
+python3 tools/validate_verse.py
+```
+
+   After replacing the placeholder in a copy (folder with both files), also check the host name:
+
+```bash
+python3 tools/validate_verse.py --server <SERVER> <FOLDER>
+```
+
+   For an existing file with other applications, at least check the JSON syntax:
 
 ```bash
 python3 -m json.tool applications.json
@@ -548,16 +578,17 @@ set config VOP_Extensibility_Applications_Json_URL=https://<SERVER>/verse/applic
 tell http restart
 ```
 
-`set config` writes the same lines to `notes.ini`; you can also edit `notes.ini` directly with the server stopped. Later edits to `applications.json` should not need a restart *(verify on your deployment)*.
+`set config` writes the same lines to `notes.ini`; you can also edit `notes.ini` directly with the server stopped. `localFileProvider` is the default provider. HCL documents that the provider checks `applications.json` for updates periodically, so later edits to the file need no restart (the interval is not documented). Changing the `notes.ini` lines themselves: restart HTTP as shown.
 
 ### 7.3 Test
 
 1. Sign in to Verse as a test user, hard-refresh the browser (Ctrl+F5 / Cmd+Shift+R).
 2. **More > Login Activity** opens a window (allow pop-ups for `<SERVER>`).
-3. Expected: your sign-ins newest first, the current one tagged *This device*; after 3+ minutes **Refresh** shows "approx. N min (active)".
-4. Then run section 8.
+3. Expected: your sign-ins newest first, the current one tagged *This device*, *Signed out* "Still signed in". After 3+ minutes **Refresh** shows *Time spent* "≈ N min / So far" for it.
+4. Press **Sign out** in the Login Activity window. Expected: the Verse window goes to the login page and the Login Activity window closes. Sign in again and open Login Activity: the previous row shows the sign-out time and an exact time spent.
+5. Then run section 8.
 
-**Session duration.** Measured by the viewer's heartbeat while it is open and by **Sign out**, which ends the session record before redirecting to Domino's logout. Verse 3.2.7 documents no always-on background extension point; do not use `modifyOnSend` (it blocks sending if it does not answer within 30 seconds).
+**Time spent.** Exact when the user signs out with the Login Activity **Sign out** button (or another tracked sign-out, section 6.6). Signing out with Verse's own menu is not seen by this design; those sessions end by idle timeout or the next sign-in. While the window is open its heartbeat records the last activity. Verse 3.2.7 documents no always-on background extension point; do not use `modifyOnSend` (it blocks sending if it does not answer within 30 seconds).
 
 **Security.** Only the signed-in user's events are shown (exact canonical-name match). "This wasn't me" and heartbeat calls need a custom request header, and the event must belong to the caller. Stored: login time, IP, User-Agent (browser/OS), access source; no passwords, tokens or cookies. See HCL's [Verse security practices](https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/best-security-practices/).
 
@@ -674,7 +705,10 @@ Verify on the **server console** after test 1: no agent errors are printed for `
 | After an `UPDATE`, constants are back to defaults | `LoginAuditLib` was replaced | Re-apply `TRUSTED_PROXIES`, `SECURITY_MAILBOX`, `RETENTION_DAYS`; recompile; re-sign |
 | "Document is not signed" when running an agent | Imported agents are unsigned | Section 4: recompile and sign |
 | `?OpenAgent` returns HTTP 500 | Agent unsigned, or its trigger is an event other than *Action menu selection* | Section 4.2 (re-sign); if it persists, trigger *On schedule > Never* (section 4 note) |
-| No "Login Activity" in Verse More menu | `applications.json` not loaded | Section 7: check the `notes.ini` provider lines and path, restart HTTP, hard-refresh Verse |
+| No "Login Activity" in Verse More menu | `applications.json` not loaded, or invalid | Section 7: `python3 tools/validate_verse.py`; check the `notes.ini` provider lines and path, restart HTTP, hard-refresh Verse |
+| "Login Activity" appears on the navbar instead of in *More* | `path` order outside 96000-96999 | Keep `com.ibm.navbar.order.96500` |
+| Login Activity window asks to sign in although Verse is open | Link uses another host name than Verse (no shared session cookie) | Use the Verse host name in `payload.link` (section 7) |
+| Viewer **Sign out** leaves Verse signed in on screen | Window was not opened from Verse (no opener), or the browser blocked access to it | Expected fallback: the Login Activity window itself signs out; the Domino session is ended either way, Verse asks to sign in on its next request |
 | Viewer window blank / 404 | File resource missing or wrong database | URL must be `/<HOST>/LoginActivityViewer.html` (section 5) |
 | Option A: login form loops or the agent never records | `&Login` not honoured on `?OpenAgent` in your version, or Anonymous cannot run the agent | Run `DIAG_MODE` (shows the self login URL); use option B/C; for a dedicated database keep `Anonymous = No Access` so Domino prompts by itself |
 | Option B: `RedirectTo` not rewritten | Script not loaded (404 / not Pass-Thru), or the form does not post to `?Login` and has no password field | Open `/domcfg.nsf/loginaudit-hook.js` signed out; in DevTools `LoginAuditHook.enabled`; `LoginAuditHook.apply(document.forms[0])` |
@@ -740,4 +774,4 @@ Column 2 descending makes "newest first" work; do not change these two columns.
 
 Rules checked by `tools/validate_dxl.py`: `<run>` holds plain text only; no whitespace between tags inside `par`, `field`, `code`, `column`; field types `text`, `number`, `datetime`, `names`, `keyword`, `richtext`, `readers`; a view is its `selection` code followed by columns. The importer uses *replace else create* for design and **ignores documents and ACL**.
 
-Run before every release: `python3 tools/lint_lss.py .` and `python3 tools/validate_dxl.py nsf`. Release: `bash tools/bump-version.sh X.Y.Z`, add the entry to `CHANGELOG.md`, `bash tools/github-sync.sh -m "release: vX.Y.Z"`.
+Run before every release: `python3 tools/lint_lss.py .`, `python3 tools/validate_dxl.py nsf` and `python3 tools/validate_verse.py`. Release: `bash tools/bump-version.sh X.Y.Z`, add the entry to `CHANGELOG.md`, `bash tools/github-sync.sh -m "release: vX.Y.Z"`.
