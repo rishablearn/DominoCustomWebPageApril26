@@ -828,12 +828,13 @@ End Function
 Function ImportResources(session As NotesSession, db As NotesDatabase, detail As String) As Boolean
 	On Error GoTo EH
 	Dim manifest As String, lines As Variant, parts As Variant
-	Dim ln As String, nm As String, b64 As String, x As String, problems As String, tmp As String, mime As String, cs As String
+	Dim ln As String, nm As String, b64 As String, x As String, xMin As String, problems As String, tmp As String, mime As String, cs As String, firstTry As String
 	Dim i As Long, nRes As Long
 
 	manifest = ReadTextFile(session, MANIFEST_REL, detail)
 	If manifest = "" Then Exit Function
 	x = "<?xml version=""1.0"" encoding=""utf-8""?>" & Chr$(10) & "<database xmlns=""http://www.lotus.com/dxl"">" & Chr$(10)
+	xMin = x
 	lines = Split(manifest, Chr$(10))
 	For i = 0 To Ubound(lines)
 		ln = Trim$(CStr(lines(i)))
@@ -850,6 +851,8 @@ Function ImportResources(session As NotesSession, db As NotesDatabase, detail As
 						problems = problems & "  - " & tmp & Chr$(10)
 					Else
 						x = x & "<fileresource name=""" & XmlEsc(nm) & """ mimetype=""" & mime & """" & cs & "><filedata>" & b64 & "</filedata></fileresource>" & Chr$(10)
+						' Fallback form without mimetype / charset (Domino then goes by the file extension).
+						xMin = xMin & "<fileresource name=""" & XmlEsc(nm) & """><filedata>" & b64 & "</filedata></fileresource>" & Chr$(10)
 						nRes = nRes + 1
 					End If
 				End If
@@ -866,8 +869,21 @@ Function ImportResources(session As NotesSession, db As NotesDatabase, detail As
 		Exit Function
 	End If
 	x = x & "</database>" & Chr$(10)
+	xMin = xMin & "</database>" & Chr$(10)
 	Call WriteDiagFile("resource generated dxl", x)	' installer_resource_generated_dxl.log
 	ImportResources = ImportDxlText(session, db, x, "resources (" & nRes & " files)", detail)
+	If Not ImportResources Then
+		' Retry with the minimal <fileresource name><filedata> form, in case this Domino version
+		' does not accept the mimetype / charset attributes. Both logs are kept.
+		firstTry = detail
+		Call WriteDiagFile("resource generated dxl minimal", xMin)	' installer_resource_generated_dxl_minimal.log
+		ImportResources = ImportDxlText(session, db, xMin, "resources minimal (" & nRes & " files)", detail)
+		If ImportResources Then
+			detail = detail & " (minimal form, without mimetype/charset; first try: " & Left$(firstTry, 300) & ")"
+		Else
+			detail = "With mimetype/charset: " & Left$(firstTry, 700) & Chr$(10) & "Minimal form: " & detail
+		End If
+	End If
 	Exit Function
 EH:
 	detail = "Resource stage FAILED: " & Err & " " & Error$ & " (line " & Erl & ")"
@@ -883,7 +899,7 @@ Function FileBase64(session As NotesSession, db As NotesDatabase, relPath As Str
 	oldConvert = session.ConvertMime
 	session.ConvertMime = False
 	Set stm = session.CreateStream()
-	If Not stm.Open(SrcPath(relPath)) Then
+	If Not stm.Open(SrcPath(relPath), "binary") Then	' "binary" = raw bytes, no character-set conversion
 		detail = "Cannot open " & SrcPath(relPath)
 		session.ConvertMime = oldConvert
 		Exit Function

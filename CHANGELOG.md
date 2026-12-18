@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 ## [Unreleased]
 
 ### Added
-- Installer stage 3 imports the file resources `LoginActivityViewer.html` and `loginaudit-hook.js` into `loginaudit.nsf` (new manifest kind `R`; MIME type from the file extension; bytes base64-encoded with `NotesMIMEEntity` and imported as `<fileresource>` DXL), and the final check counts them (`File resources: 2 of 2`). Switch off with `INSTALL_RESOURCES = False`. If only this stage fails, the rest of the install stands and the two files are imported by hand. Not yet run on a server: the `<fileresource>` format follows Designer's DXL export, as HCL's online DTD page for that element is unavailable.
+- Installer stage 3 imports the file resources `LoginActivityViewer.html` and `loginaudit-hook.js` into `loginaudit.nsf` (new manifest kind `R`; MIME type from the file extension; file opened as `"binary"`, base64-encoded with `NotesMIMEEntity` and imported as `<fileresource>` DXL with `mimetype` / `charset`; if Domino rejects that, retried once with the minimal `<fileresource name><filedata>` form), and the final check counts them (`File resources: 2 of 2`). Switch off with `INSTALL_RESOURCES = False`. If only this stage fails, the rest of the install stands and the two files are imported by hand. Not yet run on a server: the `<fileresource>` format follows Designer's DXL export, as HCL's online DTD page for that element is unavailable.
 
 ### Changed (documentation)
 - Part 2 C now replaces Steps 2, 3, 5, 6, 7 and 11; Step 11 and A.1 point 1 say what to skip after the installer; R5 and R8 mention the file resources.
