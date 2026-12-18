@@ -50,10 +50,10 @@ In `CHANGELOG.md`, add a `## [X.Y.Z] - YYYY-MM-DD` section under `[Unreleased]`,
 
 ### Step 4 — Re-deploy what changed
 
-1. Design (forms, views, library, agents): re-run the installer in `UPDATE` mode against `loginaudit.nsf`, re-apply the library constants, recompile and sign (`Deployment.md` R5 and Step 8).
-2. File resources: re-import `LoginActivityViewer.html` and `loginaudit-hook.js` into `loginaudit.nsf` if they changed (Deployment.md Step 11, Part 2 A.1).
-3. Branded page (option D) only: open the login form in Designer, replace its content with `domcfg/DominoEmbeddedForm.min.html`, mark it **Text → Pass-Thru HTML**, save (Deployment.md Step 12c).
-4. Verse: only if `verse/applications.json` changed, merge it into the server's file (Deployment.md Step 13).
+1. Design (forms, views, library, agents): re-run the installer in `UPDATE` mode against `loginaudit.nsf`, re-apply the library constants, recompile and sign (`Deployment.md` R5 and Step 7).
+2. File resources: the installer `UPDATE` replaces `LoginActivityViewer.html` and `loginaudit-hook.js` (by hand: Deployment.md Part 2 A.6).
+3. Branded page (option D) only: open the login form in Designer, replace its content with `domcfg/DominoEmbeddedForm.min.html`, mark it **Text → Pass-Thru HTML**, save (Deployment.md Step 10c).
+4. Verse: only if `verse/applications.json` changed, merge it into the server's file (Deployment.md Step 11).
 5. `tell http restart`.
 
 ### Step 5 — Commit

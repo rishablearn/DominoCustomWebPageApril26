@@ -21,7 +21,7 @@
 ' AuditError document is written.  An anonymous request is simply redirected.
 '
 ' Links that already go to ?Logout can be routed here automatically by
-' domcfg/loginaudit-hook.js on any page that includes it (Deployment.md 6.6).
+' domcfg/loginaudit-hook.js on any page that includes it (Deployment.md Part 2 C).
 '
 ' SECURITY  A cross-site link can sign a user out (as with any Domino ?Logout
 '           URL); it cannot sign anyone in or read data.

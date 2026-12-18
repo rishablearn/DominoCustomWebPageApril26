@@ -18,7 +18,7 @@ blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--acc);backgr
 @media (max-width:860px){.wrap{display:block}nav{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
 @media print{nav{display:none}main{max-width:none;padding:0}}
 </style></head><body><div class="wrap">
-<nav><b>v4.3.0</b><a href="#what-you-get">What you get</a><a href="#how-this-guide-is-organised">How this guide is organised</a><a href="#what-goes-where">What goes where</a><a href="#words-used-in-this-guide">Words used in this guide</a><a href="#step-0-before-you-start-checklist">Step 0. Before you start (checklist)</a><a href="#step-1-put-the-package-files-on-your-pc">Step 1. Put the package files on your PC</a><a href="#step-2-create-the-database-loginauditnsf">Step 2. Create the database loginaudit.nsf</a><a href="#step-3-set-who-may-use-loginauditnsf-access-control">Step 3. Set who may use loginaudit.nsf (access control)</a><a href="#step-4-allow-the-signing-id-to-run-agents-on-the-server">Step 4. Allow the signing ID to run agents on the server</a><a href="#step-5-create-the-script-library-loginauditlib">Step 5. Create the script library LoginAuditLib</a><a href="#step-6-create-the-6-agents">Step 6. Create the 6 agents</a><a href="#step-7-create-the-4-views">Step 7. Create the 4 views</a><a href="#step-8-schedule-the-clean-up-agent-and-sign-everything-with-the-signing-id">Step 8. Schedule the clean-up agent and sign everything with the signing ID</a><a href="#step-9-restart-http">Step 9. Restart HTTP</a><a href="#step-10-check-that-the-agents-work">Step 10. Check that the agents work</a><a href="#step-11-add-the-login-activity-page">Step 11. Add the Login Activity page</a><a href="#step-12-set-up-the-branded-login-page">Step 12. Set up the branded login page</a><a href="#step-13-add-login-activity-to-hcl-verse">Step 13. Add Login Activity to HCL Verse</a><a href="#step-14-test">Step 14. Test</a><a href="#step-15-go-live">Step 15. Go live</a><a href="#a-keep-your-own-login-form-instead-of-step-12">A. Keep your own login form (instead of Step 12)</a><a href="#b-exact-sign-out-time-from-your-own-pages">B. Exact sign-out time from your own pages</a><a href="#c-install-with-the-automatic-installer-instead-of-steps-2-3-5-6-7-11">C. Install with the automatic installer (instead of Steps 2, 3, 5, 6, 7, 11)</a><a href="#d-login-page-extras">D. Login page extras</a><a href="#e-e-mail-alerts">E. E-mail alerts</a><a href="#f-reverse-proxy-load-balancer">F. Reverse proxy / load balancer</a><a href="#g-multi-factor-sign-in-and-sso">G. Multi-factor sign-in and SSO</a><a href="#h-forms-to-open-records-in-notes">H. Forms to open records in Notes</a><a href="#i-everything-in-domcfgnsf-not-recommended-and-moving-from-42x">I. Everything in domcfg.nsf (not recommended), and moving from 4.2.x</a><a href="#j-diagnostics">J. Diagnostics</a><a href="#r1-how-it-works">R1. How it works</a><a href="#r2-settings">R2. Settings</a><a href="#r3-full-test-plan">R3. Full test plan</a><a href="#r4-troubleshooting">R4. Troubleshooting</a><a href="#r5-upgrade-to-a-new-release">R5. Upgrade to a new release</a><a href="#r6-turn-off-or-uninstall">R6. Turn off or uninstall</a><a href="#r7-pasting-a-lss-file-by-parts">R7. Pasting a .lss file by parts</a><a href="#r8-files-in-this-package">R8. Files in this package</a></nav>
+<nav><b>v4.3.0</b><a href="#what-you-get">What you get</a><a href="#how-this-guide-is-organised">How this guide is organised</a><a href="#what-goes-where">What goes where</a><a href="#words-used-in-this-guide">Words used in this guide</a><a href="#step-0-before-you-start-checklist">Step 0. Before you start (checklist)</a><a href="#step-1-put-the-package-files-on-your-pc">Step 1. Put the package files on your PC</a><a href="#step-2-allow-the-signing-id-to-run-agents-on-the-server">Step 2. Allow the signing ID to run agents on the server</a><a href="#step-3-create-the-installer-agent">Step 3. Create the installer agent</a><a href="#step-4-enter-the-installer-settings-and-run-a-check">Step 4. Enter the installer settings and run a check</a><a href="#step-5-run-the-installer-create-loginauditnsf-by-dxl-import">Step 5. Run the installer: create loginaudit.nsf by DXL import</a><a href="#step-6-enter-your-settings-in-loginauditlib">Step 6. Enter your settings in LoginAuditLib</a><a href="#step-7-schedule-the-clean-up-agent-and-sign-everything-with-the-signing-id">Step 7. Schedule the clean-up agent and sign everything with the signing ID</a><a href="#step-8-restart-http">Step 8. Restart HTTP</a><a href="#step-9-check-that-everything-answers">Step 9. Check that everything answers</a><a href="#step-10-set-up-the-branded-login-page-in-domcfgnsf">Step 10. Set up the branded login page in domcfg.nsf</a><a href="#step-11-add-login-activity-to-hcl-verse">Step 11. Add Login Activity to HCL Verse</a><a href="#step-12-test">Step 12. Test</a><a href="#step-13-go-live">Step 13. Go live</a><a href="#a-manual-installation-instead-of-steps-3-to-5">A. Manual installation (instead of Steps 3 to 5)</a><a href="#b-keep-your-own-login-form-instead-of-step-10">B. Keep your own login form (instead of Step 10)</a><a href="#c-exact-sign-out-time-from-your-own-pages">C. Exact sign-out time from your own pages</a><a href="#d-login-page-extras">D. Login page extras</a><a href="#e-e-mail-alerts">E. E-mail alerts</a><a href="#f-reverse-proxy-load-balancer">F. Reverse proxy / load balancer</a><a href="#g-multi-factor-sign-in-and-sso">G. Multi-factor sign-in and SSO</a><a href="#h-reviewer-forms-by-hand">H. Reviewer forms by hand</a><a href="#i-everything-in-domcfgnsf-not-recommended-and-moving-from-42x">I. Everything in domcfg.nsf (not recommended), and moving from 4.2.x</a><a href="#j-diagnostics">J. Diagnostics</a><a href="#r1-how-it-works">R1. How it works</a><a href="#r2-settings">R2. Settings</a><a href="#r3-full-test-plan">R3. Full test plan</a><a href="#r4-troubleshooting">R4. Troubleshooting</a><a href="#r5-upgrade-to-a-new-release">R5. Upgrade to a new release</a><a href="#r6-turn-off-or-uninstall">R6. Turn off or uninstall</a><a href="#r7-pasting-a-lss-file-by-parts">R7. Pasting a .lss file by parts</a><a href="#r8-files-in-this-package">R8. Files in this package</a></nav>
 <main>
 <h1 id="hcl-domino-login-tracking-login-activity-deployment-guide">HCL Domino Login Tracking + Login Activity: Deployment Guide</h1>
 <blockquote>
@@ -30,7 +30,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <li>Every successful web sign-in is recorded on the server: time, IP address, browser, device, sign-out time and time spent.</li>
 <li>Users open <strong>More &gt; Login Activity</strong> in HCL Verse and see their last 5 sign-ins. They can press <strong>This wasn't me</strong> to report one.</li>
 <li>A branded login page (your logo, works without internet access).</li>
-<li>Tracking lives in <strong>its own database, <code>loginaudit.nsf</code></strong>. The system database <code>domcfg.nsf</code> only gets the login form and the setting that tells Domino to use it, so a design refresh or server upgrade of <code>domcfg.nsf</code> cannot remove the tracking.</li>
+<li>Tracking lives in <strong>its own database, <code>loginaudit.nsf</code></strong>, which the installer creates for you. The system database <code>domcfg.nsf</code> only gets the login form and the setting that tells Domino to use it, so a design refresh or server upgrade of <code>domcfg.nsf</code> cannot remove the tracking.</li>
 </ul>
 <h2 id="how-this-guide-is-organised">How this guide is organised</h2>
 <table>
@@ -43,14 +43,14 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </thead>
 <tbody>
 <tr>
-<td><strong>Part 1. Install</strong></td>
-<td>Steps 1 to 15, in order. One path, no choices.</td>
+<td><strong>Part 1. Install on a new server</strong></td>
+<td>Steps 0 to 13, in order. One path: the <strong>installer agent</strong> builds <code>loginaudit.nsf</code> by DXL import, then you sign, set up the login page and Verse, test and go live.</td>
 <td><strong>Yes. Do every step.</strong></td>
 </tr>
 <tr>
 <td><strong>Part 2. Additional capabilities</strong></td>
-<td>Optional extras and alternatives (your own login form, the automatic installer, SSO buttons, proxy, ...)</td>
-<td>Only if you want that extra</td>
+<td>Alternatives and extras: manual installation without the installer, your own login form, SSO buttons, proxy, e-mail alerts, ...</td>
+<td>Only if you want that</td>
 </tr>
 <tr>
 <td><strong>Part 3. Reference</strong></td>
@@ -63,26 +63,26 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <table>
 <thead>
 <tr>
-<th>Database</th>
-<th>What you put in it</th>
-<th>Step</th>
+<th>Where</th>
+<th>What goes there</th>
+<th>Who puts it there</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>loginaudit.nsf</code></strong> (new, you create it)</td>
-<td>script library <code>LoginAuditLib</code>, 6 agents, 4 views, the Login Activity page, your logo and picture; the sign-in records are stored here</td>
-<td>Steps 2 to 11</td>
+<td><strong><code>loginaudit.nsf</code></strong> (new)</td>
+<td>script library <code>LoginAuditLib</code>, 6 agents, 4 views, 2 forms, the files <code>LoginActivityViewer.html</code> and <code>loginaudit-hook.js</code>; the sign-in records are stored here</td>
+<td>the installer (Steps 3 to 5)</td>
 </tr>
 <tr>
-<td><strong><code>domcfg.nsf</code></strong> (exists already, system database)</td>
+<td><strong><code>domcfg.nsf</code></strong> (exists, system database)</td>
 <td>only the login form <code>LoginFormBranded</code> and one Sign In Form Mapping that points to it</td>
-<td>Step 12</td>
+<td>you (Step 10)</td>
 </tr>
 <tr>
 <td><strong>Verse server</strong> (<code>notes.ini</code>, <code>applications.json</code>)</td>
 <td>the <strong>Login Activity</strong> menu entry</td>
-<td>Step 13</td>
+<td>you (Step 11)</td>
 </tr>
 </tbody>
 </table>
@@ -112,6 +112,10 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <td>the Domino server console window, or <em>Server &gt; Console</em> in Domino Administrator</td>
 </tr>
 <tr>
+<td><strong>Installer</strong></td>
+<td>the LotusScript agent <code>installer\Agent0_Installer_DXL.lss</code>. It runs in <strong>your Notes client</strong>, reads the package files from <strong>your PC</strong> and imports them into the server by DXL</td>
+</tr>
+<tr>
 <td><strong><code>&lt;SERVER&gt;</code></strong></td>
 <td>the host name users type in the browser, for example <code>mail.example.com</code></td>
 </tr>
@@ -131,7 +135,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </table>
 <p>Replace every <code>&lt;...&gt;</code> with your own value. Never write passwords into any file of this package.</p>
 <hr />
-<h1 id="part-1-install">Part 1. Install</h1>
+<h1 id="part-1-install-on-a-new-server">Part 1. Install on a new server</h1>
 <h2 id="step-0-before-you-start-checklist">Step 0. Before you start (checklist)</h2>
 <p>Tick every line. If one is missing, sort it out first.</p>
 <table>
@@ -160,8 +164,8 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 <tr>
 <td>☐</td>
-<td>A Windows or Mac PC with Notes client, Designer and Domino Administrator</td>
-<td>Start Designer once to confirm it opens</td>
+<td>A Windows or Mac PC with Notes client, Designer and Domino Administrator, able to reach <code>&lt;SERVER_NAME&gt;</code></td>
+<td>Notes client: <strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <em>Look in</em> <code>&lt;SERVER_NAME&gt;</code> lists the server's databases</td>
 </tr>
 <tr>
 <td>☐</td>
@@ -185,7 +189,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 <tr>
 <td>☐</td>
-<td>About 2 hours</td>
+<td>About 1 hour</td>
 <td></td>
 </tr>
 </tbody>
@@ -217,12 +221,17 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 <tr>
 <td><code>&lt;REPO_FOLDER&gt;</code></td>
-<td><code>C:\LoginTracking</code></td>
+<td><code>C:\LoginTracking</code> (Mac: <code>/Users/&lt;you&gt;/LoginTracking</code>)</td>
 <td></td>
 </tr>
 <tr>
 <td>Where users should land after sign-in</td>
 <td><code>/verse</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Idle session timeout (Step 0.1)</td>
+<td><code>30</code></td>
 <td></td>
 </tr>
 <tr>
@@ -239,7 +248,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
    - <strong>Disabled</strong> → go to the <strong>Internet Protocols</strong> tab &gt; <strong>Domino Web Engine</strong> tab &gt; <em>Session authentication</em>.
    - <strong>Enabled</strong> → close the Server document. Go to <strong>Configuration &gt; Web &gt; Internet Sites</strong>, open the <strong>Web Site</strong> document for <code>&lt;SERVER&gt;</code> &gt; <strong>Domino Web Engine</strong> tab &gt; <em>Session authentication</em>.</li>
 <li><em>Session authentication</em> must say <strong>Single Server</strong> or <strong>Multiple Servers (SSO)</strong>. If it says <em>Disabled</em>, ask your Domino administrator before you change it (it changes how every user signs in to the web).</li>
-<li>On the same tab note <em>Idle session timeout</em> (minutes). You need it in Step 5. <em>(verify the field names on your version)</em></li>
+<li>On the same tab note <em>Idle session timeout</em> (minutes) in your values table. <em>(verify the field names on your version)</em></li>
 </ol>
 <h3 id="step-02-check-that-domcfgnsf-exists">Step 0.2 Check that <code>domcfg.nsf</code> exists</h3>
 <ol>
@@ -250,137 +259,265 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <hr />
 <h2 id="step-1-put-the-package-files-on-your-pc">Step 1. Put the package files on your PC</h2>
 <ol>
-<li>Copy the whole package folder to your PC, for example <code>C:\LoginTracking</code>. This is <code>&lt;REPO_FOLDER&gt;</code>.</li>
-<li>Check that these files exist. You will use them in the next steps:</li>
+<li>Copy the <strong>whole</strong> package folder to your PC, for example <code>C:\LoginTracking</code>. This is <code>&lt;REPO_FOLDER&gt;</code>. Keep the folder structure exactly as it is: the installer reads the files from it.</li>
+<li>Check that these exist:</li>
 </ol>
 <table>
 <thead>
 <tr>
-<th>File</th>
+<th>File or folder</th>
 <th>Used in</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>nsf\ScriptLibraries\LoginAuditLib.lss</code></td>
-<td>Step 5</td>
+<td><code>installer\Agent0_Installer_DXL.lss</code></td>
+<td>Step 3 (the installer)</td>
 </tr>
 <tr>
-<td><code>nsf\Agents\LoginLanding.lss</code>, <code>LogoutLanding.lss</code>, <code>GetLoginHistory.lss</code>, <code>Heartbeat.lss</code>, <code>NotMe.lss</code>, <code>PurgeLoginAudit.lss</code></td>
-<td>Step 6</td>
-</tr>
-<tr>
-<td><code>nsf\WebContent\LoginActivityViewer.html</code></td>
-<td>Step 11</td>
+<td><code>nsf\</code> (with <code>MANIFEST.txt</code>, <code>Forms</code>, <code>Views</code>, <code>ScriptLibraries</code>, <code>Agents</code>, <code>WebContent</code>)</td>
+<td>Step 5 (read by the installer)</td>
 </tr>
 <tr>
 <td><code>domcfg\loginaudit-hook.js</code></td>
-<td>Part 2 A only (the installer, Part 2 C, imports it as well)</td>
+<td>Step 5 (read by the installer)</td>
 </tr>
 <tr>
 <td><code>domcfg\DominoEmbeddedForm.html</code></td>
-<td>Step 12</td>
+<td>Step 10</td>
 </tr>
 <tr>
 <td><code>verse\applications.json</code></td>
-<td>Step 13</td>
+<td>Step 11</td>
 </tr>
 </tbody>
 </table>
 <p>Open <code>.lss</code>, <code>.html</code> and <code>.json</code> files with a plain text editor (Notepad, Notepad++, VS Code, TextEdit in plain-text mode). Do not use Word.</p>
 <hr />
-<h2 id="step-2-create-the-database-loginauditnsf">Step 2. Create the database <code>loginaudit.nsf</code></h2>
-<ol>
-<li>Notes client &gt; <strong>File &gt; Application &gt; New</strong> (Ctrl+N).</li>
-<li>Fill in:
-   - <em>Server</em>: <code>&lt;SERVER_NAME&gt;</code> (not <em>Local</em>)
-   - <em>Title</em>: <code>Login Audit</code>
-   - <em>File name</em>: <code>loginaudit.nsf</code>
-   - <em>Template</em>: <strong>-Blank-</strong></li>
-<li><strong>OK</strong>. The empty database opens. You are its Manager.</li>
-<li><strong>File &gt; Application &gt; Properties</strong> &gt; tab <strong>Advanced</strong> (the propeller-hat icon): tick <strong>Don't maintain unread marks</strong>. Close the box. <em>(verify the tab name on your version)</em></li>
-</ol>
-<p>If you see <em>"You are not authorized to create new databases on this server"</em>: ask your Domino administrator to add you to <em>Create databases &amp; templates</em> (Step 0 checklist), or to create the database for you with the values above and make you Manager.</p>
-<hr />
-<h2 id="step-3-set-who-may-use-loginauditnsf-access-control">Step 3. Set who may use <code>loginaudit.nsf</code> (access control)</h2>
-<ol>
-<li>Notes client &gt; <code>loginaudit.nsf</code> open &gt; <strong>File &gt; Application &gt; Access Control</strong>.</li>
-<li>Make the list look like this. For a missing name click <strong>Add</strong>, type the name, <strong>OK</strong>, then set <em>User type</em> and <em>Access</em>:</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>User type</th>
-<th>Access</th>
-<th>Extra ticks</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>your own name</td>
-<td>Person</td>
-<td><strong>Manager</strong></td>
-<td>(already there)</td>
-</tr>
-<tr>
-<td><code>LocalDomainServers</code></td>
-<td>Server group</td>
-<td><strong>Manager</strong></td>
-<td></td>
-</tr>
-<tr>
-<td><code>LocalDomainAdmins</code></td>
-<td>Person group</td>
-<td><strong>Editor</strong></td>
-<td>Create documents, Delete documents</td>
-</tr>
-<tr>
-<td>the signing ID's full name</td>
-<td>Person</td>
-<td><strong>Editor</strong></td>
-<td>Create documents, Delete documents</td>
-</tr>
-<tr>
-<td><code>-Default-</code></td>
-<td>(already there)</td>
-<td><strong>Reader</strong></td>
-<td></td>
-</tr>
-<tr>
-<td><code>Anonymous</code></td>
-<td>Unspecified</td>
-<td><strong>Reader</strong></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<ol start="3">
-<li><strong>OK</strong>.</li>
-</ol>
-<p>Why these levels:
-- <strong><code>-Default-</code> Reader</strong>: signed-in users open Login Activity, which runs the agents.
-- <strong><code>Anonymous</code> Reader</strong>: the login page checks that the <code>LoginLanding</code> agent is there <strong>before</strong> anyone has signed in, and switches tracking on only when it answers. With <em>No Access</em> the check fails and nothing is recorded.
-- Nobody can read other people's sign-ins: every record carries its own reader list (the user and <code>LocalDomainAdmins</code>), and every agent refuses anonymous callers.</p>
-<hr />
-<h2 id="step-4-allow-the-signing-id-to-run-agents-on-the-server">Step 4. Allow the signing ID to run agents on the server</h2>
+<h2 id="step-2-allow-the-signing-id-to-run-agents-on-the-server">Step 2. Allow the signing ID to run agents on the server</h2>
 <ol>
 <li>Domino Administrator &gt; <strong>Configuration</strong> tab &gt; <strong>Server &gt; All Server Documents</strong> &gt; double-click <code>&lt;SERVER_NAME&gt;</code> &gt; <strong>Edit Server</strong>.</li>
 <li><strong>Security</strong> tab &gt; section <em>Programmability Restrictions</em>.</li>
 <li>Field <strong>Sign or run restricted LotusScript/Java agents</strong>: add the signing ID's full name (keep what is already there, separate with a comma).</li>
 <li><strong>Save &amp; Close</strong>.</li>
 </ol>
-<p>The server reads this change within a few minutes. You restart HTTP in Step 9.</p>
+<p>The server reads this change within a few minutes. You restart HTTP in Step 8.</p>
 <hr />
-<h2 id="step-5-create-the-script-library-loginauditlib">Step 5. Create the script library <code>LoginAuditLib</code></h2>
+<h2 id="step-3-create-the-installer-agent">Step 3. Create the installer agent</h2>
+<p>The installer runs in your Notes client. It needs a database to live in; a local scratch database is enough and is deleted at the end.</p>
 <ol>
-<li>Start <strong>Designer</strong>. <strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <em>Look in</em> <code>&lt;SERVER_NAME&gt;</code> &gt; <code>loginaudit.nsf</code> &gt; <strong>Open</strong>. The database appears in the <em>Applications</em> list on the left.</li>
-<li>Expand <code>loginaudit.nsf</code> &gt; <strong>Code</strong> &gt; <strong>Script Libraries</strong>. Click <strong>New LotusScript Library</strong>.</li>
-<li>Open <code>&lt;REPO_FOLDER&gt;\nsf\ScriptLibraries\LoginAuditLib.lss</code> in a text editor. Press <strong>Ctrl+A</strong>, <strong>Ctrl+C</strong>.</li>
-<li>In Designer click into the empty script area and press <strong>Ctrl+V</strong>.
-   - Designer places the lines into <em>(Options)</em>, <em>(Declarations)</em> and one entry per <code>Sub</code> / <code>Function</code> by itself. Check: the <em>Objects</em> list on the left of the script area shows <code>(Options)</code>, <code>(Declarations)</code> and several names such as <code>GetCaller</code> and <code>SafeNext</code>.
-   - If instead everything stays in one entry and red errors appear: delete it, and paste the parts one by one as shown in Part 3, <em>R7 Pasting a .lss file by parts</em>.</li>
-<li>Change these lines near the top (in <em>(Declarations)</em>). Keep the quotes:</li>
+<li>Notes client &gt; <strong>File &gt; Application &gt; New</strong> (Ctrl+N):
+   - <em>Server</em>: <strong>Local</strong>
+   - <em>Title</em>: <code>Installer scratch</code>
+   - <em>File name</em>: <code>installer_scratch.nsf</code>
+   - <em>Template</em>: <strong>-Blank-</strong>
+   - <strong>OK</strong>.</li>
+<li>Start <strong>Designer</strong>. <code>installer_scratch.nsf</code> is in the <em>Applications</em> list on the left (else <strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <em>Local</em> &gt; <code>installer_scratch.nsf</code>).</li>
+<li>Expand <code>installer_scratch.nsf</code> &gt; <strong>Code</strong> &gt; <strong>Agents</strong> &gt; click <strong>New Agent</strong>. <em>Name</em>: <code>Installer</code>, <em>Type</em>: <strong>LotusScript</strong> &gt; <strong>OK</strong>.</li>
+<li>Agent properties (<strong>File &gt; Properties</strong>), <strong>Basics</strong> tab: <em>Trigger</em> <strong>On event</strong> &gt; <strong>Action menu selection</strong>, <em>Target</em> <strong>None</strong>. Close the properties box.</li>
+<li>Open <code>&lt;REPO_FOLDER&gt;\installer\Agent0_Installer_DXL.lss</code> in a text editor: <strong>Ctrl+A</strong>, <strong>Ctrl+C</strong>.</li>
+<li>In Designer click into the agent's script area, <strong>Ctrl+A</strong>, <strong>Ctrl+V</strong>.</li>
+<li>Check: the <em>Objects</em> list left of the script area shows <code>(Options)</code>, <code>(Declarations)</code>, <code>Initialize</code> and many functions, among them <code>ImportDesign</code>, <code>ImportCode</code>, <code>ImportResources</code>, <code>VerifyInstall</code>. If everything stays in one entry with red errors: delete it and paste by parts (Part 3, <em>R7</em>).</li>
+<li><strong>File &gt; Save</strong>. The <em>Problems</em> tab must show <strong>no errors</strong>. (It warns about nothing yet: the settings come in Step 4.)</li>
+</ol>
+<blockquote>
+<p>Reusing an installer agent from an older release? Delete all of its content first (every entry in the <em>Objects</em> list) and paste the new file. Mixing an old <em>(Declarations)</em> with new code gives errors such as <code>Variable not declared: INSTALL_RESOURCES</code>.</p>
+</blockquote>
+<hr />
+<h2 id="step-4-enter-the-installer-settings-and-run-a-check">Step 4. Enter the installer settings and run a check</h2>
+<ol>
+<li>In Designer, agent <code>Installer</code> &gt; <em>Objects</em> list &gt; <strong>(Declarations)</strong>. Change these lines (keep the quotes):</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Set to</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Const TARGET_SERVER = "&lt;TARGET_SERVER&gt;"</code></td>
+<td><code>&lt;SERVER_NAME&gt;</code></td>
+<td><code>"Mail01/Example"</code></td>
+</tr>
+<tr>
+<td><code>Const TARGET_FILE = "loginaudit.nsf"</code></td>
+<td>leave</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Const REPO_FOLDER = "&lt;REPO_FOLDER_PATH&gt;"</code></td>
+<td><code>&lt;REPO_FOLDER&gt;</code>, the folder that <strong>contains</strong> <code>nsf</code> and <code>installer</code></td>
+<td><code>"C:\LoginTracking"</code></td>
+</tr>
+<tr>
+<td><code>Const SIGNER_ID = "&lt;SIGNER_ID&gt;"</code></td>
+<td>the signing ID's full name</td>
+<td><code>"LoginAudit Signer/Example"</code></td>
+</tr>
+<tr>
+<td><code>Const INSTALL_MODE = "NEW"</code></td>
+<td><strong><code>"CHECK"</code></strong> for now</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Leave every other line (<code>TARGET_TITLE</code>, <code>REVIEW_GROUP = "LocalDomainAdmins"</code>, <code>SERVER_GROUP = "LocalDomainServers"</code>, <code>INSTALL_DESIGN</code>, <code>INSTALL_CODE</code>, <code>INSTALL_RESOURCES</code>, ...) as it is.
+2. <strong>File &gt; Save</strong>. No errors.
+3. Notes client &gt; open <code>installer_scratch.nsf</code> (<strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <em>Local</em>) &gt; menu <strong>Actions &gt; Installer</strong>.
+4. Expected message: <strong><code>CHECK: &lt;SERVER_NAME&gt;!!loginaudit.nsf was NOT FOUND. Nothing was created or changed.</code></strong> That is correct on a new server: the database does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>You see instead</th>
+<th>Meaning</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Installer stopped. Fix these settings first:</code></td>
+<td>a <code>&lt;PLACEHOLDER&gt;</code> is still in a setting, or <code>INSTALL_MODE</code> is misspelled</td>
+<td>the message lists the line; correct it, save, run again</td>
+</tr>
+<tr>
+<td><code>cannot read the version</code></td>
+<td><code>REPO_FOLDER</code> is wrong</td>
+<td>use the folder that contains <code>nsf</code>; check the spelling</td>
+</tr>
+<tr>
+<td><code>this installer is vX but the project files are vY</code></td>
+<td>installer and files from different releases</td>
+<td>copy the package again; paste the installer from the same copy (Step 3)</td>
+</tr>
+<tr>
+<td><code>Source problems: missing file: &lt;path&gt;</code></td>
+<td>a package file is not where the installer looks</td>
+<td>open the path shown; copy the package again with its folders (Step 1)</td>
+</tr>
+<tr>
+<td><code>CHECK ONLY - nothing was changed.</code> with database details</td>
+<td>a <code>loginaudit.nsf</code> exists already</td>
+<td>someone created it: use <code>INSTALL_MODE = "UPDATE"</code> in Step 5 instead of <code>NEW</code></td>
+</tr>
+<tr>
+<td><code>Installer error 76: Path not found</code></td>
+<td>installer older than 4.3 with this package</td>
+<td>paste the current installer file (Step 3)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="step-5-run-the-installer-create-loginauditnsf-by-dxl-import">Step 5. Run the installer: create <code>loginaudit.nsf</code> by DXL import</h2>
+<ol>
+<li>Designer &gt; agent <code>Installer</code> &gt; <strong>(Declarations)</strong>: set <code>Const INSTALL_MODE = "NEW"</code>. <strong>File &gt; Save</strong>.</li>
+<li>Notes client &gt; <code>installer_scratch.nsf</code> &gt; <strong>Actions &gt; Installer</strong>.</li>
+<li>A confirmation lists the server, <code>loginaudit.nsf</code>, <em>A NEW database will be created, with the ACL from the settings</em>, and <strong>WILL IMPORT</strong> <code>2 forms, 4 views</code>, <code>1 script libraries, 6 agents</code>, <code>2 file resources</code>. Read it and click <strong>Yes</strong>.</li>
+<li>The installer now, in this order:
+   - creates <code>loginaudit.nsf</code> (title <code>Login Audit v4.3.0</code>) and sets its access control (table below);
+   - stage 1: imports the 2 forms and 4 views;
+   - stage 2: builds DXL from the <code>.lss</code> files and imports the library and the 6 agents;
+   - stage 3: imports <code>LoginActivityViewer.html</code> and <code>loginaudit-hook.js</code> as file resources;
+   - re-opens the database and checks every element is there.</li>
+<li>Expected final message:</li>
+</ol>
+<p><code>Installer finished and VERIFIED.
+   Forms: 2 of 2 found
+   Views: 4 of 4 found
+   Script libraries: 1 of 1 found
+   Agents: 6 of 6 found
+   File resources: 2 of 2 found
+   ACL: -Default- = Reader, Anonymous = Reader</code></p>
+<p>Every run also writes logs to <code>&lt;REPO_FOLDER&gt;\installer_*.log</code>.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Meaning</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>imported WITH WARNINGS. Some LotusScript did not compile.</code></td>
+<td>a code file did not compile</td>
+<td>the message and <code>installer_code*.log</code> name the first error; fix it, run again with <code>UPDATE</code></td>
+</tr>
+<tr>
+<td><code>Stage 1 ... failed</code> / <code>Stage 2 ... failed</code></td>
+<td>DXL import refused</td>
+<td>read the message and the log <code>installer_design*.log</code> / <code>installer_code*.log</code>; fix, run again with <code>UPDATE</code></td>
+</tr>
+<tr>
+<td><code>Stage 3 (file resources) failed</code></td>
+<td>everything else is installed</td>
+<td>import the two files by hand (Part 2 A.6) and send the logs <code>installer_resource*.log</code> to the package maintainer <em>(verify: stage 3 has not yet been run on a server; it retries automatically with a minimal DXL form before reporting this)</em></td>
+</tr>
+<tr>
+<td><code>582 You are not authorized</code> / cannot create database</td>
+<td>your ID may not create databases on the server</td>
+<td>Step 0 checklist; or ask an administrator to run the installer</td>
+</tr>
+<tr>
+<td><code>already exists. Nothing was changed.</code></td>
+<td><code>loginaudit.nsf</code> exists</td>
+<td>use <code>UPDATE</code></td>
+</tr>
+</tbody>
+</table>
+<ol start="6">
+<li>Check the access control the installer set: Notes client &gt; open <code>loginaudit.nsf</code> on <code>&lt;SERVER_NAME&gt;</code> &gt; <strong>File &gt; Application &gt; Access Control</strong>. It must look like this:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Access</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>your own name</td>
+<td><strong>Manager</strong></td>
+<td>you ran the installer</td>
+</tr>
+<tr>
+<td><code>LocalDomainServers</code></td>
+<td><strong>Manager</strong></td>
+<td>servers replicate and run agents</td>
+</tr>
+<tr>
+<td><code>LocalDomainAdmins</code></td>
+<td><strong>Editor</strong></td>
+<td>reviewers read all records and "This wasn't me" reports</td>
+</tr>
+<tr>
+<td>the signing ID</td>
+<td><strong>Editor</strong>, Create and Delete documents</td>
+<td>the agents run as this ID and write / delete records</td>
+</tr>
+<tr>
+<td><code>-Default-</code></td>
+<td><strong>Reader</strong></td>
+<td>signed-in users open Login Activity, which runs the agents</td>
+</tr>
+<tr>
+<td><code>Anonymous</code></td>
+<td><strong>Reader</strong></td>
+<td>the login page checks the <code>LoginLanding</code> agent <strong>before</strong> sign-in and switches tracking on only when it answers</td>
+</tr>
+</tbody>
+</table>
+<p>Nobody can read other people's sign-ins: every record carries its own reader list (the user and <code>LocalDomainAdmins</code>), and every agent refuses anonymous callers.</p>
+<hr />
+<h2 id="step-6-enter-your-settings-in-loginauditlib">Step 6. Enter your settings in <code>LoginAuditLib</code></h2>
+<ol>
+<li>Designer &gt; <strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <em>Look in</em> <code>&lt;SERVER_NAME&gt;</code> &gt; <code>loginaudit.nsf</code> &gt; <strong>Open</strong>.</li>
+<li>Expand <code>loginaudit.nsf</code> &gt; <strong>Code</strong> &gt; <strong>Script Libraries</strong> &gt; double-click <strong><code>LoginAuditLib</code></strong> &gt; <em>Objects</em> list &gt; <strong>(Declarations)</strong>.</li>
+<li>Change these lines (keep the quotes):</li>
 </ol>
 <table>
 <thead>
@@ -396,7 +533,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 <tr>
 <td><code>Const SESSION_IDLE_MIN = 30</code></td>
-<td>the <em>Idle session timeout</em> you noted in Step 0.1</td>
+<td>the <em>Idle session timeout</em> from Step 0.1</td>
 </tr>
 <tr>
 <td><code>Const RETENTION_DAYS = 365</code></td>
@@ -404,251 +541,11 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 </tbody>
 </table>
-<p>Leave every other line as it is. (All settings: Part 3, <em>R2 Settings</em>.)
-6. <strong>File &gt; Save</strong> (Ctrl+S). Name: <strong><code>LoginAuditLib</code></strong> (exactly). Click <strong>OK</strong>.
-7. Check: the <em>Problems</em> tab at the bottom shows <strong>no errors</strong> for <code>LoginAuditLib</code>.</p>
+<p>Leave every other line as it is (all settings: Part 3, <em>R2</em>).
+4. <strong>File &gt; Save</strong>. No errors in the <em>Problems</em> tab.</p>
 <hr />
-<h2 id="step-6-create-the-6-agents">Step 6. Create the 6 agents</h2>
-<p>You create 6 agents. Each one is done the same way. The names must be <strong>exactly</strong> as written (the login page and HCL Verse call them by name).</p>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>Agent name</th>
-<th>File</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><code>LoginLanding</code></td>
-<td><code>nsf\Agents\LoginLanding.lss</code></td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>LogoutLanding</code></td>
-<td><code>nsf\Agents\LogoutLanding.lss</code></td>
-</tr>
-<tr>
-<td>3</td>
-<td><code>GetLoginHistory</code></td>
-<td><code>nsf\Agents\GetLoginHistory.lss</code></td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>Heartbeat</code></td>
-<td><code>nsf\Agents\Heartbeat.lss</code></td>
-</tr>
-<tr>
-<td>5</td>
-<td><code>NotMe</code></td>
-<td><code>nsf\Agents\NotMe.lss</code></td>
-</tr>
-<tr>
-<td>6</td>
-<td><code>PurgeLoginAudit</code></td>
-<td><code>nsf\Agents\PurgeLoginAudit.lss</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>For each agent in the table:</strong></p>
-<ol>
-<li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Code</strong> &gt; <strong>Agents</strong> &gt; click <strong>New Agent</strong>.</li>
-<li>In the dialog: <em>Name</em> = the agent name from the table, <em>Type</em> = <strong>LotusScript</strong> &gt; <strong>OK</strong>.</li>
-<li>Open the agent's properties: <strong>File &gt; Properties</strong> (or double-click the agent's title bar) and set:
-   - <strong>Basics</strong> tab: <em>Trigger</em> <strong>On event</strong>, then <strong>Action menu selection</strong>. <em>Target</em> <strong>None</strong>.
-   - <strong>Security</strong> tab: <strong>Run as web user</strong> must be <strong>unticked</strong>. <em>Set runtime security level</em>: <strong>1. Do not allow restricted operations</strong>.
-   - Close the properties box. <em>(verify the tab and field names on your version)</em></li>
-<li>Open the agent's file in a text editor: <strong>Ctrl+A</strong>, <strong>Ctrl+C</strong>.</li>
-<li>In Designer click into the script area of the agent, select everything that is there (<strong>Ctrl+A</strong>) and paste (<strong>Ctrl+V</strong>). Check: the <em>Objects</em> list shows <code>(Options)</code>, <code>(Declarations)</code> and <code>Initialize</code>. If not: Part 3, <em>R7</em>.</li>
-<li><strong>File &gt; Save</strong>. Check: no errors in the <em>Problems</em> tab. An error <code>Use "LoginAuditLib"</code> means Step 5 was not saved with exactly that name.</li>
-</ol>
-<p>When all 6 are done, the <em>Agents</em> list shows the 6 names.</p>
-<hr />
-<h2 id="step-7-create-the-4-views">Step 7. Create the 4 views</h2>
-<p>For <strong>each</strong> view below:</p>
-<ol>
-<li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Views</strong> &gt; click <strong>New View</strong>.</li>
-<li>In the dialog:
-   - <em>View name</em>: the name in the heading, <strong>including the brackets</strong>, for example <code>(LoginsByUser)</code>.
-   - <em>View type</em>: <strong>Shared</strong>.
-   - <em>Copy style from view</em>: <strong>-Blank-</strong>.
-   - <em>Selection conditions</em>: choose <strong>Select by formula</strong>, click into the formula box and paste the <strong>Selection</strong> formula below.
-   - Click <strong>Save and Customize</strong>.</li>
-<li>The view opens with one column titled <code>#</code>. Double-click that column header and set it to column 1 of the table:
-   - <em>Title</em>: the title from the table.
-   - At the bottom of the screen (<em>Programmer's pane</em>), <em>Display</em>: <strong>Formula</strong>, paste the formula from the table.
-   - Column properties &gt; <em>Sorting</em> tab (second tab): choose <strong>Ascending</strong> or <strong>Descending</strong> if the table says so, otherwise <strong>None</strong>.</li>
-<li>For each further row of the table: <strong>Create &gt; Append New Column</strong> and repeat step 3.</li>
-<li><strong>File &gt; Save</strong>.</li>
-</ol>
-<h3 id="view-1-loginsbyuser-required-columns-1-and-2-exactly-like-this">View 1: <code>(LoginsByUser)</code> (required, columns 1 and 2 exactly like this)</h3>
-<p>Selection: <code>SELECT Form = "LoginEvent"</code></p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Title</th>
-<th>Formula</th>
-<th>Sorting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>User</td>
-<td><code>UserCanonical</code></td>
-<td><strong>Ascending</strong></td>
-</tr>
-<tr>
-<td>2</td>
-<td>Login</td>
-<td><code>LoginTime</code></td>
-<td><strong>Descending</strong></td>
-</tr>
-<tr>
-<td>3</td>
-<td>IP</td>
-<td><code>IP</code></td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<h3 id="view-2-sessions">View 2: <code>(Sessions)</code></h3>
-<p>Selection: <code>SELECT Form = "LoginEvent"</code></p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Title</th>
-<th>Formula</th>
-<th>Sorting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Signed in</td>
-<td><code>LoginTime</code></td>
-<td><strong>Descending</strong></td>
-</tr>
-<tr>
-<td>2</td>
-<td>User</td>
-<td><code>UserCommon</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Signed out</td>
-<td><code>EndTime</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Minutes</td>
-<td><code>@If(@IsAvailable(DurationSec); @Round(DurationSec / 60); "")</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Ended</td>
-<td><code>@If(EndReason = ""; "OPEN"; EndReason)</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>6</td>
-<td>IP</td>
-<td><code>IP</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Browser</td>
-<td><code>Browser + " / " + OS</code></td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<h3 id="view-3-notmereports">View 3: <code>(NotMeReports)</code></h3>
-<p>Selection: <code>SELECT Form = "LoginEvent" &amp; NotMeFlag = "1"</code></p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Title</th>
-<th>Formula</th>
-<th>Sorting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Status</td>
-<td><code>ReviewStatus</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>2</td>
-<td>User</td>
-<td><code>UserCanonical</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Login</td>
-<td><code>LoginTime</code></td>
-<td><strong>Descending</strong></td>
-</tr>
-<tr>
-<td>4</td>
-<td>IP</td>
-<td><code>IP</code></td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<h3 id="view-4-auditerrors">View 4: <code>(AuditErrors)</code></h3>
-<p>Selection: <code>SELECT Form = "AuditError"</code></p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Title</th>
-<th>Formula</th>
-<th>Sorting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>When</td>
-<td><code>ErrWhen</code></td>
-<td><strong>Descending</strong></td>
-</tr>
-<tr>
-<td>2</td>
-<td>Agent</td>
-<td><code>Agent</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Error</td>
-<td><code>ErrNum</code></td>
-<td>None</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Message</td>
-<td><code>ErrMsg</code></td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-8-schedule-the-clean-up-agent-and-sign-everything-with-the-signing-id">Step 8. Schedule the clean-up agent and sign everything with the signing ID</h2>
-<p>Designer signs every element with the ID you are using when you save it. The new elements must carry the <strong>signing ID's</strong> signature.</p>
+<h2 id="step-7-schedule-the-clean-up-agent-and-sign-everything-with-the-signing-id">Step 7. Schedule the clean-up agent and sign everything with the signing ID</h2>
+<p>The installer imported the design with <strong>your</strong> ID. The agents must carry the <strong>signing ID's</strong> signature, because they run as that ID.</p>
 <ol>
 <li>Notes client: <strong>File &gt; Security &gt; Switch ID</strong> &gt; select the signing ID's file &gt; type its password.</li>
 <li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Code</strong> &gt; <strong>Agents</strong> &gt; double-click <strong><code>PurgeLoginAudit</code></strong> &gt; <strong>File &gt; Properties</strong>, <strong>Basics</strong> tab:
@@ -656,25 +553,26 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
    - Click <strong>Schedule...</strong>: <em>Run at times</em> <strong>02:00</strong>, <em>Run on</em> <strong><code>&lt;SERVER_NAME&gt;</code></strong> &gt; <strong>OK</strong>.
    - <em>Target</em>: <strong>None</strong>.
    - <strong>File &gt; Save</strong>.</li>
-<li>In the <em>Agents</em> list, make sure <code>PurgeLoginAudit</code> is <strong>enabled</strong> (tick in the first column; click it to switch it on).</li>
-<li>Sign the library and the agents:
+<li>In the <em>Agents</em> list, make sure <code>PurgeLoginAudit</code> is <strong>enabled</strong> (tick in the first column; click it to switch it on). The other five agents stay <em>Action menu selection</em>: do not change them.</li>
+<li>Sign the design:
    - <strong>Code &gt; Script Libraries</strong>: right-click <code>LoginAuditLib</code> &gt; <strong>Sign</strong>.
-   - <strong>Code &gt; Agents</strong>: click <code>GetLoginHistory</code>, hold <strong>Ctrl</strong>, click the other five agents &gt; right-click &gt; <strong>Sign</strong>.</li>
-<li>Sign the views: <strong>Views</strong>: click <code>(AuditErrors)</code>, hold <strong>Ctrl</strong>, click <code>(LoginsByUser)</code>, <code>(NotMeReports)</code>, <code>(Sessions)</code> &gt; right-click &gt; <strong>Sign</strong>.</li>
+   - <strong>Code &gt; Agents</strong>: click <code>GetLoginHistory</code>, hold <strong>Ctrl</strong>, click the other five agents &gt; right-click &gt; <strong>Sign</strong>.
+   - <strong>Views</strong>: select <code>(AuditErrors)</code>, <code>(LoginsByUser)</code>, <code>(NotMeReports)</code>, <code>(Sessions)</code> &gt; right-click &gt; <strong>Sign</strong>.
+   - <strong>Forms</strong>: select <code>AuditError</code>, <code>LoginEvent</code> &gt; right-click &gt; <strong>Sign</strong>.</li>
 <li>Notes client: <strong>File &gt; Security &gt; Switch ID</strong> &gt; back to <strong>your own</strong> ID.</li>
 </ol>
 <blockquote>
 <p>From now on: if you change and save any of these elements with your own ID, sign it again with the signing ID (repeat this step).</p>
 </blockquote>
 <hr />
-<h2 id="step-9-restart-http">Step 9. Restart HTTP</h2>
+<h2 id="step-8-restart-http">Step 8. Restart HTTP</h2>
 <p>Server console:</p>
 <pre><code>tell http restart
 </code></pre>
 <p>Wait until the console shows that the HTTP server has started.</p>
 <hr />
-<h2 id="step-10-check-that-the-agents-work">Step 10. Check that the agents work</h2>
-<p>Open a <strong>private browser window</strong> (Chrome: Ctrl+Shift+N, Edge: Ctrl+Shift+N, Firefox: Ctrl+Shift+P) and open these three addresses one by one:</p>
+<h2 id="step-9-check-that-everything-answers">Step 9. Check that everything answers</h2>
+<p>Open a <strong>private browser window</strong> (Chrome / Edge: Ctrl+Shift+N, Firefox: Ctrl+Shift+P) and open these addresses one by one:</p>
 <table>
 <thead>
 <tr>
@@ -695,6 +593,14 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <td><code>https://&lt;SERVER&gt;/loginaudit.nsf/GetLoginHistory?OpenAgent</code></td>
 <td><code>{"ok":false,"reason":"auth","events":[]}</code> (correct: you are not signed in)</td>
 </tr>
+<tr>
+<td><code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginActivityViewer.html</code></td>
+<td>the Login Activity page, saying you are not signed in</td>
+</tr>
+<tr>
+<td><code>https://&lt;SERVER&gt;/loginaudit.nsf/loginaudit-hook.js</code></td>
+<td>JavaScript text; its first comment names <code>loginaudit-hook.js</code></td>
+</tr>
 </tbody>
 </table>
 <p>If you see something else:</p>
@@ -709,47 +615,43 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <tbody>
 <tr>
 <td><code>Error 404 ... Couldn't find design note - LoginLanding</code></td>
-<td>the agent is not in <code>loginaudit.nsf</code>, or its name is spelled differently</td>
-<td>Step 6: check the agent name and that you opened <code>loginaudit.nsf</code> on <code>&lt;SERVER_NAME&gt;</code> (not a local copy)</td>
+<td>the agent is missing or named differently</td>
+<td>installer report (Step 5): <code>Agents: 6 of 6</code>; run the installer with <code>CHECK</code></td>
 </tr>
 <tr>
 <td><code>Error 404</code> for the database itself</td>
-<td>the file name is not <code>loginaudit.nsf</code>, or it was created <em>Local</em></td>
-<td>Step 2</td>
+<td>wrong server or file name</td>
+<td>Step 4 settings</td>
 </tr>
 <tr>
 <td><code>Error 500</code> or "Document is not signed"</td>
 <td>not signed by the signing ID, or the signing ID may not run agents</td>
-<td>repeat Step 8 and Step 4, then Step 9</td>
+<td>Step 7 and Step 2, then Step 8</td>
 </tr>
 <tr>
 <td>"not authorized" / a login page</td>
 <td><code>Anonymous</code> below Reader in <code>loginaudit.nsf</code></td>
-<td>Step 3</td>
+<td>Step 5 point 6</td>
+</tr>
+<tr>
+<td>404 for one of the two files</td>
+<td>stage 3 did not import it</td>
+<td>Part 2 A.6</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Do not continue until all three answers are correct.</strong></p>
+<p><strong>Do not continue until all five answers are correct.</strong></p>
 <hr />
-<h2 id="step-11-add-the-login-activity-page">Step 11. Add the Login Activity page</h2>
-<p>Used the installer (Part 2 C)? It has imported this file already: do only point 4.</p>
-<ol>
-<li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Resources</strong> &gt; <strong>Files</strong> &gt; click <strong>Import File...</strong> (or <strong>New File Resource</strong> &gt; <em>Import</em>) <em>(verify the button name)</em>.</li>
-<li>Select <code>&lt;REPO_FOLDER&gt;\nsf\WebContent\LoginActivityViewer.html</code> &gt; <strong>Open</strong>.</li>
-<li>Open the new file resource's properties: <em>Name</em> exactly <strong><code>LoginActivityViewer.html</code></strong>, <em>MIME type</em> <strong><code>text/html</code></strong>. Save.</li>
-<li>Check in the private browser window: <code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginActivityViewer.html</code> shows a page that says you are not signed in. That is correct.</li>
-</ol>
-<hr />
-<h2 id="step-12-set-up-the-branded-login-page">Step 12. Set up the branded login page</h2>
+<h2 id="step-10-set-up-the-branded-login-page-in-domcfgnsf">Step 10. Set up the branded login page in <code>domcfg.nsf</code></h2>
 <p>This is the <strong>only</strong> step that changes <code>domcfg.nsf</code>: one new form and one mapping. Nothing else of this package goes into it.</p>
-<h3 id="12a-back-up-domcfgnsf">12a. Back up <code>domcfg.nsf</code></h3>
+<h3 id="10a-back-up-domcfgnsf">10a. Back up <code>domcfg.nsf</code></h3>
 <ol>
 <li>Notes client &gt; open <code>domcfg.nsf</code> on <code>&lt;SERVER_NAME&gt;</code> (Step 0.2).</li>
 <li><strong>File &gt; Application &gt; New Copy</strong>.</li>
 <li><em>Server</em>: <strong>Local</strong>. <em>File name</em>: <code>domcfg_backup.nsf</code>. Select <strong>Application design and documents</strong>, tick <strong>Access Control List</strong> &gt; <strong>OK</strong>.</li>
 <li>Keep this copy until the system is live.</li>
 </ol>
-<h3 id="12b-enter-your-company-details">12b. Enter your company details</h3>
+<h3 id="10b-enter-your-company-details">10b. Enter your company details</h3>
 <ol>
 <li>Make a copy of <code>&lt;REPO_FOLDER&gt;\domcfg\DominoEmbeddedForm.html</code> (keep the original). Open the copy in a text editor.</li>
 <li>Near the top, find the block that starts with <code>const DominoLoginConfig = {</code>. Change only these lines (keep the quotes and the comma at the end of each line):</li>
@@ -780,7 +682,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 <tr>
 <td><code>defaultNext: "/verse"</code> (inside <code>loginAudit</code>)</td>
-<td>where users land after sign-in (same as Step 5)</td>
+<td>where users land after sign-in (same as Step 6)</td>
 </tr>
 <tr>
 <td><code>text: "This system is for the use of authorized users only. ..."</code> (inside <code>disclaimer</code>)</td>
@@ -792,7 +694,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <li>Save the file.</li>
 </ol>
 <p>Your logo, a picture on the left, SSO buttons and other extras are optional: Part 2, <em>D. Login page extras</em>. Without a logo the company name is shown as text; without a picture a colour gradient is shown.</p>
-<h3 id="12c-create-the-login-form-in-domcfgnsf">12c. Create the login form in <code>domcfg.nsf</code></h3>
+<h3 id="10c-create-the-login-form-in-domcfgnsf">10c. Create the login form in <code>domcfg.nsf</code></h3>
 <ol>
 <li>Designer &gt; <strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <em>Look in</em> <code>&lt;SERVER_NAME&gt;</code> &gt; <code>domcfg.nsf</code> &gt; <strong>Open</strong>. Expand <code>domcfg.nsf</code> &gt; <strong>Forms</strong> &gt; click <strong>New Form</strong>.</li>
 <li><strong>File &gt; Save</strong>. <em>Name</em>: <strong><code>LoginFormBranded</code></strong> &gt; <strong>OK</strong>. (A new name: the <code>domcfg5.ntf</code> template has no form of that name.)</li>
@@ -802,7 +704,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <li>Protect the form from a design refresh: <strong>File &gt; Properties</strong> (form properties) &gt; tab <strong>Design</strong> (the T-square icon) &gt; tick <strong>Prohibit design refresh or replace to modify</strong>. <em>(verify the tab name on your version)</em></li>
 <li><strong>File &gt; Save</strong>. Close the form.</li>
 </ol>
-<h3 id="12d-tell-domino-to-use-this-form-for-sign-in">12d. Tell Domino to use this form for sign-in</h3>
+<h3 id="10d-tell-domino-to-use-this-form-for-sign-in">10d. Tell Domino to use this form for sign-in</h3>
 <ol>
 <li><strong>Notes client</strong> (not Designer) &gt; open <code>domcfg.nsf</code> on <code>&lt;SERVER_NAME&gt;</code>.</li>
 <li>On the left select <strong>Sign In Form Mappings</strong>. Click <strong>Add Mapping</strong> (or <strong>Create &gt; Sign In Form Mapping</strong>). <em>(verify the button name)</em></li>
@@ -814,16 +716,16 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <li><strong>Save &amp; Close</strong>.</li>
 <li>If a mapping for the same site already exists, open it and change its <em>Target form</em> instead of adding a second one.</li>
 </ol>
-<h3 id="12e-restart-and-check">12e. Restart and check</h3>
+<h3 id="10e-restart-and-check">10e. Restart and check</h3>
 <ol>
 <li>Server console: <code>tell http restart</code></li>
 <li>New private browser window &gt; open <code>https://&lt;SERVER&gt;/verse</code>.</li>
-<li>Expected: your branded login page appears. Below the <strong>Log In</strong> button it says <em>"For your security, each successful sign-in is recorded ..."</em>. (This line appears only when the page has found the <code>LoginLanding</code> agent in <code>loginaudit.nsf</code>, Step 10.)</li>
+<li>Expected: your branded login page appears. Below the <strong>Log In</strong> button it says <em>"For your security, each successful sign-in is recorded ..."</em>. (This line appears only when the page has found the <code>LoginLanding</code> agent in <code>loginaudit.nsf</code>, Step 9.)</li>
 <li>Sign in with a test user. Expected: HCL Verse opens.</li>
 </ol>
 <p>If the old login page still appears: Part 3, <em>R4 Troubleshooting</em>, row "Old login page still shown".</p>
 <hr />
-<h2 id="step-13-add-login-activity-to-hcl-verse">Step 13. Add Login Activity to HCL Verse</h2>
+<h2 id="step-11-add-login-activity-to-hcl-verse">Step 11. Add Login Activity to HCL Verse</h2>
 <ol>
 <li>Copy <code>&lt;REPO_FOLDER&gt;\verse\applications.json</code> and open the copy in a text editor.</li>
 <li>Replace <code>YOUR_DOMINO_SERVER</code> with <code>&lt;SERVER&gt;</code>. The line must read, for example: <code>"link": "https://mail.example.com/loginaudit.nsf/LoginActivityViewer.html",</code></li>
@@ -845,10 +747,10 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <li>Server console: <code>tell http restart</code></li>
 <li>Sign in to Verse, press <strong>Ctrl+F5</strong> (Mac: Cmd+Shift+R) once.</li>
 <li>Click <strong>More</strong> (top bar) &gt; <strong>Login Activity</strong>. Allow pop-ups for <code>&lt;SERVER&gt;</code> if the browser asks.</li>
-<li>Expected: a window with your sign-in from Step 12e, tagged <em>This device</em>, <em>Signed out</em>: "Still signed in".</li>
+<li>Expected: a window with your sign-in from Step 10e, tagged <em>This device</em>, <em>Signed out</em>: "Still signed in".</li>
 </ol>
 <hr />
-<h2 id="step-14-test">Step 14. Test</h2>
+<h2 id="step-12-test">Step 12. Test</h2>
 <p>Do these with a test user. Write down the result of each.</p>
 <table>
 <thead>
@@ -904,23 +806,29 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <td>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Views</strong> &gt; <code>(AuditErrors)</code> &gt; <strong>Design &gt; Preview in Notes</strong></td>
 <td>Empty (no errors)</td>
 </tr>
+<tr>
+<td>10</td>
+<td>Installer agent with <code>INSTALL_MODE = "CHECK"</code> (Step 4)</td>
+<td><code>loginaudit.nsf</code> found, all elements found, ACL as Step 5 point 6</td>
+</tr>
 </tbody>
 </table>
-<p>All as expected → Step 15. Anything else → Part 3, <em>R4 Troubleshooting</em>. The complete test plan (31 tests) is in Part 3, <em>R3</em>.</p>
+<p>All as expected → Step 13. Anything else → Part 3, <em>R4 Troubleshooting</em>. The complete test plan (33 tests) is in Part 3, <em>R3</em>.</p>
 <hr />
-<h2 id="step-15-go-live">Step 15. Go live</h2>
+<h2 id="step-13-go-live">Step 13. Go live</h2>
 <ol>
-<li><strong>Turn the clean-up on.</strong> Designer &gt; <code>PurgeLoginAudit</code> &gt; in <em>(Declarations)</em> change <code>Const PURGE_DRY_RUN = True</code> to <code>Const PURGE_DRY_RUN = False</code>. Save. Sign it with the signing ID (Step 8, points 1, 4, 6).
+<li><strong>Turn the clean-up on.</strong> Designer &gt; <code>loginaudit.nsf</code> &gt; <code>PurgeLoginAudit</code> &gt; in <em>(Declarations)</em> change <code>Const PURGE_DRY_RUN = True</code> to <code>Const PURGE_DRY_RUN = False</code>. Save. Sign it with the signing ID (Step 7, points 1, 4, 5).
    - Before that, check one run: the next morning, Designer &gt; right-click <code>PurgeLoginAudit</code> &gt; <strong>Log</strong>: it lists counts and deleted nothing.</li>
 <li><strong>Privacy.</strong> IP addresses and browser details are personal data in many countries. Have your privacy owner approve: what is stored, <code>RETENTION_DAYS</code>, the notice on the login page, and how users can ask for their data.</li>
 <li><strong>Who reviews reports.</strong> Members of <code>LocalDomainAdmins</code> see "This wasn't me" reports in the view <code>(NotMeReports)</code>. To also get an e-mail: Part 2, <em>E</em>.</li>
 <li><strong>Behind a reverse proxy or load balancer?</strong> Then every sign-in shows the proxy's IP until you do Part 2, <em>F</em>.</li>
-<li>Delete <code>domcfg_backup.nsf</code> from your PC when you no longer need the restore point.</li>
+<li><strong>Several servers?</strong> Part 3, <em>R1</em>, "Several servers".</li>
+<li><strong>Clean up your PC:</strong> delete <code>installer_scratch.nsf</code> (keep the package folder for later upgrades, R5) and, when you no longer need the restore point, <code>domcfg_backup.nsf</code>.</li>
 </ol>
 <p><strong>Done.</strong></p>
 <hr />
 <h1 id="part-2-additional-capabilities">Part 2. Additional capabilities</h1>
-<p>Each section is optional and independent. Do Part 1 first.</p>
+<p>Each section is optional and independent. Do Part 1 first, unless a section says it replaces part of it.</p>
 <table>
 <thead>
 <tr>
@@ -930,16 +838,16 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </thead>
 <tbody>
 <tr>
-<td>A. Keep your own login form</td>
-<td>you do not want the branded page from Step 12</td>
+<td>A. Manual installation (instead of Steps 3 to 5)</td>
+<td>you cannot or may not run the installer agent</td>
 </tr>
 <tr>
-<td>B. Exact sign-out time from your own pages</td>
+<td>B. Keep your own login form (instead of Step 10)</td>
+<td>you do not want the branded page</td>
+</tr>
+<tr>
+<td>C. Exact sign-out time from your own pages</td>
 <td>you have portal or intranet pages with a sign-out link</td>
-</tr>
-<tr>
-<td>C. Install with the automatic installer</td>
-<td>you prefer a tool to do Steps 2, 3, 5, 6, 7 and 11</td>
 </tr>
 <tr>
 <td>D. Login page extras</td>
@@ -958,8 +866,8 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <td>TOTP, OIDC, SAML</td>
 </tr>
 <tr>
-<td>H. Forms to open records in Notes</td>
-<td>reviewers want to open and close reports</td>
+<td>H. Reviewer forms by hand</td>
+<td>manual installation only: the installer already imports them</td>
 </tr>
 <tr>
 <td>I. Everything in <code>domcfg.nsf</code> (not recommended), and moving from 4.2.x</td>
@@ -971,7 +879,316 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 </tbody>
 </table>
-<h2 id="a-keep-your-own-login-form-instead-of-step-12">A. Keep your own login form (instead of Step 12)</h2>
+<h2 id="a-manual-installation-instead-of-steps-3-to-5">A. Manual installation (instead of Steps 3 to 5)</h2>
+<p>Builds the same <code>loginaudit.nsf</code> by hand. Afterwards continue with Part 1 <strong>Step 7</strong> (your settings are entered in A.3).</p>
+<h3 id="a1-create-the-database">A.1 Create the database</h3>
+<ol>
+<li>Notes client &gt; <strong>File &gt; Application &gt; New</strong> (Ctrl+N): <em>Server</em> <code>&lt;SERVER_NAME&gt;</code> (not <em>Local</em>), <em>Title</em> <code>Login Audit</code>, <em>File name</em> <code>loginaudit.nsf</code>, <em>Template</em> <strong>-Blank-</strong> &gt; <strong>OK</strong>. You are its Manager.</li>
+<li><strong>File &gt; Application &gt; Properties</strong> &gt; tab <strong>Advanced</strong> (the propeller-hat icon): tick <strong>Don't maintain unread marks</strong>. <em>(verify the tab name on your version)</em></li>
+</ol>
+<p>If you see <em>"You are not authorized to create new databases on this server"</em>: ask your Domino administrator (Step 0 checklist).</p>
+<h3 id="a2-access-control">A.2 Access control</h3>
+<p>Notes client &gt; <code>loginaudit.nsf</code> &gt; <strong>File &gt; Application &gt; Access Control</strong>. For a missing name click <strong>Add</strong>, type the name, <strong>OK</strong>, then set <em>User type</em> and <em>Access</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>User type</th>
+<th>Access</th>
+<th>Extra ticks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>your own name</td>
+<td>Person</td>
+<td><strong>Manager</strong></td>
+<td>(already there)</td>
+</tr>
+<tr>
+<td><code>LocalDomainServers</code></td>
+<td>Server group</td>
+<td><strong>Manager</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LocalDomainAdmins</code></td>
+<td>Person group</td>
+<td><strong>Editor</strong></td>
+<td>Create documents, Delete documents</td>
+</tr>
+<tr>
+<td>the signing ID's full name</td>
+<td>Person</td>
+<td><strong>Editor</strong></td>
+<td>Create documents, Delete documents</td>
+</tr>
+<tr>
+<td><code>-Default-</code></td>
+<td>(already there)</td>
+<td><strong>Reader</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Anonymous</code></td>
+<td>Unspecified</td>
+<td><strong>Reader</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>OK</strong>. (Reasons: Step 5 point 6.)</p>
+<h3 id="a3-script-library-loginauditlib">A.3 Script library <code>LoginAuditLib</code></h3>
+<ol>
+<li>Designer &gt; <strong>File &gt; Open &gt; HCL Notes Application</strong> &gt; <code>&lt;SERVER_NAME&gt;</code> &gt; <code>loginaudit.nsf</code>. Expand it &gt; <strong>Code</strong> &gt; <strong>Script Libraries</strong> &gt; <strong>New LotusScript Library</strong>.</li>
+<li>Open <code>&lt;REPO_FOLDER&gt;\nsf\ScriptLibraries\LoginAuditLib.lss</code> in a text editor: <strong>Ctrl+A</strong>, <strong>Ctrl+C</strong>. In Designer click into the script area, <strong>Ctrl+V</strong>.</li>
+<li>Check: the <em>Objects</em> list shows <code>(Options)</code>, <code>(Declarations)</code> and names such as <code>GetCaller</code> and <code>SafeNext</code>. If not: Part 3, <em>R7</em>.</li>
+<li>Enter your settings exactly as in Step 6 point 3.</li>
+<li><strong>File &gt; Save</strong>. Name: <strong><code>LoginAuditLib</code></strong> (exactly). No errors.</li>
+</ol>
+<h3 id="a4-the-6-agents">A.4 The 6 agents</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Agent name (exactly)</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>LoginLanding</code></td>
+<td><code>nsf\Agents\LoginLanding.lss</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>LogoutLanding</code></td>
+<td><code>nsf\Agents\LogoutLanding.lss</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>GetLoginHistory</code></td>
+<td><code>nsf\Agents\GetLoginHistory.lss</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Heartbeat</code></td>
+<td><code>nsf\Agents\Heartbeat.lss</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>NotMe</code></td>
+<td><code>nsf\Agents\NotMe.lss</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>PurgeLoginAudit</code></td>
+<td><code>nsf\Agents\PurgeLoginAudit.lss</code></td>
+</tr>
+</tbody>
+</table>
+<p>For each agent:</p>
+<ol>
+<li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Code</strong> &gt; <strong>Agents</strong> &gt; <strong>New Agent</strong>. <em>Name</em> from the table, <em>Type</em> <strong>LotusScript</strong> &gt; <strong>OK</strong>.</li>
+<li><strong>File &gt; Properties</strong>: <strong>Basics</strong> tab: <em>Trigger</em> <strong>On event</strong> &gt; <strong>Action menu selection</strong>, <em>Target</em> <strong>None</strong>. <strong>Security</strong> tab: <strong>Run as web user</strong> <strong>unticked</strong>; <em>Set runtime security level</em>: <strong>1. Do not allow restricted operations</strong>. <em>(verify the tab and field names)</em></li>
+<li>Paste the agent's file into the script area (<strong>Ctrl+A</strong>, <strong>Ctrl+V</strong>). Check: <em>Objects</em> shows <code>(Options)</code>, <code>(Declarations)</code>, <code>Initialize</code>. If not: R7.</li>
+<li><strong>File &gt; Save</strong>. No errors (<code>Use "LoginAuditLib"</code> error = A.3 not saved with exactly that name).</li>
+</ol>
+<h3 id="a5-the-4-views">A.5 The 4 views</h3>
+<p>For <strong>each</strong> view below:</p>
+<ol>
+<li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Views</strong> &gt; <strong>New View</strong>: <em>View name</em> as in the heading <strong>including the brackets</strong>, <em>View type</em> <strong>Shared</strong>, <em>Copy style from view</em> <strong>-Blank-</strong>, <em>Selection conditions</em> <strong>Select by formula</strong> with the <strong>Selection</strong> formula below &gt; <strong>Save and Customize</strong>.</li>
+<li>Double-click the column header <code>#</code> and set column 1: <em>Title</em>, <em>Display</em> <strong>Formula</strong> with the formula (Programmer's pane at the bottom), column properties &gt; <em>Sorting</em> tab: <strong>Ascending</strong> / <strong>Descending</strong> if the table says so.</li>
+<li>Further columns: <strong>Create &gt; Append New Column</strong>, same as point 2.</li>
+<li><strong>File &gt; Save</strong>.</li>
+</ol>
+<p><strong>View 1: <code>(LoginsByUser)</code></strong> (columns 1 and 2 exactly like this). Selection: <code>SELECT Form = "LoginEvent"</code></p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Title</th>
+<th>Formula</th>
+<th>Sorting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>User</td>
+<td><code>UserCanonical</code></td>
+<td><strong>Ascending</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Login</td>
+<td><code>LoginTime</code></td>
+<td><strong>Descending</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>IP</td>
+<td><code>IP</code></td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p><strong>View 2: <code>(Sessions)</code></strong>. Selection: <code>SELECT Form = "LoginEvent"</code></p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Title</th>
+<th>Formula</th>
+<th>Sorting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Signed in</td>
+<td><code>LoginTime</code></td>
+<td><strong>Descending</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>User</td>
+<td><code>UserCommon</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Signed out</td>
+<td><code>EndTime</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Minutes</td>
+<td><code>@If(@IsAvailable(DurationSec); @Round(DurationSec / 60); "")</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Ended</td>
+<td><code>@If(EndReason = ""; "OPEN"; EndReason)</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>6</td>
+<td>IP</td>
+<td><code>IP</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Browser</td>
+<td><code>Browser + " / " + OS</code></td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p><strong>View 3: <code>(NotMeReports)</code></strong>. Selection: <code>SELECT Form = "LoginEvent" &amp; NotMeFlag = "1"</code></p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Title</th>
+<th>Formula</th>
+<th>Sorting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Status</td>
+<td><code>ReviewStatus</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>2</td>
+<td>User</td>
+<td><code>UserCanonical</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Login</td>
+<td><code>LoginTime</code></td>
+<td><strong>Descending</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>IP</td>
+<td><code>IP</code></td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p><strong>View 4: <code>(AuditErrors)</code></strong>. Selection: <code>SELECT Form = "AuditError"</code></p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Title</th>
+<th>Formula</th>
+<th>Sorting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>When</td>
+<td><code>ErrWhen</code></td>
+<td><strong>Descending</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Agent</td>
+<td><code>Agent</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Error</td>
+<td><code>ErrNum</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Message</td>
+<td><code>ErrMsg</code></td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a6-the-two-file-resources">A.6 The two file resources</h3>
+<p>Also the fix when the installer reports <em>Stage 3 (file resources) failed</em>.</p>
+<table>
+<thead>
+<tr>
+<th>File on your PC</th>
+<th>File resource name (exactly)</th>
+<th>MIME type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;REPO_FOLDER&gt;\nsf\WebContent\LoginActivityViewer.html</code></td>
+<td><code>LoginActivityViewer.html</code></td>
+<td><code>text/html</code></td>
+</tr>
+<tr>
+<td><code>&lt;REPO_FOLDER&gt;\domcfg\loginaudit-hook.js</code></td>
+<td><code>loginaudit-hook.js</code></td>
+<td><code>application/javascript</code></td>
+</tr>
+</tbody>
+</table>
+<p>For each: Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Resources</strong> &gt; <strong>Files</strong> &gt; <strong>Import File...</strong> (or <strong>New File Resource</strong> &gt; <em>Import</em>) <em>(verify the button name)</em> &gt; select the file &gt; <strong>Open</strong>. In its properties set <em>Name</em> and <em>MIME type</em> as in the table. Save.</p>
+<p>The reviewer forms (<code>LoginEvent</code>, <code>AuditError</code>) are optional when installing by hand: Part 2 H. Then continue with <strong>Step 7</strong>.</p>
+<h2 id="b-keep-your-own-login-form-instead-of-step-10">B. Keep your own login form (instead of Step 10)</h2>
 <p>Domino sends the user to the address in the login form's <code>RedirectTo</code> field after a successful sign-in. Tracking works when that address is <code>/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=&lt;where the user wanted to go&gt;</code>. Choose <strong>one</strong> way:</p>
 <table>
 <thead>
@@ -983,28 +1200,27 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </thead>
 <tbody>
 <tr>
-<td><strong>A.1 Script line</strong> (recommended)</td>
+<td><strong>B.1 Script line</strong> (recommended)</td>
 <td>add one line</td>
 <td>your form is an HTML page or a Designer form you can edit</td>
 </tr>
 <tr>
-<td><strong>A.2 Entry link</strong></td>
+<td><strong>B.2 Entry link</strong></td>
 <td>none</td>
 <td>you cannot change the form; users start from a link you control</td>
 </tr>
 <tr>
-<td><strong>A.3 Field formula</strong></td>
+<td><strong>B.3 Field formula</strong></td>
 <td>change one formula</td>
 <td>a Notes-designed form and no JavaScript allowed</td>
 </tr>
 </tbody>
 </table>
-<p>First find your current form: Notes client &gt; <code>domcfg.nsf</code> &gt; <strong>Sign In Form Mappings</strong>: the mapping shows <em>Target form</em>. No mapping: Domino's built-in form is used, which you cannot edit (use A.2).</p>
-<h3 id="a1-script-line">A.1 Script line</h3>
+<p>First find your current form: Notes client &gt; <code>domcfg.nsf</code> &gt; <strong>Sign In Form Mappings</strong>: the mapping shows <em>Target form</em>. No mapping: Domino's built-in form is used, which you cannot edit (use B.2).</p>
+<h3 id="b1-script-line">B.1 Script line</h3>
 <ol>
-<li>Used the installer (Part 2 C)? The file is already in <code>loginaudit.nsf</code>: go to point 2. Otherwise: Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Resources &gt; Files</strong> &gt; <strong>Import File...</strong> &gt; <code>&lt;REPO_FOLDER&gt;\domcfg\loginaudit-hook.js</code>. Properties: <em>Name</em> <code>loginaudit-hook.js</code>, <em>MIME type</em> <code>application/javascript</code>. Save.</li>
-<li>Check: private window &gt; <code>https://&lt;SERVER&gt;/loginaudit.nsf/loginaudit-hook.js</code> shows JavaScript. (The file goes into <code>loginaudit.nsf</code> like everything else; only your login form is in <code>domcfg.nsf</code>.)</li>
-<li>Open your login form in Designer. If it is the template's <code>$$LoginUserForm</code>, do not edit it: select it, <strong>Edit &gt; Copy</strong>, <strong>Edit &gt; Paste</strong>, rename the copy (for example <code>LoginFormTracked</code>) and change the Sign In Form Mapping's <em>Target form</em> to the copy (Step 12d).</li>
+<li>The file <code>loginaudit-hook.js</code> is already in <code>loginaudit.nsf</code> (installer, Step 5). Check: private window &gt; <code>https://&lt;SERVER&gt;/loginaudit.nsf/loginaudit-hook.js</code> shows JavaScript. If not: A.6.</li>
+<li>Open your login form in Designer (<code>domcfg.nsf</code> &gt; <strong>Forms</strong>). If it is the template's <code>$$LoginUserForm</code>, do not edit it: select it, <strong>Edit &gt; Copy</strong>, <strong>Edit &gt; Paste</strong>, rename the copy (for example <code>LoginFormTracked</code>), tick <em>Prohibit design refresh or replace to modify</em> (Step 10c point 6) and change the Sign In Form Mapping's <em>Target form</em> to the copy (Step 10d).</li>
 <li>At the very end of the form type this line, select it, <strong>Text &gt; Pass-Thru HTML</strong>:</li>
 </ol>
 <p>```html
@@ -1012,8 +1228,8 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <script src="/loginaudit.nsf/loginaudit-hook.js" defer></script></p>
 <p>```</p>
 <p>(Form that is already all HTML: paste it just before <code>&lt;/body&gt;</code>.)
-5. Save, <code>tell http restart</code>.
-6. Check: private window &gt; <code>https://&lt;SERVER&gt;/verse</code> &gt; F12 &gt; <em>Console</em>: type <code>LoginAuditHook.status()</code> &gt; Enter. Expected <code>{landing: true, logout: true}</code>. Sign in: the sign-in appears in Login Activity.</p>
+4. Save, <code>tell http restart</code>.
+5. Check: private window &gt; <code>https://&lt;SERVER&gt;/verse</code> &gt; F12 &gt; <em>Console</em>: type <code>LoginAuditHook.status()</code> &gt; Enter. Expected <code>{landing: true, logout: true}</code>. Sign in: the sign-in appears in Login Activity.</p>
 <p>The script asks the agent first (<code>&amp;probe</code>) and changes nothing while it does not answer, so sign-in never breaks. Options on the <code>&lt;script&gt;</code> tag:</p>
 <table>
 <thead>
@@ -1032,7 +1248,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <tr>
 <td><code>data-logout</code></td>
 <td><code>/loginaudit.nsf/LogoutLanding?OpenAgent</code></td>
-<td>sign-out agent address (Part 2 B)</td>
+<td>sign-out agent address (Part 2 C)</td>
 </tr>
 <tr>
 <td><code>data-default-next</code></td>
@@ -1061,19 +1277,19 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tr>
 </tbody>
 </table>
-<p>The same settings can be given as <code>window.LoginAuditHookConfig = { landingUrl, logoutUrl, defaultNext, fieldName, enable, trackLogout, verify }</code> before the line. If you cannot import a file resource, paste the whole file inside a <code>&lt;script&gt;</code> block instead.</p>
-<h3 id="a2-entry-link">A.2 Entry link</h3>
+<p>The same settings can be given as <code>window.LoginAuditHookConfig = { landingUrl, logoutUrl, defaultNext, fieldName, enable, trackLogout, verify }</code> before the line. If you cannot use a file resource, paste the whole file inside a <code>&lt;script&gt;</code> block instead.</p>
+<h3 id="b2-entry-link">B.2 Entry link</h3>
 <ol>
 <li>Give users this address as their link to mail (portal, bookmark, intranet):</li>
 </ol>
 <p><code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=/verse</code></p>
 <ol start="2">
 <li>Not signed in: Domino shows your normal login form, then returns to the agent, which records the sign-in and opens <code>/verse</code> <em>(verify on your Domino version)</em>. Already signed in: recorded, then <code>/verse</code>.</li>
-<li>Limit: users who start from another address (for example a bookmark to their mail file) are not recorded. Combine with A.1 or A.3 where possible.</li>
+<li>Limit: users who start from another address (for example a bookmark to their mail file) are not recorded. Combine with B.1 or B.3 where possible.</li>
 </ol>
-<h3 id="a3-field-formula">A.3 Field formula</h3>
+<h3 id="b3-field-formula">B.3 Field formula</h3>
 <ol>
-<li>Copy and map the form as in A.1 point 3.</li>
+<li>Copy and map the form as in B.1 point 2.</li>
 <li>Open the copy, find the field <code>RedirectTo</code> (often hidden: <strong>View &gt; Show &gt; Hidden Text</strong>), open its formula. Copy the existing formula into a text file as a backup.</li>
 <li>Replace it with this, pasting the old formula where it says <code>&lt;the field's existing formula&gt;</code>:</li>
 </ol>
@@ -1086,8 +1302,8 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <ol start="4">
 <li>Save, <code>tell http restart</code>. Check: private window, page source contains <code>RedirectTo</code> with <code>/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=</code>.</li>
 </ol>
-<p>A.2 and A.3 do not check that the agent exists: set them up only after Step 10 answers correctly.</p>
-<h2 id="b-exact-sign-out-time-from-your-own-pages">B. Exact sign-out time from your own pages</h2>
+<p>B.2 and B.3 do not check that the agent exists: set them up only after Step 9 answers correctly.</p>
+<h2 id="c-exact-sign-out-time-from-your-own-pages">C. Exact sign-out time from your own pages</h2>
 <p>The sign-out time (and so the time spent) is exact only when the user signs out through the <code>LogoutLanding</code> agent. Already done for you: the <strong>Sign out</strong> button in Login Activity.</p>
 <table>
 <thead>
@@ -1106,7 +1322,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <td>point the sign-out link to <code>https://&lt;SERVER&gt;/loginaudit.nsf/LogoutLanding?OpenAgent&amp;next=/</code> (<code>next</code> = page after sign-out, same site only)</td>
 </tr>
 <tr>
-<td>Pages that include <code>loginaudit-hook.js</code> (A.1)</td>
+<td>Pages that include <code>loginaudit-hook.js</code> (B.1)</td>
 <td>nothing: clicks on <code>?Logout</code> links go through the agent automatically</td>
 </tr>
 <tr>
@@ -1116,53 +1332,8 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </tbody>
 </table>
 <p>A sign-out link can be opened from another site; the only effect is that the user is signed out.</p>
-<h2 id="c-install-with-the-automatic-installer-instead-of-steps-2-3-5-6-7-11">C. Install with the automatic installer (instead of Steps 2, 3, 5, 6, 7, 11)</h2>
-<p><code>installer\Agent0_Installer_DXL.lss</code> creates <code>loginaudit.nsf</code> with the access control of Step 3, and imports the library, agents, views, forms and the two file resources <code>LoginActivityViewer.html</code> and <code>loginaudit-hook.js</code> in one run. The list comes from <code>nsf\MANIFEST.txt</code>. You then continue with Step 4 and Step 8.</p>
-<ol>
-<li>Notes client &gt; <strong>File &gt; Application &gt; New</strong>: <em>Server</em> <strong>Local</strong>, <em>Title</em> <code>Installer scratch</code>, <em>File name</em> <code>installer_scratch.nsf</code>, template <strong>-Blank-</strong> &gt; <strong>OK</strong>. (Only a container for the installer.)</li>
-<li>Designer &gt; <code>installer_scratch.nsf</code> &gt; <strong>Code &gt; Agents &gt; New Agent</strong>: <em>Name</em> <code>Installer</code>, <em>Type</em> <strong>LotusScript</strong>. Properties: <em>Trigger</em> <strong>On event &gt; Action menu selection</strong>, <em>Target</em> <strong>None</strong>.</li>
-<li>Paste all of <code>installer\Agent0_Installer_DXL.lss</code> (as in Step 5 point 4). Save; no errors.</li>
-<li>In <em>(Declarations)</em> set (keep the quotes):</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Line</th>
-<th>Set to</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>TARGET_SERVER</code></td>
-<td><code>&lt;SERVER_NAME&gt;</code></td>
-</tr>
-<tr>
-<td><code>TARGET_FILE</code></td>
-<td><code>loginaudit.nsf</code> (leave)</td>
-</tr>
-<tr>
-<td><code>REPO_FOLDER</code></td>
-<td><code>&lt;REPO_FOLDER&gt;</code> (the folder that contains <code>nsf</code>)</td>
-</tr>
-<tr>
-<td><code>SIGNER_ID</code></td>
-<td>the signing ID's full name</td>
-</tr>
-<tr>
-<td><code>INSTALL_MODE</code></td>
-<td><code>CHECK</code></td>
-</tr>
-</tbody>
-</table>
-<p>Leave all other lines. Save.
-5. Notes client &gt; open <code>installer_scratch.nsf</code> &gt; <strong>Actions &gt; Installer</strong>. Expected on a first install: <code>CHECK ONLY - nothing was changed.</code> and <code>NOT FOUND</code> for <code>loginaudit.nsf</code> (correct: it does not exist yet). If it <strong>finds</strong> a <code>loginaudit.nsf</code>, someone created it already: use <code>UPDATE</code> in point 6 instead of <code>NEW</code>.
-6. Set <code>INSTALL_MODE</code> to <code>NEW</code>, save, run <strong>Actions &gt; Installer</strong> again. Read the confirmation, answer <strong>Yes</strong>.
-7. Expected final report: <code>Installer finished and VERIFIED.</code>, <code>Forms: 2 of 2</code>, <code>Views: 4 of 4</code>, <code>Script libraries: 1 of 1</code>, <code>Agents: 6 of 6</code>, <code>File resources: 2 of 2</code>, and <code>ACL: -Default- = Reader, Anonymous = Reader</code>. If only the file resources fail (<em>Stage 3 (file resources) failed</em>), everything else is installed: import the two files by hand (Step 11, A.1 point 1) and send the logs <code>installer_resource*.log</code> from <code>&lt;REPO_FOLDER&gt;</code> to the package maintainer. (The installer first imports with <code>mimetype</code> and <code>charset</code> attributes; if Domino rejects that, it retries with the minimal <code>&lt;fileresource name&gt;&lt;filedata&gt;</code> form and says so in the report.) <em>(verify: stage 3 has not yet been run on a server)</em> A message <code>imported WITH WARNINGS</code> means a compile error: the log <code>&lt;REPO_FOLDER&gt;\installer_*.log</code> names it.
-8. Set the three settings of Step 5 point 5 in <code>LoginAuditLib</code>, save. Continue with <strong>Step 4</strong>, then <strong>Steps 8, 9, 10</strong>, the check in <strong>Step 11 point 4</strong>, then Steps 12 to 15.
-9. Delete <code>installer_scratch.nsf</code> afterwards.</p>
-<p>The installer never touches <code>domcfg.nsf</code> or <code>names.nsf</code>, never imports documents and never changes a login form. For later releases run it with <code>INSTALL_MODE = "UPDATE"</code> (R5).</p>
 <h2 id="d-login-page-extras">D. Login page extras</h2>
-<p>All in the <code>DominoLoginConfig</code> block of your copy of <code>DominoEmbeddedForm.html</code>. After a change: paste the file into <code>LoginFormBranded</code> again (Step 12c points 3 to 7) and <code>tell http restart</code>.</p>
+<p>All in the <code>DominoLoginConfig</code> block of your copy of <code>DominoEmbeddedForm.html</code>. After a change: paste the file into <code>LoginFormBranded</code> again (Step 10c points 3 to 7) and <code>tell http restart</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1173,7 +1344,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <tbody>
 <tr>
 <td><strong>Logo</strong></td>
-<td>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Resources &gt; Files</strong> &gt; import <code>logo.png</code> (PNG, JPG or GIF, no SVG). Set <code>logoUrl: "/loginaudit.nsf/logo.png",</code> (Anonymous can read <code>loginaudit.nsf</code>, so the picture shows before sign-in)</td>
+<td>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Resources &gt; Files</strong> &gt; import <code>logo.png</code> (PNG, JPG or GIF, no SVG). Set <code>logoUrl: "/loginaudit.nsf/logo.png",</code> (Anonymous can read <code>loginaudit.nsf</code>, so the picture shows before sign-in). To have the installer import it on later runs, add a line <code>R|logo.png|../domcfg/logo.png</code> to <code>nsf\MANIFEST.txt</code> and put the file there</td>
 </tr>
 <tr>
 <td><strong>Picture on the left</strong></td>
@@ -1235,7 +1406,7 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </table>
 <p>The page loads nothing from the internet (no web fonts, no CDN, local CAPTCHA). It fits laptop and desktop screens without scrolling (checked from 1280×720 to 1920×1080); phones scroll. Only <code>Username</code>, <code>Password</code>, <code>RedirectTo</code> and the CAPTCHA/MFA fields are sent to Domino.</p>
 <h2 id="e-e-mail-alerts">E. E-mail alerts</h2>
-<p>In <code>LoginAuditLib</code> (Designer &gt; Code &gt; Script Libraries), then save and sign (Step 8):</p>
+<p>In <code>LoginAuditLib</code> (Designer &gt; <code>loginaudit.nsf</code> &gt; Code &gt; Script Libraries), then save and sign (Step 7):</p>
 <table>
 <thead>
 <tr>
@@ -1260,17 +1431,17 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 <ol>
 <li>The proxy must add the user's address to the <code>X-Forwarded-For</code> header (append or overwrite).</li>
 <li>Domino's HTTP port must accept connections <strong>only from the proxy</strong> (firewall); otherwise anyone could fake the header.</li>
-<li>In <code>LoginAuditLib</code>: <code>Const TRUSTED_PROXIES = "&lt;PROXY_IP_1&gt;,&lt;PROXY_IP_2&gt;"</code>. Save, sign.</li>
+<li>In <code>LoginAuditLib</code>: <code>Const TRUSTED_PROXIES = "&lt;PROXY_IP_1&gt;,&lt;PROXY_IP_2&gt;"</code>. Save, sign (Step 7).</li>
 <li>Check with J (diagnostics) through the proxy: <em>Client IP (computed)</em> shows the real address.</li>
 </ol>
 <p><code>X-Forwarded-For</code> is read only when the request comes from an address in <code>TRUSTED_PROXIES</code>. Domino's <code>$WS*</code> connector headers changed in 12.0.1; do not rely on them <em>(verify for your version)</em>.</p>
 <h2 id="g-multi-factor-sign-in-and-sso">G. Multi-factor sign-in and SSO</h2>
 <ul>
 <li><strong>TOTP:</strong> set up Domino MFA on the server (HCL documentation). In the login page set <code>features.enableMFA: true</code> and <code>mfa.enable: true</code>. In <code>LoginAuditLib</code> set <code>AUTH_METHOD_LABEL = "Domino password + TOTP"</code> (only a label).</li>
-<li><strong>OIDC / SAML:</strong> these sign-ins do not use the login form, so nothing is recorded by default. Make the address users start from (or the identity provider's return address) <code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> (A.2) <em>(verify with your setup)</em>.</li>
+<li><strong>OIDC / SAML:</strong> these sign-ins do not use the login form, so nothing is recorded by default. Make the address users start from (or the identity provider's return address) <code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=/verse</code> (B.2) <em>(verify with your setup)</em>.</li>
 </ul>
-<h2 id="h-forms-to-open-records-in-notes">H. Forms to open records in Notes</h2>
-<p>Reviewers can read everything in the views. To open a record (for example to set <code>ReviewStatus</code> to <code>CLOSED</code>) create two forms:</p>
+<h2 id="h-reviewer-forms-by-hand">H. Reviewer forms by hand</h2>
+<p>The installer imports these two forms. Only after a manual installation (A), and only if reviewers want to open a record (for example to set <code>ReviewStatus</code> to <code>CLOSED</code>):</p>
 <ol>
 <li>Designer &gt; <code>loginaudit.nsf</code> &gt; <strong>Forms &gt; New Form</strong>, save as <strong><code>LoginEvent</code></strong>. Add fields (<strong>Create &gt; Field</strong>), all <em>Editable</em>:</li>
 </ol>
@@ -1306,16 +1477,15 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </table>
 <ol start="2">
 <li>Form <strong><code>AuditError</code></strong>: Date/Time <code>ErrWhen</code>; Text <code>Agent</code>, <code>ErrMsg</code>; Number <code>ErrNum</code>, <code>ErrLine</code>; Readers <code>Readers</code>; Text computed when composed <code>Form</code> = <code>"AuditError"</code>.</li>
-<li>Sign both with the signing ID (Step 8).</li>
+<li>Sign both with the signing ID (Step 7).</li>
 </ol>
 <h2 id="i-everything-in-domcfgnsf-not-recommended-and-moving-from-42x">I. Everything in <code>domcfg.nsf</code> (not recommended), and moving from 4.2.x</h2>
 <h3 id="i1-why-not-domcfgnsf">I.1 Why not <code>domcfg.nsf</code></h3>
 <p>Versions 4.0 to 4.2.2 put the tracking into <code>domcfg.nsf</code>. That works, but <code>domcfg.nsf</code> is a system database that inherits its design from <code>domcfg5.ntf</code>: a design refresh or <em>Replace Design</em> (for example after a server upgrade) can remove the agents, views and library, and tracking silently stops. Use it only when you cannot create a new database.</p>
 <h3 id="i2-install-into-domcfgnsf-anyway">I.2 Install into <code>domcfg.nsf</code> anyway</h3>
 <ol>
-<li>Skip Step 2. In Step 3 use <code>domcfg.nsf</code>: add the signing ID and <code>LocalDomainAdmins</code> as in the table; leave <code>-Default-</code> and <code>Anonymous</code> at <strong>Reader</strong> or higher (never lower them: the login form must load). Do not change any other entry.</li>
-<li>Do Steps 5 to 11 in <code>domcfg.nsf</code> instead of <code>loginaudit.nsf</code>. (Installer: <code>TARGET_FILE = "domcfg.nsf"</code>, <code>INSTALL_MODE = "UPDATE"</code>; it only adds the two ACL entries.)</li>
-<li>On <strong>every</strong> element you created (library, 6 agents, 4 views, file resources): properties &gt; tab <strong>Design</strong> &gt; tick <strong>Prohibit design refresh or replace to modify</strong> <em>(verify)</em>. Sign again (Step 8).</li>
+<li>Installer (Step 4): <code>TARGET_FILE = "domcfg.nsf"</code>, <code>INSTALL_MODE = "CHECK"</code>, then <code>"UPDATE"</code> (it never creates <code>domcfg.nsf</code>; it only adds the signing ID and <code>LocalDomainAdmins</code> as Editor and never changes <code>-Default-</code> or <code>Anonymous</code>, which must stay <strong>Reader</strong> or higher). Manual alternative: A.3 to A.6 in <code>domcfg.nsf</code>, ACL entries as in A.2 without changing other entries.</li>
+<li>On <strong>every</strong> element added (library, 6 agents, 4 views, 2 forms, 2 file resources): properties &gt; tab <strong>Design</strong> &gt; tick <strong>Prohibit design refresh or replace to modify</strong> <em>(verify)</em>. Then sign (Step 7, in <code>domcfg.nsf</code>).</li>
 <li>Change these addresses from <code>/loginaudit.nsf/...</code> to <code>/domcfg.nsf/...</code>:</li>
 </ol>
 <table>
@@ -1327,43 +1497,43 @@ Written to documented HCL behaviour; <strong>not yet executed on a server</stron
 </thead>
 <tbody>
 <tr>
-<td>Login page (Step 12b)</td>
+<td>Login page (Step 10b)</td>
 <td><code>landingUrl: "/domcfg.nsf/LoginLanding?OpenAgent",</code></td>
 </tr>
 <tr>
-<td>Script line (A.1)</td>
+<td>Script line (B.1)</td>
 <td><code>src="/domcfg.nsf/loginaudit-hook.js"</code> and <code>data-landing="/domcfg.nsf/LoginLanding?OpenAgent" data-logout="/domcfg.nsf/LogoutLanding?OpenAgent"</code></td>
 </tr>
 <tr>
-<td>Entry link (A.2), formula (A.3), sign-out links (B)</td>
+<td>Entry link (B.2), formula (B.3), sign-out links (C)</td>
 <td><code>/domcfg.nsf/LoginLanding?OpenAgent</code>, <code>/domcfg.nsf/LogoutLanding?OpenAgent</code></td>
 </tr>
 <tr>
-<td>Verse (Step 13)</td>
+<td>Verse (Step 11)</td>
 <td><code>"link": "https://&lt;SERVER&gt;/domcfg.nsf/LoginActivityViewer.html"</code></td>
 </tr>
 <tr>
-<td>Checks (Step 10)</td>
-<td><code>/domcfg.nsf/...?OpenAgent&amp;probe=1</code></td>
+<td>Checks (Step 9)</td>
+<td><code>/domcfg.nsf/...</code></td>
 </tr>
 </tbody>
 </table>
 <h3 id="i3-moving-from-40-to-422-tracking-in-domcfgnsf-to-loginauditnsf">I.3 Moving from 4.0 to 4.2.2 (tracking in <code>domcfg.nsf</code>) to <code>loginaudit.nsf</code></h3>
 <ol>
-<li>Do Part 1 Steps 2 to 11 (or Part 2 C) to build <code>loginaudit.nsf</code>. Step 10 must answer correctly for <code>/loginaudit.nsf/...</code>.</li>
+<li>Do Part 1 Steps 2 to 9 to build <code>loginaudit.nsf</code>. Step 9 must answer correctly for <code>/loginaudit.nsf/...</code>.</li>
 <li>Switch the addresses users go through:
-   - Branded page: paste the 4.3 <code>DominoEmbeddedForm.html</code> with your settings (Step 12b, 12c points 3 to 7). Its default is already <code>/loginaudit.nsf/LoginLanding?OpenAgent</code>. If your logo or picture is in <code>domcfg.nsf</code>, either keep <code>logoUrl</code> / <code>heroImageUrl</code> as they are or import them into <code>loginaudit.nsf</code> and change the addresses.
-   - Script line (A.1): import the 4.3 <code>loginaudit-hook.js</code> into <code>loginaudit.nsf</code> and change the line to <code>src="/loginaudit.nsf/loginaudit-hook.js"</code>. Remove any <code>data-landing</code> / <code>data-logout</code> that still point to <code>domcfg.nsf</code>.
-   - A.2, A.3, B: change <code>/domcfg.nsf/</code> to <code>/loginaudit.nsf/</code>.
-   - Verse: Step 13 with the <code>loginaudit.nsf</code> link.</li>
-<li><code>tell http restart</code>, then Step 14.</li>
+   - Branded page: paste the 4.3 <code>DominoEmbeddedForm.html</code> with your settings (Step 10b, 10c points 3 to 7). Its default is already <code>/loginaudit.nsf/LoginLanding?OpenAgent</code>. If your logo or picture is in <code>domcfg.nsf</code>, either keep <code>logoUrl</code> / <code>heroImageUrl</code> as they are or import them into <code>loginaudit.nsf</code> and change the addresses.
+   - Script line (B.1): change the line to <code>src="/loginaudit.nsf/loginaudit-hook.js"</code>. Remove any <code>data-landing</code> / <code>data-logout</code> that still point to <code>domcfg.nsf</code>.
+   - B.2, B.3, C: change <code>/domcfg.nsf/</code> to <code>/loginaudit.nsf/</code>.
+   - Verse: Step 11 with the <code>loginaudit.nsf</code> link.</li>
+<li><code>tell http restart</code>, then Step 12.</li>
 <li>Old records: they stay in <code>domcfg.nsf</code>. To keep them visible in Login Activity, copy them: Notes client &gt; <code>domcfg.nsf</code> &gt; <strong>View &gt; Go To</strong> &gt; <code>(Sessions)</code> <em>(you need to be in <code>LocalDomainAdmins</code> to see them)</em> &gt; <strong>Edit &gt; Select All</strong>, <strong>Edit &gt; Copy</strong> &gt; open <code>loginaudit.nsf</code> &gt; same view &gt; <strong>Edit &gt; Paste</strong> <em>(verify that the reader lists are kept)</em>.</li>
 <li>When everything works: Designer &gt; <code>domcfg.nsf</code>: delete the 6 agents, <code>LoginAuditLib</code>, the 4 views, forms <code>LoginEvent</code> / <code>AuditError</code>, file resources <code>LoginActivityViewer.html</code> and <code>loginaudit-hook.js</code>. Keep <code>LoginFormBranded</code> and its mapping. The old records in <code>domcfg.nsf</code> are deleted only if you delete them (privacy owner decides; deleting is permanent).</li>
 </ol>
-<p><strong>Coming from version 3.x</strong> (already <code>loginaudit.nsf</code>): run the installer with <code>INSTALL_MODE = "UPDATE"</code> (Part 2 C), import the 4.3 <code>loginaudit-hook.js</code> and viewer into <code>loginaudit.nsf</code>, check the ACL against Step 3 (<code>Anonymous</code> must now be <strong>Reader</strong>), and put the login form into <code>domcfg.nsf</code> (Step 12).</p>
+<p><strong>Coming from version 3.x</strong> (already <code>loginaudit.nsf</code>): run the installer with <code>INSTALL_MODE = "UPDATE"</code> (Steps 3 to 5), check the ACL against Step 5 point 6 (<code>Anonymous</code> must now be <strong>Reader</strong>), sign (Step 7), and put the login form into <code>domcfg.nsf</code> (Step 10).</p>
 <h2 id="j-diagnostics">J. Diagnostics</h2>
 <ol>
-<li>Designer &gt; <code>LoginLanding</code> &gt; <em>(Declarations)</em>: <code>Const DIAG_MODE = True</code>. Save, sign (Step 8).</li>
+<li>Designer &gt; <code>loginaudit.nsf</code> &gt; <code>LoginLanding</code> &gt; <em>(Declarations)</em>: <code>Const DIAG_MODE = True</code>. Save, sign (Step 7).</li>
 <li>Sign in, then open <code>https://&lt;SERVER&gt;/loginaudit.nsf/LoginLanding?OpenAgent</code>. The page shows what the server sees: <em>Remote_User</em> (must be your name), <em>Caller (canonical)</em>, <em>Remote_Addr</em>, <em>X-Forwarded-For</em>, <em>Client IP (computed)</em>, <em>EffectiveUserName</em> (shows the signing ID; that is correct).</li>
 <li>Set <code>DIAG_MODE = False</code> again, save, sign. Never leave it on.</li>
 </ol>
@@ -1384,6 +1554,7 @@ Sign out (Login Activity button, own links, hooked ?Logout links)
         --&gt; LogoutLanding agent  records sign-out time and time spent --&gt; /names.nsf?Logout
 Nightly 02:00: PurgeLoginAudit closes idle sessions, deletes records older than RETENTION_DAYS.
 </code></pre>
+<p><strong>How the installer works.</strong> It runs in your Notes client and reads <code>nsf\MANIFEST.txt</code> from <code>&lt;REPO_FOLDER&gt;</code>. It checks that every listed file exists and that all files have the same version, then asks for confirmation. With <code>NEW</code> it creates the database and sets the access control. It imports in three stages, each as one DXL document with <em>replace else create</em>: forms and views (DXL files), library and agents (DXL built from the <code>.lss</code> files, so the <code>.lss</code> files are the only copy of the code), file resources (bytes base64-encoded). Finally it re-opens the database and counts every element. It never touches <code>names.nsf</code>, never imports documents and never changes a login form; <code>domcfg.nsf</code> is changed only if you set <code>TARGET_FILE</code> to it (Part 2 I).</p>
 <p><strong>Sessions and time spent.</strong> Each sign-in is a session. Time spent = sign-out time − sign-in time.</p>
 <table>
 <thead>
@@ -1455,15 +1626,82 @@ Nightly 02:00: PurgeLoginAudit closes idle sessions, deletes records older than 
 </tr>
 </tbody>
 </table>
-<p><strong>Why a separate database.</strong> <code>domcfg.nsf</code> is a system database: it inherits its design from <code>domcfg5.ntf</code>, and a design refresh or replace (for example after a server upgrade) can remove elements added to it. <code>loginaudit.nsf</code> has no template, so nothing outside your control changes its design; it can also be backed up, given its own access control, upgraded and removed without touching sign-in. Only the login form must be in <code>domcfg.nsf</code> (Step 12), protected by <em>Prohibit design refresh or replace to modify</em>.</p>
-<p><strong>Several servers.</strong> Records are written on the server where the user signs in. Create a replica of <code>loginaudit.nsf</code> on each server users sign in to (Domino Administrator &gt; <em>Files</em> &gt; select <code>loginaudit.nsf</code> &gt; <strong>Replication &gt; New Replica</strong>) so Login Activity shows every sign-in wherever it happened, and put the same <code>LoginFormBranded</code> and mapping into each server's <code>domcfg.nsf</code> (it usually replicates by itself).</p>
+<p><strong>Why a separate database.</strong> <code>domcfg.nsf</code> is a system database: it inherits its design from <code>domcfg5.ntf</code>, and a design refresh or replace (for example after a server upgrade) can remove elements added to it. <code>loginaudit.nsf</code> has no template, so nothing outside your control changes its design; it can also be backed up, given its own access control, upgraded and removed without touching sign-in. Only the login form must be in <code>domcfg.nsf</code> (Step 10), protected by <em>Prohibit design refresh or replace to modify</em>.</p>
+<p><strong>Several servers.</strong> Records are written on the server where the user signs in. Create a replica of <code>loginaudit.nsf</code> on each server users sign in to (Domino Administrator &gt; <em>Files</em> &gt; select <code>loginaudit.nsf</code> &gt; <strong>Replication &gt; New Replica</strong>) so Login Activity shows every sign-in wherever it happened, and put the same <code>LoginFormBranded</code> and mapping into each server's <code>domcfg.nsf</code> (it usually replicates by itself). Add the signing ID to each server document (Step 2).</p>
 <p><strong>Known limitations.</strong></p>
 <ul>
 <li>Only successful web sign-ins are recorded. Notes client, mobile sync and API access are not web sign-ins.</li>
-<li>Sign-out through Verse's own menu is not seen (Part 2 B).</li>
-<li>With the entry link (A.2) alone, users who start from another address are not recorded.</li>
+<li>Sign-out through Verse's own menu is not seen (Part 2 C).</li>
+<li>With the entry link (B.2) alone, users who start from another address are not recorded.</li>
 </ul>
 <h2 id="r2-settings">R2. Settings</h2>
+<p><strong>Installer</strong> (<code>(Declarations)</code> of the installer agent):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TARGET_SERVER</code></td>
+<td><code>&lt;TARGET_SERVER&gt;</code></td>
+<td>server name; <code>LOCAL</code> = your workstation (tests only)</td>
+</tr>
+<tr>
+<td><code>TARGET_FILE</code></td>
+<td><code>loginaudit.nsf</code></td>
+<td>database to create or update</td>
+</tr>
+<tr>
+<td><code>TARGET_TITLE</code></td>
+<td><code>Login Audit</code></td>
+<td>title of a new database (the version is added)</td>
+</tr>
+<tr>
+<td><code>REPO_FOLDER</code></td>
+<td><code>&lt;REPO_FOLDER_PATH&gt;</code></td>
+<td>package folder on your PC (contains <code>nsf</code>)</td>
+</tr>
+<tr>
+<td><code>SIGNER_ID</code></td>
+<td><code>&lt;SIGNER_ID&gt;</code></td>
+<td>signing ID; gets Editor with create / delete</td>
+</tr>
+<tr>
+<td><code>REVIEW_GROUP</code></td>
+<td><code>LocalDomainAdmins</code></td>
+<td>Editor; must equal <code>READER_ADMIN_GROUP</code> in <code>LoginAuditLib</code></td>
+</tr>
+<tr>
+<td><code>SERVER_GROUP</code></td>
+<td><code>LocalDomainServers</code></td>
+<td>Manager (new database only)</td>
+</tr>
+<tr>
+<td><code>INSTALL_MODE</code></td>
+<td><code>NEW</code></td>
+<td><code>CHECK</code> = change nothing; <code>NEW</code> = create (stops if it exists); <code>UPDATE</code> = replace the design in an existing database</td>
+</tr>
+<tr>
+<td><code>APPLY_ACL</code></td>
+<td><code>False</code></td>
+<td><code>True</code> = also apply the access control in <code>UPDATE</code></td>
+</tr>
+<tr>
+<td><code>INSTALL_DESIGN</code>, <code>INSTALL_CODE</code>, <code>INSTALL_RESOURCES</code></td>
+<td><code>True</code></td>
+<td>the three import stages</td>
+</tr>
+<tr>
+<td><code>AGENTS_UNRESTRICTED</code></td>
+<td><code>False</code></td>
+<td><code>True</code> only if testing shows a restricted-operation error</td>
+</tr>
+</tbody>
+</table>
 <p><strong><code>LoginAuditLib</code></strong> (<em>(Declarations)</em>):</p>
 <table>
 <thead>
@@ -1531,8 +1769,8 @@ Nightly 02:00: PurgeLoginAudit closes idle sessions, deletes records older than 
 </tr>
 </tbody>
 </table>
-<p><strong>Agents</strong> (<em>(Declarations)</em>): <code>LoginLanding</code>: <code>FORCE_LOGIN = True</code> (used by A.2), <code>DIAG_MODE = False</code> (J). <code>PurgeLoginAudit</code>: <code>PURGE_DRY_RUN = True</code> until Step 15, <code>FINALIZE_SESSIONS = True</code>.</p>
-<p><strong>Login page</strong> (<code>DominoLoginConfig</code>): Step 12b and Part 2 D. Tracking part:</p>
+<p><strong>Agents</strong> (<em>(Declarations)</em>): <code>LoginLanding</code>: <code>FORCE_LOGIN = True</code> (used by B.2), <code>DIAG_MODE = False</code> (J). <code>PurgeLoginAudit</code>: <code>PURGE_DRY_RUN = True</code> until Step 13, <code>FINALIZE_SESSIONS = True</code>.</p>
+<p><strong>Login page</strong> (<code>DominoLoginConfig</code>): Step 10b and Part 2 D. Tracking part:</p>
 <pre><code class="language-javascript">features: { enableLoginAudit: true, /* ... */ },
 loginAudit: {
     enable: true,
@@ -1649,17 +1887,17 @@ loginAudit: {
 </tr>
 <tr>
 <td>20</td>
-<td>A.2: private window, open the entry link</td>
+<td>B.2: private window, open the entry link</td>
 <td>Your login form, then <code>/verse</code>; one record</td>
 </tr>
 <tr>
 <td>21</td>
-<td>A.1: open a protected address signed out, F12</td>
+<td>B.1: open a protected address signed out, F12</td>
 <td><code>RedirectTo</code> = <code>/loginaudit.nsf/LoginLanding?OpenAgent&amp;next=...</code>; one record after sign-in</td>
 </tr>
 <tr>
 <td>22</td>
-<td>A.1 with <code>data-enable="false"</code></td>
+<td>B.1 with <code>data-enable="false"</code></td>
 <td><code>RedirectTo</code> unchanged; no record</td>
 </tr>
 <tr>
@@ -1669,8 +1907,8 @@ loginAudit: {
 </tr>
 <tr>
 <td>24</td>
-<td>Installer <code>CHECK</code> after install (Part 2 C)</td>
-<td><code>loginaudit.nsf</code> found, ACL as Step 3, all elements found</td>
+<td>Installer <code>CHECK</code> after install</td>
+<td><code>loginaudit.nsf</code> found, ACL as Step 5 point 6, all elements found</td>
 </tr>
 <tr>
 <td>25</td>
@@ -1694,7 +1932,7 @@ loginAudit: {
 </tr>
 <tr>
 <td>29</td>
-<td>A.1 page with a link to <code>/names.nsf?Logout&amp;RedirectTo=/verse</code>: click</td>
+<td>B.1 page with a link to <code>/names.nsf?Logout&amp;RedirectTo=/verse</code>: click</td>
 <td>Goes through <code>LogoutLanding</code>; sign-out recorded</td>
 </tr>
 <tr>
@@ -1732,43 +1970,43 @@ loginAudit: {
 <tbody>
 <tr>
 <td><code>Error 404 ... Couldn't find design note - LoginLanding</code></td>
-<td>agent not in <code>loginaudit.nsf</code> or name differs; a login form without the agent check sends users there (A.2, A.3, or a page older than 4.2.2)</td>
-<td>Step 6 and Step 10. Until fixed: login page <code>loginAudit.enable: false</code>, or script line <code>data-enable="false"</code></td>
+<td>agent not in <code>loginaudit.nsf</code> or name differs; a login form without the agent check sends users there (B.2, B.3, or a page older than 4.2.2)</td>
+<td>installer <code>CHECK</code> (Step 4), Step 9. Until fixed: login page <code>loginAudit.enable: false</code>, or script line <code>data-enable="false"</code></td>
 </tr>
 <tr>
-<td>Step 10 shows <code>Error 500</code> / "Document is not signed"</td>
+<td>Step 9 shows <code>Error 500</code> / "Document is not signed"</td>
 <td>not signed by the signing ID, or the signing ID may not run agents</td>
-<td>Step 8, Step 4, Step 9</td>
+<td>Step 7, Step 2, Step 8</td>
 </tr>
 <tr>
 <td>Old login page still shown</td>
 <td>mapping not saved, or another mapping for the same site wins, or HTTP not restarted</td>
-<td>Step 12d point 5; <code>tell http restart</code>; new private window</td>
+<td>Step 10d point 5; <code>tell http restart</code>; new private window</td>
 </tr>
 <tr>
 <td>Login page shows no "sign-ins are recorded" line</td>
 <td>the page's check of <code>LoginLanding</code> failed: agent missing, not signed, or <code>Anonymous</code> not Reader in <code>loginaudit.nsf</code></td>
-<td>Step 10 addresses in a private window (signed out); Step 3. The result is kept per browser tab: test in a new private window</td>
+<td>Step 9 addresses in a private window (signed out); Step 5 point 6. The result is kept per browser tab: test in a new private window</td>
 </tr>
 <tr>
 <td>Page text all on one line / shows HTML code</td>
 <td>not marked as Pass-Thru HTML</td>
-<td>Step 12c point 5</td>
+<td>Step 10c point 5</td>
 </tr>
 <tr>
 <td>Redirect works, nothing recorded</td>
 <td><code>Remote_User</code> empty, or signing ID cannot read/write</td>
-<td>Part 2 J; <code>(AuditErrors)</code>; signing ID Editor (Step 3) and member of <code>LocalDomainAdmins</code></td>
+<td>Part 2 J; <code>(AuditErrors)</code>; signing ID Editor (Step 5 point 6) and member of <code>LocalDomainAdmins</code></td>
 </tr>
 <tr>
 <td><code>AuditError</code>: "View (LoginsByUser) not found"</td>
-<td>view name wrong</td>
-<td>Step 7: name with brackets</td>
+<td>view missing or name wrong</td>
+<td>installer <code>CHECK</code>; manual: A.5 (name with brackets)</td>
 </tr>
 <tr>
 <td>Newest sign-in not first</td>
 <td>view column 2 not sorted descending</td>
-<td>Step 7, view 1</td>
+<td>A.5, view 1 (installer views are correct)</td>
 </tr>
 <tr>
 <td>History empty although records exist</td>
@@ -1783,12 +2021,12 @@ loginAudit: {
 <tr>
 <td>No sign-out time recorded</td>
 <td>sign-out not through <code>LogoutLanding</code>, or IP/browser changed</td>
-<td>Part 2 B</td>
+<td>Part 2 C</td>
 </tr>
 <tr>
 <td>Sessions "expired" too early</td>
 <td><code>SESSION_IDLE_MIN</code> shorter than the server's idle timeout</td>
-<td>Step 5</td>
+<td>Step 6</td>
 </tr>
 <tr>
 <td>Sign-out link returns to the login page without signing out</td>
@@ -1798,7 +2036,7 @@ loginAudit: {
 <tr>
 <td>No <strong>Login Activity</strong> in Verse <strong>More</strong></td>
 <td><code>applications.json</code> not loaded or invalid</td>
-<td>Step 13: <code>show config VOP_Extensibility_Applications_Json_FilePath</code>, path correct, JSON valid (<code>python3 tools/validate_verse.py</code>), <code>tell http restart</code>, Ctrl+F5</td>
+<td>Step 11: <code>show config VOP_Extensibility_Applications_Json_FilePath</code>, path correct, JSON valid (<code>python3 tools/validate_verse.py</code>), <code>tell http restart</code>, Ctrl+F5</td>
 </tr>
 <tr>
 <td><strong>Login Activity</strong> on the top bar instead of in <strong>More</strong></td>
@@ -1808,12 +2046,12 @@ loginAudit: {
 <tr>
 <td>Login Activity window asks to sign in</td>
 <td>link uses a different host name than Verse</td>
-<td>Step 13 point 2: same <code>&lt;SERVER&gt;</code> as Verse</td>
+<td>Step 11 point 2: same <code>&lt;SERVER&gt;</code> as Verse</td>
 </tr>
 <tr>
 <td>Login Activity window blank / 404</td>
 <td>file resource missing or misnamed</td>
-<td>Step 11</td>
+<td>Step 9; A.6</td>
 </tr>
 <tr>
 <td>Login Activity "history is temporarily unavailable"</td>
@@ -1833,7 +2071,7 @@ loginAudit: {
 <tr>
 <td><code>?OpenAgent</code> returns HTTP 500 after signing</td>
 <td>trigger not <em>Action menu selection</em></td>
-<td>Step 6 point 3; if it persists set <em>Trigger</em> <strong>On schedule &gt; Never</strong>, save, sign</td>
+<td>agent properties as A.4 point 2; if it persists set <em>Trigger</em> <strong>On schedule &gt; Never</strong>, save, sign</td>
 </tr>
 <tr>
 <td>Script line: <code>RedirectTo</code> not changed</td>
@@ -1846,9 +2084,24 @@ loginAudit: {
 <td>expected (<code>DEFAULT_NEXT</code>)</td>
 </tr>
 <tr>
+<td>Installer: <code>Variable not declared: INSTALL_RESOURCES</code> (or another name)</td>
+<td>old <em>(Declarations)</em> with new code</td>
+<td>Step 3 note: delete all content, paste the whole file</td>
+</tr>
+<tr>
+<td>Installer: <code>error 76: Path not found</code></td>
+<td>installer older than 4.3</td>
+<td>paste the current installer (Step 3)</td>
+</tr>
+<tr>
 <td>Installer: version mismatch</td>
 <td>installer and files from different releases</td>
 <td>use files from the same package</td>
+</tr>
+<tr>
+<td>Installer: <code>missing file: &lt;path&gt;</code></td>
+<td>package incomplete or <code>REPO_FOLDER</code> wrong</td>
+<td>Step 1, Step 4</td>
 </tr>
 <tr>
 <td>Installer: "contains non-ASCII characters"</td>
@@ -1859,6 +2112,11 @@ loginAudit: {
 <td>Installer: <code>imported WITH WARNINGS</code></td>
 <td>compile error</td>
 <td>log <code>installer_*.log</code>, fix the first error, run <code>UPDATE</code> again</td>
+</tr>
+<tr>
+<td>Installer: <code>Stage 3 (file resources) failed</code></td>
+<td>file resource DXL refused</td>
+<td>A.6; send <code>installer_resource*.log</code></td>
 </tr>
 <tr>
 <td>Installer: <code>582 You are not authorized</code> / cannot create database</td>
@@ -1878,19 +2136,19 @@ loginAudit: {
 <tr>
 <td>After an upgrade, settings back to defaults</td>
 <td><code>LoginAuditLib</code> replaced</td>
-<td>R5 point 3</td>
+<td>R5 point 2</td>
 </tr>
 </tbody>
 </table>
 <h2 id="r5-upgrade-to-a-new-release">R5. Upgrade to a new release</h2>
 <ol>
-<li>Back up <code>loginaudit.nsf</code>: <strong>File &gt; Application &gt; New Copy</strong> to <em>Local</em>, design and documents, with ACL (as Step 12a).</li>
+<li>Back up <code>loginaudit.nsf</code>: <strong>File &gt; Application &gt; New Copy</strong> to <em>Local</em>, design and documents, with ACL (as Step 10a).</li>
 <li>Write down your changed settings in <code>LoginAuditLib</code> and in the agents (R2): an upgrade replaces them.</li>
-<li>Replace the code: open each element in Designer, select all, paste the new <code>.lss</code> file (Steps 5 and 6). Create any new element the <code>CHANGELOG.md</code> lists. (With the installer: Part 2 C with <code>INSTALL_MODE = "UPDATE"</code>; it also replaces the two file resources.)</li>
-<li>Put your settings back, save, sign everything (Step 8), <code>tell http restart</code>.</li>
-<li>If <code>CHANGELOG.md</code> lists changes to <code>LoginActivityViewer.html</code> or the login page: Step 11 (Designer: select the file resource &gt; <strong>Refresh</strong>) and Step 12 (paste again with your settings).</li>
+<li>Copy the new package to your PC. Paste the new installer into the installer agent (Step 3, delete the old content first), set the Step 4 values with <code>INSTALL_MODE = "UPDATE"</code>, run it. It replaces the library, agents, views, forms and the two file resources; records are not touched.</li>
+<li>Put your settings back (Step 6 and R2), schedule <code>PurgeLoginAudit</code> again if needed, sign everything (Step 7), <code>tell http restart</code>, Step 9.</li>
+<li>If <code>CHANGELOG.md</code> lists changes to the login page: Step 10b and 10c points 3 to 7 (paste again with your settings).</li>
 </ol>
-<p>Sign-in records are not touched by an upgrade.</p>
+<p>Manual alternative for point 3: open each element in Designer, select all, paste the new <code>.lss</code> file (A.3, A.4); refresh the file resources (A.6).</p>
 <h2 id="r6-turn-off-or-uninstall">R6. Turn off or uninstall</h2>
 <p><strong>Turn tracking off, keep everything</strong> (sign-in keeps working):</p>
 <table>
@@ -1902,19 +2160,19 @@ loginAudit: {
 </thead>
 <tbody>
 <tr>
-<td>Branded page (Step 12)</td>
+<td>Branded page (Step 10)</td>
 <td><code>features.enableLoginAudit: false</code>, paste again, <code>tell http restart</code>; or change the mapping back to your previous form</td>
 </tr>
 <tr>
-<td>Script line (A.1)</td>
+<td>Script line (B.1)</td>
 <td><code>data-enable="false"</code> on the line, or delete the line</td>
 </tr>
 <tr>
-<td>Entry link (A.2)</td>
+<td>Entry link (B.2)</td>
 <td>point links back to <code>/verse</code></td>
 </tr>
 <tr>
-<td>Field formula (A.3)</td>
+<td>Field formula (B.3)</td>
 <td>paste your saved formula back</td>
 </tr>
 </tbody>
@@ -1922,13 +2180,13 @@ loginAudit: {
 <p><strong>Uninstall:</strong></p>
 <ol>
 <li>Turn tracking off as above.</li>
-<li>Remove the Login Activity entry from <code>applications.json</code> (Step 13), <code>tell http restart</code>.</li>
+<li>Remove the Login Activity entry from <code>applications.json</code> (Step 11), <code>tell http restart</code>.</li>
 <li><code>domcfg.nsf</code>: Notes client &gt; <strong>Sign In Form Mappings</strong>: delete the mapping you created (or set its <em>Target form</em> back). Designer: delete the form <code>LoginFormBranded</code>.</li>
 <li><code>loginaudit.nsf</code> holds all recorded sign-ins. Deleting it is permanent: make a copy first if they must be kept (privacy owner decides). Then Domino Administrator &gt; <em>Files</em> &gt; <code>loginaudit.nsf</code> &gt; <strong>Delete</strong> (on every server that has a replica).</li>
-<li>Remove the signing ID from the server document (Step 4) if it is not used elsewhere.</li>
+<li>Remove the signing ID from the server document (Step 2) if it is not used elsewhere.</li>
 </ol>
 <h2 id="r7-pasting-a-lss-file-by-parts">R7. Pasting a <code>.lss</code> file by parts</h2>
-<p>Use this only if Step 5 or Step 6 point 4/5 did not split the file by itself.</p>
+<p>Use this only if pasting into an agent or library did not split the file by itself (Step 3, A.3, A.4).</p>
 <table>
 <thead>
 <tr>
@@ -1957,24 +2215,24 @@ loginAudit: {
 </table>
 <p>Comment lines (starting with <code>'</code>) may go anywhere.</p>
 <h2 id="r8-files-in-this-package">R8. Files in this package</h2>
-<pre><code>nsf/                        the design that goes INTO loginaudit.nsf
-  ScriptLibraries/          LoginAuditLib.lss                        Step 5
-  Agents/                   6 agents (*.lss)                          Step 6
-  Views/  Forms/            DXL definitions (used by the installer; by hand: Step 7, Part 2 H)
-  WebContent/               LoginActivityViewer.html                  Step 11
-  MANIFEST.txt              list the installer imports (F form, V view, L library, A agent, R file resource)
-installer/                  Agent0_Installer_DXL.lss                  Part 2 C
+<pre><code>installer/                  Agent0_Installer_DXL.lss                  Steps 3-5 (imports everything below into loginaudit.nsf)
+nsf/                        the design that goes INTO loginaudit.nsf
+  MANIFEST.txt              what the installer imports (F form, V view, L library, A agent, R file resource)
+  Forms/  Views/            DXL definitions                           (by hand: Part 2 H, A.5)
+  ScriptLibraries/          LoginAuditLib.lss                        (by hand: A.3)
+  Agents/                   6 agents (*.lss)                          (by hand: A.4)
+  WebContent/               LoginActivityViewer.html                  (by hand: A.6)
 domcfg/                     login page files (the folder name is historical)
-                            DominoEmbeddedForm.html    -&gt; form in domcfg.nsf          Step 12 (readable source)
+                            DominoEmbeddedForm.html    -&gt; form in domcfg.nsf          Step 10 (readable source)
                             DominoEmbeddedForm.min.html  same page, smaller            Part 2 D
-                            loginaudit-hook.js         -&gt; file in loginaudit.nsf      Part 2 A.1
-verse/                      applications.json, merge-snippet.json     Step 13
+                            loginaudit-hook.js         -&gt; file in loginaudit.nsf      installer; Part 2 B.1
+verse/                      applications.json, merge-snippet.json     Step 11
 tools/                      checks and build scripts (Python): lint_lss.py, validate_dxl.py,
                             validate_verse.py, build_login_page.py, build_docs.py, bump-version.sh
 docs/screenshots/           pictures of the login page and Login Activity
 README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </code></pre>
-<p><strong>For developers.</strong> Code lives only in the <code>.lss</code> files; the installer builds the agent and library DXL from them at install time. <code>nsf/MANIFEST.txt</code> lists what is imported (<code>F</code> form, <code>V</code> view, <code>L</code> library, <code>A</code> agent, <code>R</code> file resource; the extension sets the MIME type). File resources are read as bytes (<code>NotesStream.Open(path, "binary")</code>), base64-encoded with <code>NotesMIMEEntity</code> and imported as <code>&lt;fileresource name=... mimetype=... charset=...&gt;&lt;filedata&gt;</code>; if that is rejected, again as the minimal <code>&lt;fileresource name=...&gt;&lt;filedata&gt;</code>, then looked up again by <code>$TITLE</code> among design notes whose <code>$Flags</code> contain <code>g</code>. Rules checked by <code>tools/validate_dxl.py</code>: <code>&lt;run&gt;</code> holds plain text only; no whitespace between tags inside <code>par</code>, <code>field</code>, <code>code</code>, <code>column</code>; field types <code>text</code>, <code>number</code>, <code>datetime</code>, <code>names</code>, <code>keyword</code>, <code>richtext</code>, <code>readers</code>. <code>.lss</code> files must be ASCII and <code>Sub</code> / <code>Function</code> / <code>End</code> lines start in column 1 (<code>tools/lint_lss.py</code>). Before a release: <code>python3 tools/lint_lss.py .</code>, <code>python3 tools/validate_dxl.py nsf</code>, <code>python3 tools/validate_verse.py</code>, then <code>bash tools/bump-version.sh X.Y.Z</code>, a <code>CHANGELOG.md</code> entry, and <code>bash tools/github-sync.sh -m "release: vX.Y.Z"</code>.</p>
+<p><strong>For developers.</strong> Code lives only in the <code>.lss</code> files; the installer builds the agent and library DXL from them at install time. <code>nsf/MANIFEST.txt</code> lists what is imported (<code>F</code> form, <code>V</code> view, <code>L</code> library, <code>A</code> agent, <code>R</code> file resource; the extension sets the MIME type; a path starting with <code>../</code> is relative to the package root). File resources are read as bytes (<code>NotesStream.Open(path, "binary")</code>), base64-encoded with <code>NotesMIMEEntity</code> and imported as <code>&lt;fileresource name=... mimetype=... charset=...&gt;&lt;filedata&gt;</code>; if that is rejected, again as the minimal <code>&lt;fileresource name=...&gt;&lt;filedata&gt;</code>, then looked up again by <code>$TITLE</code> among design notes whose <code>$Flags</code> contain <code>g</code>. Rules checked by <code>tools/validate_dxl.py</code>: <code>&lt;run&gt;</code> holds plain text only; no whitespace between tags inside <code>par</code>, <code>field</code>, <code>code</code>, <code>column</code>; field types <code>text</code>, <code>number</code>, <code>datetime</code>, <code>names</code>, <code>keyword</code>, <code>richtext</code>, <code>readers</code>. <code>.lss</code> files must be ASCII and <code>Sub</code> / <code>Function</code> / <code>End</code> lines start in column 1 (<code>tools/lint_lss.py</code>). Before a release: <code>python3 tools/lint_lss.py .</code>, <code>python3 tools/validate_dxl.py nsf</code>, <code>python3 tools/validate_verse.py</code>, then <code>bash tools/bump-version.sh X.Y.Z</code>, a <code>CHANGELOG.md</code> entry, and <code>bash tools/github-sync.sh -m "release: vX.Y.Z"</code>.</p>
 <p><strong>Verse extension details</strong> (<code>verse/applications.json</code>, per HCL's <a href="https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/extension-points/">Extension Points</a> and <a href="https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/domino-server-deployment/">Domino Server Deployment</a>): <code>type</code> <code>com.ibm.action.link</code>, <code>id</code> <code>domino-login-activity</code>, <code>path</code> <code>com.ibm.navbar.order.96500</code> (96000–96999 = <em>More</em> menu), <code>title</code> <code>Login Activity</code>, <code>payload.link</code> absolute address of <code>LoginActivityViewer.html</code>, <code>payload.window_features</code> <code>width=1040,height=720,resizable=yes,scrollbars=yes</code>. Verse re-reads <code>applications.json</code> periodically, so later edits to the file need no restart; changes to the <code>notes.ini</code> lines do. HTTP provider instead of a local file: <code>VOP_Extensibility_Data_Provider_Name=httpDataProvider</code> and <code>VOP_Extensibility_Applications_Json_URL=https://&lt;SERVER&gt;/&lt;path&gt;/applications.json</code>.</p>
 <hr><p style="color:var(--mut);font-size:13px">Generated from Deployment.md by tools/build_docs.py. Edit the .md, not this file.</p>
 </main></div></body></html>

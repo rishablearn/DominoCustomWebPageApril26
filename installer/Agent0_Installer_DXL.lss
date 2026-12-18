@@ -14,7 +14,7 @@
 '              (Not recommended: HOST = domcfg.nsf imports into the EXISTING domcfg.nsf,
 '              never creates it, never changes its title, -Default- or Anonymous; it only
 '              ADDS or raises the signer and reviewer ACL entries. Deployment.md Part 2 I.)
-'           2. sets the full ACL on a NEW database (Deployment.md Step 3)
+'           2. sets the full ACL on a NEW database (Deployment.md Step 5)
 '           3. imports the design in stages and writes a log file per stage
 '              nsf\Forms\*.form, nsf\Views\*.view   (stage 1)
 '              nsf\ScriptLibraries\*.lss, nsf\Agents\*.lss   (stage 2)
@@ -26,7 +26,7 @@
 ' It never touches names.nsf, never imports documents and never changes any login form.
 ' Stage 3 uses the <fileresource> DXL that Designer exports (name, mimetype, charset,
 ' <filedata> base64); it is checked by reading the database back. If it fails, the rest of
-' the install stands: import the two files by hand (Deployment.md Step 11, Part 2 A.1).
+' the install stands: import the two files by hand (Deployment.md Part 2 A.6).
 ' STATUS  : the pattern is the one used in DominoPasswordReset-March2026; THIS file has
 '           not been run against a Domino server yet. Use a non-production server first.
 ' Every <PLACEHOLDER> below MUST be replaced. The agent refuses to run otherwise.
@@ -50,7 +50,7 @@ Const APPLY_ACL = False                          ' False = the ACL is set only o
 Const INSTALL_DESIGN = True                      ' stage 1: forms + views
 Const INSTALL_CODE = True                        ' stage 2: script libraries + agents. False = paste the .lss code by hand
 Const INSTALL_RESOURCES = True                   ' stage 3: file resources (Login Activity page, loginaudit-hook.js). False = import them by hand
-Const AGENTS_UNRESTRICTED = False                ' False = restricted agents (Deployment.md Step 4). True only if testing shows a restricted-operation error
+Const AGENTS_UNRESTRICTED = False                ' False = restricted agents (Deployment.md Step 2). True only if testing shows a restricted-operation error
 ' ---------------------------------------------------------------------------
 
 Const MANIFEST_REL = "MANIFEST.txt"
@@ -196,7 +196,7 @@ Sub Initialize
 	If INSTALL_CODE Then
 		ok2 = ImportCode(session, db, detail)
 		If Not ok2 Then
-			Messagebox "Stage 2 (script library and agents) failed. Forms and views are in place; install the code by hand (Deployment.md Steps 5 and 6)." & Chr$(10) & Left$(detail, 1500), , "Installer"
+			Messagebox "Stage 2 (script library and agents) failed. Forms and views are in place; install the code by hand (Deployment.md Part 2 A.3 and A.4)." & Chr$(10) & Left$(detail, 1500), , "Installer"
 		End If
 	End If
 
@@ -204,7 +204,7 @@ Sub Initialize
 	If INSTALL_RESOURCES Then
 		ok3 = ImportResources(session, db, detail)
 		If Not ok3 Then
-			Messagebox "Stage 3 (file resources) failed. Everything else is in place; import LoginActivityViewer.html and loginaudit-hook.js by hand (Deployment.md Step 11, Part 2 A.1)." & Chr$(10) & Left$(detail, 1500), , "Installer"
+			Messagebox "Stage 3 (file resources) failed. Everything else is in place; import LoginActivityViewer.html and loginaudit-hook.js by hand (Deployment.md Part 2 A.6)." & Chr$(10) & Left$(detail, 1500), , "Installer"
 		End If
 	End If
 
@@ -216,7 +216,7 @@ Sub Initialize
 	Messagebox IfText(okVerify, "Installer finished and VERIFIED.", "Installer finished, but VERIFICATION FAILED - the design is NOT all in the database.") & Chr$(10) & Chr$(10) & _
 	"Version " & gVersion & Chr$(10) & DescribeDb(db) & Chr$(10) & Chr$(10) & report & Chr$(10) & Chr$(10) & _
 	AclSummary(db) & Chr$(10) & Chr$(10) & _
-	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the tracking design elements (not the whole database) with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) continue with Deployment.md Step 4, then Steps 8 to 15 (the login form goes into domcfg.nsf in Step 12). Delete this installer agent." & Chr$(10) & _
+	"Open exactly this database. Next (Deployment.md): Step 5 point 6 check this ACL, Step 6 enter your settings in script library LoginAuditLib, Step 7 schedule PurgeLoginAudit and sign the library, agents, views and forms with " & SIGNER_ID & " (a member of " & REVIEW_GROUP & "), Step 8 tell http restart, Step 9 check the addresses, Step 10 login form in domcfg.nsf. Delete installer_scratch.nsf at the end (Step 13)." & Chr$(10) & _
 	"Stage logs: " & gRoot & "installer_*.log", , "Installer"
 	Exit Sub
 
@@ -511,7 +511,7 @@ Sub ApplyAclOrStop(db As NotesDatabase, failed As Boolean)
 End Sub
 
 Sub SetupACL(db As NotesDatabase)
-	' Deployment.md Step 3. The running ID stays Manager so you cannot lock yourself out.
+	' Deployment.md Step 5. The running ID stays Manager so you cannot lock yourself out.
 	' Safe to run again on an existing database. No custom roles are used.
 	' NEVER lowers an existing entry (EnsureLevel only raises): the ID running this installer, and the
 	' signer when it is the same person, keep Manager. Only -Default- and Anonymous are set exactly.

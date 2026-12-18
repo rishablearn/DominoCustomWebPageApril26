@@ -12,17 +12,17 @@ Use this when:
 
 DEPLOYMENT STEPS:
 ================================================================================
-Follow Deployment.md, Part 1, Step 12 (Steps 1-11 must be done first).
+Follow Deployment.md, Part 1, Step 10 (Steps 1-9 must be done first).
 The tracking agents live in loginaudit.nsf; only this form goes into domcfg.nsf.
-  12a  Back up domcfg.nsf (New Copy, Local).
-  12b  Edit the DominoLoginConfig block below (companyName, appName,
+  10a  Back up domcfg.nsf (New Copy, Local).
+  10b  Edit the DominoLoginConfig block below (companyName, appName,
        footerText, forgotPasswordUrl, loginAudit.defaultNext, disclaimer).
-  12c  Designer > domcfg.nsf > Forms > New Form, save as "LoginFormBranded".
+  10c  Designer > domcfg.nsf > Forms > New Form, save as "LoginFormBranded".
        Paste ALL of this file, Edit > Select All, Text > Pass-Thru HTML,
        tick "Prohibit design refresh or replace to modify", save.
-  12d  Notes client > domcfg.nsf > Sign In Form Mappings > Add Mapping:
+  10d  Notes client > domcfg.nsf > Sign In Form Mappings > Add Mapping:
        Target database domcfg.nsf, Target form LoginFormBranded.
-  12e  Server console: tell http restart
+  10e  Server console: tell http restart
 
 Logo, picture, SSO buttons and other extras: Deployment.md, Part 2, section D.
 
@@ -196,7 +196,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
 
         // =====================================================================
         // MFA / TOTP SETTINGS  (Requires Domino 12.0.1+ with MFA enabled)
-        // Domino enforces MFA server-side; see Deployment.md section 9.2
+        // Domino enforces MFA server-side; see Deployment.md Part 2 G
         // =====================================================================
         mfa: {
             enable: false,
@@ -256,7 +256,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         //              tracking instead of ending on an error page.  Keep true.
         loginAudit: {
             enable: true,
-            landingUrl: "/loginaudit.nsf/LoginLanding?OpenAgent",   // tracking database (Deployment.md Step 2)
+            landingUrl: "/loginaudit.nsf/LoginLanding?OpenAgent",   // tracking database (installer, Deployment.md Step 5)
             defaultNext: "/verse",
             verifyAgent: true
         },
@@ -368,7 +368,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         // OPTIONAL corporate single sign-on buttons (links), off by default.
         // To use: enable: true and add providers WITH a real url (providers
         // without a url are never shown).  icon: "diamond" | "ring" | "key" | "shield".
-        // Domino OIDC/SAML login URLs depend on your configuration (Deployment.md 9.2).
+        // Domino OIDC/SAML login URLs depend on your configuration (Deployment.md Part 2 G).
         //   providers: [
         //     { label: "Microsoft Entra ID", url: "<OIDC_LOGIN_URL>", icon: "diamond", color: "#2f8fe6" },
         //     { label: "Okta SSO",           url: "<OIDC_LOGIN_URL>", icon: "ring",    color: "#1f5fd6" }

@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed (documentation)
+- Deployment.md Part 1 is now **Install on a new server, Steps 0-13, installer first**: checklist, package on the PC, signing ID may run agents, create the installer agent, `CHECK`, `NEW` (creates `loginaudit.nsf`, ACL, DXL import of forms, views, library, agents, file resources) with the expected report and an error table for each run, ACL check, settings, schedule and sign (now including the two forms), restart, check five addresses (agents, viewer page, hook file), login form in `domcfg.nsf`, Verse, test, go live. The manual element-by-element installation moved to **Part 2 A** (A.1-A.6); former Part 2 A-C became B (own login form), C (sign-out); the installer section was folded into Part 1. All cross-references, R2 (installer settings added), R4 (installer rows), R5 (upgrade with the installer) and R8 follow the new numbering. README quick start, installer messages and code comments point to the new step numbers.
+
 ### Fixed
 - Installer stopped with `Error 76 - Path not found` while checking the source files: the manifest path `../domcfg/loginaudit-hook.js` was passed to `Dir$` with `..` in it. Paths starting with `../` are now resolved to the repository root by the installer, and a missing folder is reported as "missing file: <path>" instead of stopping the agent.
 

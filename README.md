@@ -31,20 +31,20 @@ archive/      EVALUATION.md - review that led to this design
 
 ## Quick start
 
-Follow **[Deployment.md](Deployment.md)**, *Part 1. Install*: 15 numbered steps, one path, no choices.
+Follow **[Deployment.md](Deployment.md)**, *Part 1. Install on a new server*: Steps 0 to 13, one path. The installer agent builds `loginaudit.nsf` by DXL import; no design element is created by hand.
 
 | Steps | What |
 |---|---|
-| 0 | Checklist: what you need before you start |
-| 1-2 | Copy the package to your PC; create the database `loginaudit.nsf` |
-| 3-4 | Access control of `loginaudit.nsf`; let the signing ID run agents (server document) |
-| 5-7 | Create the script library, 6 agents and 4 views in `loginaudit.nsf` (by hand, every click described) |
-| 8-10 | Sign, restart HTTP, check the agents answer |
-| 11-12 | Login Activity page; branded login form in `domcfg.nsf` and its Sign In Form Mapping (the only change to `domcfg.nsf`) |
-| 13 | **More > Login Activity** in HCL Verse |
-| 14-15 | Test; go live |
+| 0 | Checklist and your values (session authentication, `domcfg.nsf`, signing ID, rights) |
+| 1-2 | Copy the package to your PC; let the signing ID run agents (server document) |
+| 3-5 | Create the installer agent in a local scratch database, run `CHECK`, then `NEW`: creates `loginaudit.nsf` with its access control and imports forms, views, library, agents and the two file resources |
+| 6-7 | Your settings in `LoginAuditLib`; schedule the clean-up agent and sign with the signing ID |
+| 8-9 | Restart HTTP; check five addresses answer |
+| 10 | Branded login form in `domcfg.nsf` and its Sign In Form Mapping (the only change to `domcfg.nsf`) |
+| 11 | **More > Login Activity** in HCL Verse |
+| 12-13 | Test; go live |
 
-Everything optional (your own login form instead of the branded page, the automatic installer, SSO buttons, proxy, e-mail alerts, everything in `domcfg.nsf`, moving from 4.2.x) is in *Part 2. Additional capabilities*. Settings, the full test plan, troubleshooting, upgrade and uninstall are in *Part 3. Reference*.
+Manual installation without the installer, your own login form instead of the branded page, SSO buttons, proxy, e-mail alerts, everything in `domcfg.nsf` and moving from 4.2.x are in *Part 2. Additional capabilities*. Settings, the full test plan, troubleshooting, upgrade and uninstall are in *Part 3. Reference*.
 
 ## Maintaining
 
