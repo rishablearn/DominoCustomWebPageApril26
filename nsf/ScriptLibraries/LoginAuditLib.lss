@@ -1,7 +1,7 @@
 '===========================================================================
 ' LoginAuditLib.lss  -  Script Library "LoginAuditLib"
 '
-' Version  : 4.2.2
+' Version  : 4.3.0
 ' Requires : HCL Domino 12.0.1+ (developed against Domino 14 class docs)
 '
 ' PURPOSE
@@ -9,9 +9,10 @@
 ' Shared configuration and helper functions for the login-audit agents:
 '   LoginLanding, LogoutLanding, Heartbeat, GetLoginHistory, NotMe, PurgeLoginAudit
 '
-' HOST   : the database the installer targets - domcfg.nsf (default, no extra
-'          database) or a dedicated loginaudit.nsf.  No code depends on the
-'          host's file name; URLs are built from NotesDatabase.FilePath.
+' HOST   : the tracking database loginaudit.nsf (default; kept out of the
+'          system database domcfg.nsf so a design refresh cannot remove it).
+'          No code depends on the host's file name; URLs are built from
+'          NotesDatabase.FilePath.
 ' DEPLOY: <host>.nsf -> Shared Code -> Script Libraries -> New
 '         Name: LoginAuditLib   (exact), language LotusScript,
 '         paste this whole file, save.  Every agent starts with:
@@ -190,7 +191,7 @@ Function HasQueryArg(web As NotesDocument, ByVal argName As String) As Boolean
     Next i
 End Function
 
-' URL path of a database, e.g. "/domcfg.nsf" or "/apps/loginaudit.nsf".
+' URL path of a database, e.g. "/loginaudit.nsf" or "/apps/loginaudit.nsf".
 Function DbUrlPath(db As NotesDatabase) As String
     DbUrlPath = "/" & Replace(Replace(db.FilePath, "\", "/"), " ", "%20")
 End Function

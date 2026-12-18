@@ -9,7 +9,7 @@
 <title>Secure Login - HCL Domino</title>
 <script>
 const DominoLoginConfig = {
-version: "4.2.2",
+version: "4.3.0",
 versionDate: "2026-12-18",
 branding: {
 companyName: "Your Company Name",
@@ -109,7 +109,7 @@ showQuickLinks: false,               // Quick links grid (footerLinks below repl
 enableTranslations: true,            // Multi-language support
 enableCaptcha: true,                 // CAPTCHA verification
 enableMFA: false,                    // TOTP multi-factor authentication (Domino 12.0.1+)
-enableLoginAudit: true,              // Record successful logins via the LoginLanding agent (domcfg.nsf)
+enableLoginAudit: true,              // Record successful logins via the LoginLanding agent (loginaudit.nsf)
 showStatusChips: false               // "Sign-in tracking / MFA / CAPTCHA: On|Off" chips under the form (the tracking notice line is shown either way)
 },
 mfa: {
@@ -132,7 +132,7 @@ showScratchCodeOption: true
 },
 loginAudit: {
 enable: true,
-landingUrl: "/domcfg.nsf/LoginLanding?OpenAgent",   // "/loginaudit.nsf/..." for a dedicated database
+landingUrl: "/loginaudit.nsf/LoginLanding?OpenAgent",   // tracking database (Deployment.md Step 2)
 defaultNext: "/verse",
 verifyAgent: true
 },
@@ -2343,7 +2343,7 @@ role="alert" aria-live="assertive"></div>
 <strong>HCL Domino</strong>
 </div>
 <div class="version-info" id="versionInfo">
-<span>Version <span id="versionNumber">4.2.2</span></span>
+<span>Version <span id="versionNumber">4.3.0</span></span>
 <span class="version-date" id="versionDate">2026-12-18</span>
 </div>
 </footer>
@@ -2775,7 +2775,7 @@ return DominoLoginConfig.loginAudit.verifyAgent === false || auditAgentOk === tr
 function verifyAuditAgent(done) {
 var c = DominoLoginConfig;
 if (!auditConfigured() || c.loginAudit.verifyAgent === false) { done(); return; }
-var base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
+var base = c.loginAudit.landingUrl || '/loginaudit.nsf/LoginLanding?OpenAgent';
 var key = 'laAgentOk:' + base;
 var cached = null;
 try { cached = sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
@@ -2785,9 +2785,11 @@ var ctl = window.AbortController ? new AbortController() : null;
 var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
 fetch(base + (base.indexOf('?') >= 0 ? '&' : '?') + 'probe=1', {
 method: 'GET', credentials: 'same-origin', cache: 'no-store',
-redirect: 'manual', signal: ctl ? ctl.signal : undefined
+signal: ctl ? ctl.signal : undefined
 }).then(function (r) {
-auditAgentOk = r.type === 'opaqueredirect' || (r.status >= 200 && r.status < 400);
+return r.ok ? r.text() : '';
+}).then(function (t) {
+auditAgentOk = /"ok"\s*:\s*true/.test(t || '');
 }, function () {
 auditAgentOk = false;
 }).then(function () {
@@ -2797,7 +2799,7 @@ done();
 });
 }
 function buildLandingUrl(c, requested) {
-const base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
+const base = c.loginAudit.landingUrl || '/loginaudit.nsf/LoginLanding?OpenAgent';
 if (/loginlanding/i.test(requested)) return requested;
 let next = auditNext(requested);
 if (!next || next === '/') next = c.loginAudit.defaultNext || '';

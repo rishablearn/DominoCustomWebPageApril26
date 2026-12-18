@@ -7,19 +7,22 @@ embedded inline. NO external file resources needed!
 
 Use this when:
 - You want the simplest possible deployment
-- You cannot import file resources to DOMCFG.NSF
+- You cannot import file resources
 - You want quick testing before full deployment
 
 DEPLOYMENT STEPS:
 ================================================================================
-Follow Deployment.md, Part 1, Step 12 (Steps 1-11 must be done first):
-  12a  Edit the DominoLoginConfig block below (companyName, appName,
+Follow Deployment.md, Part 1, Step 12 (Steps 1-11 must be done first).
+The tracking agents live in loginaudit.nsf; only this form goes into domcfg.nsf.
+  12a  Back up domcfg.nsf (New Copy, Local).
+  12b  Edit the DominoLoginConfig block below (companyName, appName,
        footerText, forgotPasswordUrl, loginAudit.defaultNext, disclaimer).
-  12b  Designer > domcfg.nsf > Forms > New Form, save as "LoginFormBranded".
-       Paste ALL of this file, Edit > Select All, Text > Pass-Thru HTML, save.
-  12c  Notes client > domcfg.nsf > Sign In Form Mappings > Add Mapping:
+  12c  Designer > domcfg.nsf > Forms > New Form, save as "LoginFormBranded".
+       Paste ALL of this file, Edit > Select All, Text > Pass-Thru HTML,
+       tick "Prohibit design refresh or replace to modify", save.
+  12d  Notes client > domcfg.nsf > Sign In Form Mappings > Add Mapping:
        Target database domcfg.nsf, Target form LoginFormBranded.
-  12d  Server console: tell http restart
+  12e  Server console: tell http restart
 
 Logo, picture, SSO buttons and other extras: Deployment.md, Part 2, section D.
 
@@ -53,7 +56,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
      */
     const DominoLoginConfig = {
         // Version info - displayed at bottom of page
-        version: "4.2.2",
+        version: "4.3.0",
         versionDate: "2026-12-18",
         
         branding: {
@@ -61,9 +64,9 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             
             // LOGO OPTIONS:
             // -------------
-            // Option 1: Upload logo to DOMCFG.NSF as file resource
-            //           Set logoUrl to: "/domcfg.nsf/logo.png"
-            //           IMPORTANT: No subfolders! NOT "/domcfg.nsf/images/logo.png"
+            // Option 1: Upload logo to loginaudit.nsf as file resource
+            //           Set logoUrl to: "/loginaudit.nsf/logo.png"
+            //           IMPORTANT: No subfolders! NOT "/loginaudit.nsf/images/logo.png"
             //           NOTE: PNG, JPG, or GIF formats are recommended
             //
             // Option 2: Use base64 data URI (no file upload needed)
@@ -187,7 +190,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             enableTranslations: true,            // Multi-language support
             enableCaptcha: true,                 // CAPTCHA verification
             enableMFA: false,                    // TOTP multi-factor authentication (Domino 12.0.1+)
-            enableLoginAudit: true,              // Record successful logins via the LoginLanding agent (domcfg.nsf)
+            enableLoginAudit: true,              // Record successful logins via the LoginLanding agent (loginaudit.nsf)
             showStatusChips: false               // "Sign-in tracking / MFA / CAPTCHA: On|Off" chips under the form (the tracking notice line is shown either way)
         },
 
@@ -235,11 +238,11 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         //   authenticated the user it redirects to the LoginLanding agent
         //   (RedirectTo is rewritten below).  That agent identifies the user
         //   from the server session, records IP / time / browser / access
-        //   source in the host database (domcfg.nsf), then redirects to "next".
+        //   source in the tracking database (loginaudit.nsf), then redirects to "next".
         //   Failed logins never reach the agent, so only successful logins
         //   are recorded.
         //
-        // PREREQUISITES: tracking design installed in domcfg.nsf (Deployment.md).
+        // PREREQUISITES: tracking design installed in loginaudit.nsf (Deployment.md).
         //   The same mechanism works for ANY login form via domcfg/loginaudit-hook.js;
         //   this page has it built in, so it does not need the hook.
         //
@@ -253,7 +256,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         //              tracking instead of ending on an error page.  Keep true.
         loginAudit: {
             enable: true,
-            landingUrl: "/domcfg.nsf/LoginLanding?OpenAgent",   // "/loginaudit.nsf/..." for a dedicated database
+            landingUrl: "/loginaudit.nsf/LoginLanding?OpenAgent",   // tracking database (Deployment.md Step 2)
             defaultNext: "/verse",
             verifyAgent: true
         },
@@ -319,8 +322,8 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         // Everything is local: no web fonts, no CDN, no external images.
         // =====================================================================
         showcase: {
-            // Left panel picture.  Import it into domcfg.nsf as a file resource
-            // (flat name, e.g. login-hero.jpg) and set "/domcfg.nsf/login-hero.jpg",
+            // Left panel picture.  Import it into loginaudit.nsf as a file resource
+            // (flat name, e.g. login-hero.jpg) and set "/loginaudit.nsf/login-hero.jpg",
             // or use a data: URI.  Empty, missing or failing to load = the
             // gradient below is shown instead (no broken-image icon).
             heroImageUrl: "",
@@ -338,7 +341,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         },
 
         // System status in the top bar.  Static text, or set checkUrl to a
-        // SAME-SITE path (e.g. "/domcfg.nsf/status.txt") that answers HTTP 200
+        // SAME-SITE path (e.g. "/loginaudit.nsf/status.txt") that answers HTTP 200
         // when the service is up; the result then decides the text.
         systemStatus: {
             enable: false,                   // optional: true shows "System Status: ..." in the top bar
@@ -2826,7 +2829,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
                 <strong>HCL Domino</strong>
             </div>
             <div class="version-info" id="versionInfo">
-                <span>Version <span id="versionNumber">4.2.2</span></span>
+                <span>Version <span id="versionNumber">4.3.0</span></span>
                 <span class="version-date" id="versionDate">2026-12-18</span>
             </div>
         </footer>
@@ -3384,7 +3387,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         function verifyAuditAgent(done) {
             var c = DominoLoginConfig;
             if (!auditConfigured() || c.loginAudit.verifyAgent === false) { done(); return; }
-            var base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
+            var base = c.loginAudit.landingUrl || '/loginaudit.nsf/LoginLanding?OpenAgent';
             var key = 'laAgentOk:' + base;
             var cached = null;
             try { cached = sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
@@ -3394,10 +3397,13 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
             var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
             fetch(base + (base.indexOf('?') >= 0 ? '&' : '?') + 'probe=1', {
                 method: 'GET', credentials: 'same-origin', cache: 'no-store',
-                redirect: 'manual', signal: ctl ? ctl.signal : undefined
+                signal: ctl ? ctl.signal : undefined
             }).then(function (r) {
-                // 200 = probe answered; an opaque redirect = an older agent that redirected.
-                auditAgentOk = r.type === 'opaqueredirect' || (r.status >= 200 && r.status < 400);
+                return r.ok ? r.text() : '';
+            }).then(function (t) {
+                // Only the agent's own answer {"ok":true,...} counts.  A 404, an error page,
+                // or a login form (database not open to Anonymous) all leave tracking off.
+                auditAgentOk = /"ok"\s*:\s*true/.test(t || '');
             }, function () {
                 auditAgentOk = false;
             }).then(function () {
@@ -3408,7 +3414,7 @@ HCL Documentation: https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMP
         }
 
         function buildLandingUrl(c, requested) {
-            const base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
+            const base = c.loginAudit.landingUrl || '/loginaudit.nsf/LoginLanding?OpenAgent';
             if (/loginlanding/i.test(requested)) return requested;
             let next = auditNext(requested);
             if (!next || next === '/') next = c.loginAudit.defaultNext || '';

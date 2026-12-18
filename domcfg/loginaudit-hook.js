@@ -1,10 +1,10 @@
 /*!
- * loginaudit-hook.js  v4.2.2  -  generic login-tracking hook for ANY Domino login form
+ * loginaudit-hook.js  v4.3.0  -  generic login-tracking hook for ANY Domino login form
  *
  * WHAT IT DOES
  *   Makes the browser pass through the LoginLanding agent after Domino has
  *   authenticated the user, by rewriting the form's RedirectTo field:
- *       RedirectTo = /domcfg.nsf/LoginLanding?OpenAgent&next=<original target>
+ *       RedirectTo = /loginaudit.nsf/LoginLanding?OpenAgent&next=<original target>
  *   The agent records the login (identity from the server session, never from
  *   the browser) and then redirects to <original target>.  The browser sends
  *   NO tracking data; failed logins never reach the agent.
@@ -15,13 +15,16 @@
  *   If the form has no RedirectTo field, one is added.
  *
  * INSTALL (one line, at the end of the login form, as Pass-Thru HTML)
- *   <script src="/domcfg.nsf/loginaudit-hook.js" defer></script>
+ *   <script src="/loginaudit.nsf/loginaudit-hook.js" defer></script>
+ *   This file and the agents it calls live in the tracking database loginaudit.nsf
+ *   (Anonymous = Reader there, so it loads before sign-in); only the login form
+ *   itself is in domcfg.nsf.
  *   Optional attributes on that tag:
- *     data-landing="/domcfg.nsf/LoginLanding?OpenAgent"   agent URL (default)
+ *     data-landing="/loginaudit.nsf/LoginLanding?OpenAgent"   agent URL (default)
  *     data-default-next="/verse"   target when the form has none ("" = server default)
  *     data-field="RedirectTo"      name of the redirect field
  *     data-enable="false"          switch tracking off without removing the tag
- *     data-logout="/domcfg.nsf/LogoutLanding?OpenAgent"   sign-out agent URL (default)
+ *     data-logout="/loginaudit.nsf/LogoutLanding?OpenAgent"   sign-out agent URL (default)
  *     data-track-logout="false"    leave ?Logout links on the page untouched
  *     data-verify="false"          skip the agent check below (not recommended)
  *   Or define  window.LoginAuditHookConfig = { landingUrl, defaultNext, fieldName, enable,
@@ -30,7 +33,7 @@
  * SIGN-OUT / TIME SPENT
  *   On any page that includes this file, a click on a same-origin link to a Domino
  *   ?Logout URL is sent through the LogoutLanding agent instead:
- *       /domcfg.nsf/LogoutLanding?OpenAgent&next=<the link's RedirectTo, or />
+ *       /loginaudit.nsf/LogoutLanding?OpenAgent&next=<the link's RedirectTo, or />
  *   The agent records the sign-out time (time spent = sign-out - sign-in) and then
  *   performs the normal Domino ?Logout.  Logout buttons that are not plain links
  *   (for example inside an application's own JavaScript) are not seen; those
@@ -39,7 +42,8 @@
  * FAIL-SAFE
  *   Before rewriting anything the hook asks each agent "&probe" (the agent answers
  *   at once and records nothing).  Only when it answers are RedirectTo / sign-out
- *   links changed.  A missing agent (404), an unsigned or failing one (500) or no
+ *   links changed.  A missing agent (404), an unsigned or failing one (500), a
+ *   login form instead of the answer (loginaudit.nsf closed to Anonymous) or no
  *   answer leaves the page exactly as it was, so sign-in and sign-out keep working
  *   untracked instead of ending on an error page.  Results are kept per browser tab.
  *
@@ -59,11 +63,11 @@
         return v !== null && v !== undefined ? v : dflt;
     }
 
-    var LANDING      = opt('landingUrl', 'landing', '/domcfg.nsf/LoginLanding?OpenAgent');
+    var LANDING      = opt('landingUrl', 'landing', '/loginaudit.nsf/LoginLanding?OpenAgent');
     var DEFAULT_NEXT = opt('defaultNext', 'default-next', '');
     var FIELD        = opt('fieldName', 'field', 'RedirectTo');
     var ENABLED      = opt('enable', 'enable', 'true') !== 'false';
-    var LOGOUT       = opt('logoutUrl', 'logout', '/domcfg.nsf/LogoutLanding?OpenAgent');
+    var LOGOUT       = opt('logoutUrl', 'logout', '/loginaudit.nsf/LogoutLanding?OpenAgent');
     var TRACK_LOGOUT = ENABLED && opt('trackLogout', 'track-logout', 'true') !== 'false';
     var VERIFY       = opt('verify', 'verify', 'true') !== 'false';
 
@@ -89,9 +93,11 @@
         try {
             x.open('GET', url + (url.indexOf('?') >= 0 ? '&' : '?') + 'probe=1', true);
             x.timeout = 4000;
-            // 200 = the probe answered.  An older agent redirects (XHR follows it
-            // to a page that loads with 200), so any 2xx counts; 404/500 do not.
-            x.onload = function () { finish(x.status >= 200 && x.status < 300); };
+            // Only the agent's own answer {"ok":true,...} counts.  A 404, an error
+            // page, or a login form (database not open to Anonymous) leave it off.
+            x.onload = function () {
+                finish(x.status >= 200 && x.status < 300 && /"ok"\s*:\s*true/.test(x.responseText || ''));
+            };
             x.onerror = x.ontimeout = x.onabort = function () { finish(false); };
             x.send();
         } catch (e) { finish(false); }
@@ -212,7 +218,7 @@
     }
 
     w.LoginAuditHook = {
-        version: '4.2.2', wrap: wrap, apply: apply, logoutHref: logoutHref, enabled: ENABLED,
+        version: '4.3.0', wrap: wrap, apply: apply, logoutHref: logoutHref, enabled: ENABLED,
         // true / false once the agents have answered the probe (null while asking)
         status: function () { return { landing: VERIFY ? state[LANDING] : true, logout: VERIFY ? state[LOGOUT] : true }; }
     };

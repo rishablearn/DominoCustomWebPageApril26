@@ -1,7 +1,7 @@
 '===========================================================================
-' PurgeLoginAudit.lss  -  Agent "PurgeLoginAudit"  (host database: domcfg.nsf or loginaudit.nsf)
+' PurgeLoginAudit.lss  -  Agent "PurgeLoginAudit"  (host database: loginaudit.nsf)
 '
-' Version  : 4.2.2
+' Version  : 4.3.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -36,6 +36,21 @@ Sub Initialize()
     Dim auditLog     As New NotesLog("PurgeLoginAudit")
 
     On Error GoTo ErrHandler
+
+    ' Schedule only.  Anonymous is Reader in the tracking database (the login page
+    ' checks LoginLanding before sign-in), so refuse when opened from a browser.
+    Dim ctx As NotesDocument
+    Set ctx = session.DocumentContext
+    If Not (ctx Is Nothing) Then
+        If ctx.HasItem("Remote_Addr") Or ctx.HasItem("Server_Name") Then
+            Print "Content-Type: text/plain; charset=UTF-8"
+            Print "Cache-Control: no-store"
+            Print ""
+            Print "PurgeLoginAudit runs on schedule only."
+            Exit Sub
+        End If
+    End If
+
     Call auditLog.OpenAgentLog()
 
     Set db = session.CurrentDatabase

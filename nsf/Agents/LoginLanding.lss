@@ -1,7 +1,7 @@
 '===========================================================================
-' LoginLanding.lss  -  Agent "LoginLanding"  (host database: domcfg.nsf or loginaudit.nsf)
+' LoginLanding.lss  -  Agent "LoginLanding"  (host database: loginaudit.nsf)
 '
-' Version  : 4.2.2
+' Version  : 4.3.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -9,7 +9,7 @@
 ' The browser arrives here AFTER Domino has authenticated the user, in one of
 ' two ways (works with ANY login form):
 '   a) the login form's RedirectTo points here
-'      (RedirectTo = /domcfg.nsf/LoginLanding?OpenAgent&next=/verse), set by
+'      (RedirectTo = /loginaudit.nsf/LoginLanding?OpenAgent&next=/verse), set by
 '      domcfg/loginaudit-hook.js, a RedirectTo formula, or the branded page;
 '   b) the user's entry URL is this agent.  An anonymous request is sent back
 '      to this same URL with &Login appended, so Domino shows whatever login

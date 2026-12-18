@@ -4,14 +4,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
-### Changed (documentation)
-- Deployment.md rewritten for clarity. **Part 1. Install**: Steps 0-15 in order, one path with no choices (manual install into `domcfg.nsf`, branded login page, Verse, test, go live); every step names the menu, the exact values to type and what you should see, with a check table after the agents are created. **Part 2. Additional capabilities**: own login form (script line, entry link, field formula), exact sign-out from own pages, automatic installer, login page extras, e-mail alerts, reverse proxy, MFA/SSO, reviewer forms, separate database, diagnostics. **Part 3. Reference**: how it works, settings, full test plan, troubleshooting, upgrade, turn off / uninstall, pasting `.lss` by parts, file list.
-- Fixed stale installer report counts (now 4 views, 6 agents). Signing step notes that enabling a scheduled agent signs it with the current ID, so scheduling is done while using the signing ID.
-- README quick start and the login page's header comment follow the new steps (form `LoginFormBranded` + Sign In Form Mapping instead of `$$LoginUserForm`).
+## [4.3.0] - 2026-12-18
+
+### Changed (default host database)
+- The tracking design now lives in its **own database, `loginaudit.nsf`**, by default: script library, 6 agents, 4 views, Login Activity page, `loginaudit-hook.js`, logo and picture. The system database `domcfg.nsf` only holds the branded login form `LoginFormBranded` (marked *Prohibit design refresh or replace to modify*) and its Sign In Form Mapping, so a design refresh or replace of `domcfg.nsf` (for example after a server upgrade) can no longer remove the tracking.
+- Defaults switched to `/loginaudit.nsf/...`: login page `loginAudit.landingUrl`, `loginaudit-hook.js` `data-landing` / `data-logout`, Verse `applications.json` / `merge-snippet.json` link, installer `TARGET_FILE = "loginaudit.nsf"` with `INSTALL_MODE = "NEW"` for a first install.
+- Installer ACL for a new database: `Anonymous` is now **Reader** (was No Access), so the login page can check the `LoginLanding` agent before sign-in. Records stay private (per-record Readers item; agents refuse anonymous callers). The installer warns when `Anonymous` is below Reader.
+- Installing into `domcfg.nsf` is still possible (installer `TARGET_FILE = "domcfg.nsf"`, `UPDATE`) and is described as not recommended in Deployment.md Part 2 I.
+
+### Fixed / hardened
+- Agent check (`&probe`) is now strict on the login page and in `loginaudit-hook.js`: only the agent's own JSON answer `{"ok":true,...}` turns tracking on. Before, any 2xx/3xx counted, so a login form returned by a database closed to Anonymous would have been taken as success.
+- `PurgeLoginAudit` refuses to run when opened from a browser (`?OpenAgent`) and only runs on schedule.
 
 ### Changed (documentation)
-- Deployment.md describes `domcfg.nsf` throughout: the dedicated-database details (installer `NEW`, its ACL, URLs, 3.x upgrade) moved out of sections 1-6 into the new **Appendix C**, which lists every difference in one place.
-- **Appendix A** rewritten as a complete manual installation into `domcfg.nsf` without the installer: ACL entries, script library, all 6 agents with exact names and properties (trigger, target, run as web user, security level), all 4 views with selection formulas, column titles, formulas and sorting, optional forms with field types, signing, schedule, file resources and probe checks. Section 3, the order of work, *What goes where*, README and troubleshooting point to it.
+- Deployment.md rewritten for clarity: **Part 1. Install**, Steps 0-15, one path with no choices; every step names the menu, the exact values to type and what you should see. New *What goes where* table. Step 2 creates `loginaudit.nsf`, Step 3 sets its ACL (with the reason for each level), Steps 5-11 fill it, Step 12 is the only change to `domcfg.nsf` (backup, form, design-refresh protection, mapping). **Part 2. Additional capabilities** A-J: own login form, sign-out from own pages, installer (`NEW`), login page extras, e-mail alerts, proxy, MFA/SSO, reviewer forms, *everything in `domcfg.nsf`* and *moving from 4.0-4.2.2 / 3.x*, diagnostics. **Part 3. Reference** R1-R8: why a separate database, several servers (replicas), settings, test plan (new tests 32-33), troubleshooting, upgrade, uninstall, pasting `.lss` by parts, file list.
+- README, login page header comment, agent and library headers follow the new layout.
+
+**Upgrade from 4.0-4.2.2 (tracking in `domcfg.nsf`):** Deployment.md Part 2 I.3. **From 3.x (`loginaudit.nsf`):** installer `UPDATE`, set `Anonymous` to Reader, put the login form into `domcfg.nsf` (Step 12).
 
 ## [4.2.2] - 2026-12-18
 
