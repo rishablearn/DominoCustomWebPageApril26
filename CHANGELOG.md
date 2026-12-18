@@ -4,12 +4,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-18
+
+### Added (branded login page, `domcfg/DominoEmbeddedForm.html`)
+- **Showcase layout** (new default, `layout.style = "showcase"`): left panel with a picture (`showcase.heroImageUrl`) and a card, right panel with top bar (language name, system status, theme), company logo, title, security notice, form, options, SSO buttons, footer links and disclaimer. Fully offline: system fonts, no CDN, no external images, local CAPTCHA.
+- Picture fallback: the picture is used only after it has loaded; empty, missing or failing URL shows a configurable 5-colour mesh gradient (`showcase.gradient`).
+- `branding.appName` with `{app}` / `{company}` placeholders in titles and texts ("Log in to {app}").
+- *Shared or public computer* (remembers nothing, disables *Remember me*), *Remember my user name* (user name only, now follows the checkbox), *Access mode* (`accessModes.options`, sets the post-login target; a protected URL wins until the user picks a mode; choice remembered unless shared). None of these controls is posted to Domino.
+- `sso.providers` link buttons with neutral icons, `footerLinks`, `disclaimer`, `systemStatus` (static or same-site `checkUrl`).
+- Security notice title only on HTTPS; amber "Connection not encrypted" on HTTP.
+
+### Changed
+- Defaults: no "Powered by HCL Domino" badge, quick links and password-strength meter off, forgot-password link next to the password label, sign-in button "Log In".
+- localStorage access in the new code is wrapped so blocked storage never breaks sign-in.
+
+### Fixed
+- The skip link showed a 3 px strip at the top of the page when not focused.
+- Installer final message said to sign "the whole database"; it now says to sign only the tracking design elements (required for `domcfg.nsf`).
+
 ### Changed (documentation)
 - Deployment.md sections 2-7 rewritten as step-by-step procedures: requirements table, deployment worksheet and order of work (2); workstation preparation, creating the installer agent, constants with examples, separate `CHECK` and `UPDATE` runs with expected messages and checkpoints, upgrade and uninstall (3); constants table, signing with the service ID, purge schedule, server security (4); file-resource import with checks (5); finding the login form in use and detailed steps plus a checkpoint for each option A-D, rollback table (6); Verse registration with `set config` commands and a test (7).
 - Fixed: the test table was split in two, the troubleshooting table had duplicate rows and a contradictory HTTP 500 row.
-
-### Fixed
-- Installer final message said to sign "the whole database"; it now says to sign only the tracking design elements (required for `domcfg.nsf`).
 
 ## [4.0.0] - 2026-11-22
 

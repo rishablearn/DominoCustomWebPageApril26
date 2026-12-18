@@ -1,12 +1,12 @@
 # HCL Domino Login Tracking + Login Activity (HCL Verse)
 
-**Version:** 4.0.0  
-**Last Updated:** 2026-11-22  
+**Version:** 4.1.0  
+**Last Updated:** 2026-12-18  
 **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)
 
 A **server-side login audit that works with any Domino login form**, installed into **`domcfg.nsf`** (no extra database, no custom page required; a dedicated `loginaudit.nsf` is still supported). Users see their last 5 successful logins (IP, time, approximate session duration, access source, new-IP / new-device flags) in an HCL Verse "Login Activity" window and can report a sign-in as "This wasn't me".
 
-Connect a login form in one of four ways: **A** an entry URL through the `LoginLanding` agent (no form change), **B** one `<script>` line (`domcfg/loginaudit-hook.js`) in any login form, **C** a `RedirectTo` field formula, **D** the optional branded page (`domcfg/DominoEmbeddedForm.min.html`).
+Connect a login form in one of four ways: **A** an entry URL through the `LoginLanding` agent (no form change), **B** one `<script>` line (`domcfg/loginaudit-hook.js`) in any login form, **C** a `RedirectTo` field formula, **D** the optional branded page (`domcfg/DominoEmbeddedForm.min.html`): picture-or-gradient showcase layout, company logo only, configurable app name, access mode, SSO buttons and disclaimer, works air-gapped (no web fonts, CDN or external images).
 
 > Status: written and statically checked, **not yet run on a Domino server**. Follow the test plan in the Deployment guide before production.
 

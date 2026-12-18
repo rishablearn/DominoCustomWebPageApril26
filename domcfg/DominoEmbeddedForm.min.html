@@ -9,18 +9,19 @@
 <title>Secure Login - HCL Domino</title>
 <script>
 const DominoLoginConfig = {
-version: "4.0.0",
-versionDate: "2026-11-22",
+version: "4.1.0",
+versionDate: "2026-12-18",
 branding: {
 companyName: "Your Company Name",
 logoUrl: "",
 logoAlt: "Company Logo",
 logoMaxWidth: 200,
-pageTitle: "Secure Login - HCL Domino",
-welcomeTitle: "Welcome Back",
-welcomeSubtitle: "Please sign in to access your applications",
+appName: "HCL Verse",
+pageTitle: "Log in to {app} - {company}",
+welcomeTitle: "Log in to {app}",
+welcomeSubtitle: "Access your corporate email, calendar, and workspace.",
 footerText: "© 2026 Your Company Name. All rights reserved.",
-showDominoBadge: true
+showDominoBadge: false
 },
 theme: {
 primaryColor: "#0066CC",
@@ -46,17 +47,19 @@ successColor: "#28a745",
 warningColor: "#ffc107"
 },
 form: {
-usernameLabel: "Username",
-usernamePlaceholder: "Enter your username",
+usernameLabel: "User name or Corporate Email",
+usernamePlaceholder: "username@company.com",
 passwordLabel: "Password",
 passwordPlaceholder: "Enter your password",
-loginButtonText: "Sign In",
-showRememberMe: false,
-rememberMeLabel: "Remember me on this device",
+loginButtonText: "Log In",
+showRememberMe: true,
+rememberMeLabel: "Remember my user name on this device",
+showSharedComputer: true,
+sharedComputerLabel: "Shared or public computer",
 showPasswordToggle: true,
-showForgotPassword: false,
-forgotPasswordUrl: "#",
-forgotPasswordText: "Forgot your password?",
+showForgotPassword: true,
+forgotPasswordUrl: "#",          // SET BEFORE GO-LIVE: your password-reset page
+forgotPasswordText: "Forgot password?",
 enableValidation: true,
 minPasswordLength: 1,
 showLoadingSpinner: true
@@ -93,14 +96,16 @@ glassMorphism: false
 },
 features: {
 showSecurityNotice: true,
-securityNoticeText: "This is a secure connection",
+securityNoticeTitle: "Secure connection",
+securityNoticeText: "Sign in with your corporate credentials. Never share your password.",
+insecureTitle: "Connection not encrypted",
 enableThemeSwitcher: true,           // Light/Dark mode toggle
-enablePasswordStrength: true,        // Password strength meter
+enablePasswordStrength: false,       // Strength meter (not useful on a login form)
 enableRememberUsername: true,        // Remember last username
 enableOfflineDetection: true,        // Network status indicator
 enableSessionWarning: false,         // Client-side timer only (not tied to the real Domino session) - leave off
 enableKeyboardShortcuts: true,       // Keyboard shortcuts
-showQuickLinks: true,                // Quick links section
+showQuickLinks: false,               // Quick links grid (footerLinks below replaces it in the showcase layout)
 enableTranslations: true,            // Multi-language support
 enableCaptcha: true,                 // CAPTCHA verification
 enableMFA: false,                    // TOTP multi-factor authentication (Domino 12.0.1+)
@@ -163,7 +168,54 @@ errorMessage: "Incorrect answer, please try again"
 }
 },
 layout: {
-style: "centered"        // "centered" | "split"
+style: "showcase"        // "showcase" | "centered" | "split"
+},
+showcase: {
+heroImageUrl: "",
+heroOverlay: 0.18,               // 0-0.8 darkening over the picture (readability)
+gradient: ["#0a2a66", "#1d64d8", "#14a6e0", "#6a4fd8", "#061637"],
+panelWidth: "50%",               // width of the left panel on wide screens
+card: {
+show: true,
+showLogo: true,              // company logo (branding.logoUrl) in the card
+title: "{app}",
+text: "Business email, calendar, and collaboration designed for the way you work."
+}
+},
+systemStatus: {
+enable: true,
+label: "System Status:",
+text: "Operational",             // static text (no checkUrl)
+checkUrl: "",
+okText: "Operational",
+downText: "Degraded"
+},
+accessModes: {
+enable: true,
+label: "Access mode:",
+options: [
+{ id: "verse",  label: "HCL Verse",  url: "/verse",        default: true },
+{ id: "inotes", label: "HCL iNotes", url: "/iwaredir.nsf" }   // iNotes redirector database (verify it exists on your server)
+]
+},
+sso: {
+enable: true,
+dividerText: "Or sign in using Corporate SSO",
+providers: [
+{ label: "Microsoft Entra ID", url: "#", icon: "diamond", color: "#2f8fe6" },   // SET BEFORE GO-LIVE
+{ label: "Okta SSO",           url: "#", icon: "ring",    color: "#1f5fd6" }    // SET BEFORE GO-LIVE
+]
+},
+footerLinks: [
+{ text: "Contact IT Service Desk", url: "mailto:itsupport@yourorg.com" },
+{ text: "Security Policy",         url: "#" },
+{ text: "Privacy Statement",       url: "#" },
+{ text: "Terms of Use",            url: "#" }
+],
+disclaimer: {
+enable: true,
+title: "Authorized use only",
+text: "This system is for the use of authorized users only. Activity on this system may be monitored and recorded. By signing in you agree to comply with your organization's acceptable use and security policies."
 },
 i18n: {
 defaultLanguage: "en",
@@ -172,16 +224,16 @@ en: {
 name: "English",
 dir: "ltr",
 strings: {
-welcomeTitle: "Welcome Back",
-welcomeSubtitle: "Please sign in to continue",
-usernameLabel: "Username",
-usernamePlaceholder: "Enter your username",
+welcomeTitle: "Log in to {app}",
+welcomeSubtitle: "Access your corporate email, calendar, and workspace.",
+usernameLabel: "User name or Corporate Email",
+usernamePlaceholder: "username@company.com",
 passwordLabel: "Password",
 passwordPlaceholder: "Enter your password",
-rememberMe: "Remember me",
+rememberMe: "Remember my user name on this device",
 forgotPassword: "Forgot password?",
-signIn: "Sign In",
-securityNotice: "This is a secure connection",
+signIn: "Log In",
+securityNotice: "Sign in with your corporate credentials. Never share your password.",
 auditChipTracking: "Sign-in tracking",
 auditChipMFA: "MFA",
 auditChipCaptcha: "CAPTCHA",
@@ -1523,6 +1575,360 @@ padding: 20px 16px 32px;
 .version-info { margin-top: 6px; }
 @media (max-width: 768px) { .form-input { font-size: 16px; } }
 @media (max-width: 480px) { .login-card { padding: 20px 18px 14px; } }
+.input-icon { display: none; }
+.label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.label-row .forgot-password-link { font-size: 0.8rem; color: var(--primary-color); text-decoration: none; white-space: nowrap; }
+.label-row .forgot-password-link:hover { text-decoration: underline; }
+.sys-status[hidden], .hero-card[hidden], .sso-section[hidden], .footer-links[hidden],
+.disclaimer[hidden], .access-mode[hidden], .hero-logo[hidden] { display: none !important; }
+.security-copy { line-height: 1.45; }
+.security-sep { color: var(--text-secondary); }
+body[data-layout="showcase"] {
+--hero-width: 50%;
+--hero-c1: #0a2a66; --hero-c2: #1d64d8; --hero-c3: #14a6e0; --hero-c4: #6a4fd8; --hero-c5: #061637;
+--hero-overlay: 0.18;
+--sc-panel: #f5f7fb;
+--sc-surface: #ffffff;
+--sc-border: #cfd7e3;
+--sc-border-soft: #e3e8f0;
+--sc-text: #101828;
+--sc-muted: #5b6475;
+--sc-note-bg: #e9f1fe;
+--sc-note-border: #cfe0fb;
+--sc-ok: #15803d;
+--sc-warn: #b45309;
+padding: 0;
+display: block;
+min-height: 100vh;
+background: var(--sc-panel);
+color: var(--sc-text);
+}
+[data-theme="dark"] body[data-layout="showcase"] {
+--sc-panel: #0d1320;
+--sc-surface: #141c2c;
+--sc-border: #2c3a52;
+--sc-border-soft: #1f2a3d;
+--sc-text: #e7ecf4;
+--sc-muted: #9aa6b8;
+--sc-note-bg: rgba(59, 130, 246, 0.12);
+--sc-note-border: rgba(59, 130, 246, 0.3);
+--sc-ok: #4ade80;
+--sc-warn: #fbbf24;
+}
+body[data-layout="showcase"] .background-layer {
+position: fixed;
+top: 0; left: 0; bottom: 0;
+width: var(--hero-width);
+height: 100vh;
+z-index: 0;
+background-color: var(--hero-c1);
+background-image:
+radial-gradient(55% 60% at 12% 14%, var(--hero-c2) 0%, transparent 62%),
+radial-gradient(45% 50% at 88% 22%, var(--hero-c3) 0%, transparent 60%),
+radial-gradient(60% 55% at 72% 96%, var(--hero-c4) 0%, transparent 62%),
+radial-gradient(40% 40% at 20% 85%, var(--hero-c3) 0%, transparent 70%),
+linear-gradient(150deg, var(--hero-c1) 0%, var(--hero-c5) 100%);
+overflow: hidden;
+}
+body[data-layout="showcase"] .background-layer::before {
+content: "";
+position: absolute; inset: 0;
+background-image:
+linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+background-size: 44px 44px;
+-webkit-mask-image: radial-gradient(ellipse at 30% 30%, #000 0%, transparent 75%);
+mask-image: radial-gradient(ellipse at 30% 30%, #000 0%, transparent 75%);
+pointer-events: none;
+}
+body[data-layout="showcase"] .background-layer.has-image {
+background-image:
+linear-gradient(180deg, rgba(0,0,0,var(--hero-overlay)) 0%, rgba(0,0,0,calc(var(--hero-overlay) * 1.6)) 100%),
+var(--hero-image);
+background-size: cover;
+background-position: center;
+}
+body[data-layout="showcase"] .background-layer.has-image::before,
+body[data-layout="showcase"] .background-layer.has-image .bg-shape { display: none; }
+body[data-layout="showcase"] .bg-shape { opacity: 0.08; }
+body[data-layout="showcase"] .split-panel-brand { display: none; }
+body[data-layout="showcase"] .hero-card {
+position: absolute;
+top: 32px; left: 32px;
+max-width: min(500px, calc(100% - 64px));
+display: flex; align-items: center; gap: 20px;
+padding: 22px 26px;
+border-radius: 16px;
+background: rgba(255, 255, 255, 0.82);
+border: 1px solid rgba(255, 255, 255, 0.6);
+box-shadow: 0 18px 40px -18px rgba(6, 22, 55, 0.55);
+color: #101828;
+z-index: 1;
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+body[data-layout="showcase"] .hero-card {
+background: rgba(255, 255, 255, 0.72);
+-webkit-backdrop-filter: blur(14px) saturate(140%);
+backdrop-filter: blur(14px) saturate(140%);
+}
+}
+[data-theme="dark"] body[data-layout="showcase"] .hero-card {
+background: rgba(13, 19, 32, 0.72);
+border-color: rgba(255, 255, 255, 0.12);
+color: #e7ecf4;
+}
+body[data-layout="showcase"] .hero-logo {
+flex: 0 0 auto;
+width: 72px; height: 72px;
+border-radius: 16px;
+background: #fff;
+display: flex; align-items: center; justify-content: center;
+box-shadow: 0 6px 16px -8px rgba(6, 22, 55, 0.45);
+overflow: hidden;
+}
+body[data-layout="showcase"] .hero-logo img { max-width: 80%; max-height: 80%; object-fit: contain; }
+body[data-layout="showcase"] .hero-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+body[data-layout="showcase"] .hero-text { font-size: 0.98rem; line-height: 1.5; opacity: 0.9; }
+body[data-layout="showcase"] .top-bar {
+left: var(--hero-width); right: 0;
+padding: 10px 28px;
+justify-content: flex-end; align-items: center; gap: 18px;
+background: var(--sc-panel);
+border-bottom: 1px solid var(--sc-border-soft);
+z-index: 20;
+}
+body[data-layout="showcase"] .lang-btn,
+body[data-layout="showcase"] .top-bar-btn {
+background: transparent; border: 0; color: var(--sc-muted);
+padding: 4px 6px; font-size: 0.82rem; border-radius: 6px;
+}
+body[data-layout="showcase"] .lang-btn:hover,
+body[data-layout="showcase"] .top-bar-btn:hover { background: var(--sc-border-soft); color: var(--sc-text); }
+body[data-layout="showcase"] #langIcon, body[data-layout="showcase"] #themeText { display: none; }
+body[data-layout="showcase"] .lang-btn::after {
+content: ""; width: 7px; height: 7px; margin-left: 4px; margin-top: -3px;
+border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+transform: rotate(45deg);
+}
+body[data-layout="showcase"] .lang-dropdown { top: calc(100% + 6px); }
+.sys-status { font-size: 0.82rem; color: var(--sc-muted, #5b6475); white-space: nowrap; }
+.sys-status strong { font-weight: 600; }
+.sys-status strong.ok { color: var(--sc-ok, #15803d); }
+.sys-status strong.down { color: var(--sc-warn, #b45309); }
+body[data-layout="showcase"] .login-container {
+margin-left: var(--hero-width);
+width: auto;
+max-width: none;
+min-height: 100vh;
+padding: 96px 32px 28px;
+display: flex; flex-direction: column; align-items: center;
+position: relative; z-index: 1;
+}
+body[data-layout="showcase"] .login-card {
+width: 100%; max-width: 548px;
+padding: 0; margin: auto 0 0;
+background: transparent; border: 0; box-shadow: none; border-radius: 0;
+-webkit-backdrop-filter: none; backdrop-filter: none;
+animation: none;
+color: var(--sc-text);
+}
+body[data-layout="showcase"] .logo-section { text-align: left; margin-bottom: 32px; }
+body[data-layout="showcase"] .company-logo { max-width: 220px; max-height: 52px; margin: 0; }
+body[data-layout="showcase"] .logo-text-fallback { font-size: 1.6rem; text-align: left; }
+body[data-layout="showcase"] .welcome-section { text-align: left; margin-bottom: 20px; }
+body[data-layout="showcase"] .welcome-title { font-size: clamp(1.6rem, 2.4vw, 2.05rem); font-weight: 700; letter-spacing: -0.02em; color: var(--sc-text); margin-bottom: 6px; }
+body[data-layout="showcase"] .welcome-subtitle { font-size: 1.02rem; color: var(--sc-muted); }
+body[data-layout="showcase"] .security-notice {
+display: flex; align-items: flex-start; gap: 12px;
+margin: 0 0 24px; padding: 14px 16px;
+background: var(--sc-note-bg);
+border: 1px solid var(--sc-note-border);
+border-radius: 10px;
+font-size: 0.9rem; color: var(--sc-text);
+text-align: left; justify-content: flex-start;
+}
+body[data-layout="showcase"] .security-notice .security-icon { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; color: var(--primary-color); }
+body[data-layout="showcase"] .security-notice.insecure { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
+body[data-layout="showcase"] .security-notice.insecure .security-icon,
+body[data-layout="showcase"] .security-notice.insecure strong { color: var(--sc-warn); }
+body[data-layout="showcase"] .form-group { margin-bottom: 20px; }
+body[data-layout="showcase"] .form-label { font-size: 0.92rem; font-weight: 600; color: var(--sc-text); margin-bottom: 8px; }
+body[data-layout="showcase"] .label-icon { display: none; }
+body[data-layout="showcase"] .label-row .forgot-password-link { font-size: 0.9rem; }
+body[data-layout="showcase"] .label-row .form-label { margin-bottom: 8px; }
+body[data-layout="showcase"] .input-icon {
+display: block; position: absolute; left: 14px; top: 50%;
+width: 18px; height: 18px; transform: translateY(-50%);
+color: var(--sc-muted); pointer-events: none;
+}
+body[data-layout="showcase"] .form-input {
+height: 48px; padding: 0 14px 0 44px;
+font-size: 0.98rem;
+background: var(--sc-surface);
+border: 1px solid var(--sc-border);
+border-radius: 8px;
+color: var(--sc-text);
+}
+body[data-layout="showcase"] .password-wrapper .form-input { padding-right: 48px; }
+body[data-layout="showcase"] .form-input:focus {
+border-color: var(--primary-color);
+box-shadow: 0 0 0 3px rgba(29, 100, 216, 0.18);
+outline: none;
+}
+body[data-layout="showcase"] .password-toggle { color: var(--sc-muted); }
+body[data-layout="showcase"] .captcha-container {
+margin: 4px 0 20px; padding: 14px 16px;
+background: var(--sc-surface);
+border: 1px solid var(--sc-border);
+border-radius: 8px;
+box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+body[data-layout="showcase"] .captcha-title { font-weight: 600; color: var(--sc-text); }
+body[data-layout="showcase"] .form-options {
+flex-direction: column; align-items: flex-start; gap: 10px;
+margin: 0 0 22px;
+font-size: 0.95rem; color: var(--sc-text);
+}
+body[data-layout="showcase"] .checkbox-label { gap: 10px; cursor: pointer; }
+body[data-layout="showcase"] .checkbox-label input:disabled + .checkbox-text { opacity: 0.5; }
+body[data-layout="showcase"] .checkbox-input,
+.access-mode input { accent-color: var(--primary-color); width: 17px; height: 17px; }
+.access-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.access-mode-options { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.access-mode-options label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+body[data-layout="showcase"] .submit-btn {
+height: 50px; border-radius: 8px;
+font-size: 1.02rem; font-weight: 600;
+background: var(--primary-color);
+box-shadow: 0 6px 16px -8px rgba(29, 100, 216, 0.7);
+}
+body[data-layout="showcase"] .submit-btn:hover:not(:disabled) { background: var(--primary-color-hover); }
+body[data-layout="showcase"] .login-container { animation: none; }
+.skip-link:not(:focus) { top: -100px; }
+body[data-layout="showcase"] .captcha-container:not([style*="none"]) {
+display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto;
+column-gap: 10px; row-gap: 6px; align-items: center;
+}
+body[data-layout="showcase"] .captcha-title,
+body[data-layout="showcase"] #captchaInstruction,
+body[data-layout="showcase"] .captcha-audio-status,
+body[data-layout="showcase"] .captcha-error { grid-column: 1 / -1; }
+body[data-layout="showcase"] .captcha-title { margin: 0; font-size: 0.92rem; }
+body[data-layout="showcase"] .captcha-audio-status:empty { display: none; }
+body[data-layout="showcase"] .checkbox-text { color: var(--sc-text); }
+body[data-layout="showcase"] #captchaInstruction { margin: 0 0 2px !important; }
+body[data-layout="showcase"] .captcha-question {
+grid-column: 1; margin: 0; padding: 0 12px; height: 42px;
+display: flex; align-items: center;
+font-size: 1.05rem; letter-spacing: 0.04em;
+border-radius: 8px; background: var(--sc-note-bg); color: var(--sc-text);
+}
+body[data-layout="showcase"] #captchaCanvas { grid-column: 1; margin: 0; height: 42px; width: auto; }
+body[data-layout="showcase"] .captcha-input {
+grid-column: 2; margin: 0; height: 42px; text-align: left;
+background: var(--sc-surface); border: 1px solid var(--sc-border); border-radius: 8px; color: var(--sc-text);
+}
+body[data-layout="showcase"] .captcha-actions { grid-column: 3; display: flex; flex-direction: row; gap: 6px; margin: 0; }
+body[data-layout="showcase"] .captcha-btn {
+width: 42px; height: 42px; padding: 0; justify-content: center;
+background: var(--sc-surface); border: 1px solid var(--sc-border); color: var(--sc-text);
+}
+body[data-layout="showcase"] #captchaAudioText,
+body[data-layout="showcase"] #captchaRefreshText {
+position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+@media (max-width: 480px) {
+body[data-layout="showcase"] .captcha-container { grid-template-columns: 1fr auto; }
+body[data-layout="showcase"] .captcha-question,
+body[data-layout="showcase"] #captchaCanvas { grid-column: 1 / -1; }
+body[data-layout="showcase"] .captcha-input { grid-column: 1; }
+body[data-layout="showcase"] .captcha-actions { grid-column: 2; }
+}
+.sso-section { margin-top: 26px; }
+.sso-divider { display: flex; align-items: center; gap: 14px; color: var(--sc-muted, #5b6475); font-size: 0.9rem; margin-bottom: 18px; }
+.sso-divider::before, .sso-divider::after { content: ""; flex: 1; height: 1px; background: var(--sc-border-soft, #e3e8f0); }
+.sso-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.sso-btn {
+display: flex; align-items: center; justify-content: center; gap: 10px;
+height: 48px; padding: 0 14px;
+border: 1px solid var(--sc-border, #cfd7e3); border-radius: 8px;
+background: var(--sc-surface, #fff); color: var(--sc-text, #101828);
+font-weight: 600; font-size: 0.95rem; text-decoration: none;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+.sso-btn:hover { border-color: var(--primary-color); box-shadow: 0 4px 12px -6px rgba(16, 24, 40, 0.25); }
+.sso-btn:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+.sso-btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+body[data-layout="showcase"] .login-footer {
+width: 100%; max-width: 760px;
+margin: auto 0 0; padding: 28px 0 0;
+background: transparent; border: 0;
+text-align: center;
+}
+body[data-layout="showcase"] .footer-text { color: var(--sc-muted); font-size: 0.8rem; margin-bottom: 6px; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; font-size: 0.8rem; }
+.footer-links a { color: var(--sc-muted, #5b6475); text-decoration: none; }
+.footer-links a:hover { color: var(--primary-color); text-decoration: underline; }
+.footer-links a + a::before { content: "\2022"; display: inline-block; margin: 0 10px; color: var(--sc-muted, #5b6475); text-decoration: none; }
+.disclaimer {
+display: flex; gap: 10px; align-items: flex-start;
+margin: 16px auto 0; padding: 12px 14px;
+max-width: 640px;
+text-align: left;
+font-size: 0.76rem; line-height: 1.5;
+color: var(--sc-muted, #5b6475);
+border: 1px solid var(--sc-border-soft, #e3e8f0);
+border-radius: 8px;
+background: var(--sc-surface, #fff);
+}
+.disclaimer strong { color: var(--sc-text, #101828); }
+.disclaimer-icon { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--sc-muted, #5b6475); }
+body[data-layout="showcase"] .version-info { background: transparent; color: var(--sc-muted); }
+body[data-layout="showcase"] .audit-info { margin-top: 14px; }
+@media (max-width: 1100px) {
+body[data-layout="showcase"] { --hero-width: 42%; }
+body[data-layout="showcase"] .hero-card { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 900px) {
+body[data-layout="showcase"] { --hero-width: 0px; }
+body[data-layout="showcase"] .background-layer {
+position: relative; width: 100%; height: 132px;
+}
+body[data-layout="showcase"] .hero-card { display: none !important; }
+body[data-layout="showcase"] .top-bar {
+position: absolute; left: 0; right: 0; top: 0;
+background: transparent; border-bottom: 0;
+padding: 10px 16px;
+}
+body[data-layout="showcase"] .lang-btn,
+body[data-layout="showcase"] .top-bar-btn,
+body[data-layout="showcase"] .sys-status { color: #fff; }
+body[data-layout="showcase"] .sys-status strong.ok { color: #86efac; }
+body[data-layout="showcase"] .lang-btn:hover,
+body[data-layout="showcase"] .top-bar-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+body[data-layout="showcase"] .login-container { margin-left: 0; min-height: 0; padding: 28px 16px 24px; }
+body[data-layout="showcase"] .login-card { margin: 0; }
+body[data-layout="showcase"] .logo-section { margin-bottom: 20px; }
+}
+@media (max-width: 480px) {
+body[data-layout="showcase"] .sys-status { display: none !important; }
+body[data-layout="showcase"] .sso-buttons { grid-template-columns: 1fr; }
+body[data-layout="showcase"] .form-input { font-size: 16px; }
+}
+[dir="rtl"] body[data-layout="showcase"] .background-layer { left: auto; right: 0; }
+[dir="rtl"] body[data-layout="showcase"] .login-container { margin-left: 0; margin-right: var(--hero-width); }
+[dir="rtl"] body[data-layout="showcase"] .top-bar { left: 0; right: var(--hero-width); justify-content: flex-start; }
+[dir="rtl"] body[data-layout="showcase"] .input-icon { left: auto; right: 14px; }
+[dir="rtl"] body[data-layout="showcase"] .form-input { padding: 0 44px 0 14px; }
+[dir="rtl"] body[data-layout="showcase"] .logo-section,
+[dir="rtl"] body[data-layout="showcase"] .welcome-section { text-align: right; }
+@media (max-width: 900px) {
+[dir="rtl"] body[data-layout="showcase"] .login-container { margin-right: 0; }
+[dir="rtl"] body[data-layout="showcase"] .top-bar { right: 0; }
+}
+@media (forced-colors: active) {
+.sso-btn, .disclaimer, body[data-layout="showcase"] .security-notice { border: 1px solid CanvasText; }
+}
 </style>
 </head>
 <body>
@@ -1534,6 +1940,10 @@ padding: 20px 16px 32px;
 <span id="langText">EN</span>
 </button>
 <div class="lang-dropdown" id="langDropdown" role="listbox" aria-label="Available languages"></div>
+</div>
+<div class="sys-status" id="sysStatus" hidden>
+<span id="sysStatusLabel">System Status:</span>
+<strong id="sysStatusText" class="ok">Operational</strong>
 </div>
 <button type="button" class="top-bar-btn" id="themeToggle" title="Toggle theme (Alt+T)" aria-label="Toggle dark mode">
 <span id="themeIcon">🌙</span>
@@ -1562,6 +1972,13 @@ padding: 20px 16px 32px;
 <div class="sp-divider"></div>
 <div class="sp-name" id="spName">Your Organisation</div>
 <div class="sp-tagline" id="spTagline">Please sign in to continue</div>
+</div>
+<div class="hero-card" id="heroCard" hidden>
+<div class="hero-logo" id="heroLogo"></div>
+<div class="hero-copy">
+<div class="hero-title" id="heroTitle"></div>
+<p class="hero-text" id="heroText"></p>
+</div>
 </div>
 </div>
 <div id="srLivePolite"    class="sr-live-polite"    role="status" aria-live="polite"    aria-atomic="true"></div>
@@ -1604,6 +2021,15 @@ onerror="if (this.parentElement) this.parentElement.style.display='none';">
 <span class="warning-text" id="warningText"></span>
 </div>
 </div>
+<div class="security-notice" id="securityNotice">
+<svg class="security-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<rect x="4" y="11" width="16" height="10" rx="2"></rect>
+<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+</svg>
+<div class="security-copy">
+<strong id="securityTitle"></strong><span class="security-sep" id="securitySep" aria-hidden="true"> &#8226; </span><span id="securityText">This is a secure connection</span>
+</div>
+</div>
 <form id="loginForm" method="POST" action="/names.nsf?Login" autocomplete="on">
 <input type="hidden" name="RedirectTo" id="RedirectTo" value="/">
 <input type="hidden" name="reasontype" id="reasontype" value="">
@@ -1618,6 +2044,10 @@ onerror="if (this.parentElement) this.parentElement.style.display='none';">
 <span>Username</span>
 </label>
 <div class="input-wrapper">
+<svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<rect x="3" y="5" width="18" height="14" rx="2"></rect>
+<polyline points="3 7 12 13 21 7"></polyline>
+</svg>
 <input type="text" id="Username" name="Username" class="form-input"
 placeholder="Enter your username" autocomplete="username" required
 aria-describedby="usernameError">
@@ -1625,6 +2055,7 @@ aria-describedby="usernameError">
 <div class="input-error-text" id="usernameError" role="alert"></div>
 </div>
 <div class="form-group">
+<div class="label-row">
 <label for="Password" class="form-label" id="passwordLabel">
 <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -1632,7 +2063,13 @@ aria-describedby="usernameError">
 </svg>
 <span>Password</span>
 </label>
+<a href="#" class="forgot-password-link" id="forgotPasswordLink">Forgot password?</a>
+</div>
 <div class="input-wrapper password-wrapper">
+<svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<rect x="4" y="11" width="16" height="10" rx="2"></rect>
+<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+</svg>
 <input type="password" id="Password" name="Password" class="form-input"
 placeholder="Enter your password" autocomplete="current-password" required
 aria-describedby="passwordError">
@@ -1648,13 +2085,6 @@ aria-describedby="passwordError">
 <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
 <div class="strength-text" id="strengthText">Password strength: Weak</div>
 </div>
-</div>
-<div class="form-options" id="formOptions" style="display: none;">
-<label class="checkbox-label" id="rememberMeContainer">
-<input type="checkbox" id="rememberMe" name="rememberMe" class="checkbox-input">
-<span class="checkbox-text" id="rememberMeLabel">Remember me</span>
-</label>
-<a href="#" class="forgot-password-link" id="forgotPasswordLink">Forgot password?</a>
 </div>
 <div class="captcha-container" id="captchaContainer"
 role="group"
@@ -1702,6 +2132,20 @@ aria-label="Get a new security question">
 </div>
 <div id="captchaAudioStatus" class="captcha-audio-status" aria-hidden="true"></div>
 <div class="captcha-error" id="captchaError" role="alert">Incorrect answer, please try again</div>
+</div>
+<div class="form-options" id="formOptions" style="display: none;">
+<label class="checkbox-label" id="sharedPcContainer" style="display: none;">
+<input type="checkbox" id="sharedPc" class="checkbox-input">
+<span class="checkbox-text" id="sharedPcLabel">Shared or public computer</span>
+</label>
+<label class="checkbox-label" id="rememberMeContainer">
+<input type="checkbox" id="rememberMe" class="checkbox-input">
+<span class="checkbox-text" id="rememberMeLabel">Remember me</span>
+</label>
+<div class="access-mode" id="accessMode" role="radiogroup" aria-labelledby="accessModeLabel" hidden>
+<span class="access-mode-label" id="accessModeLabel">Access mode:</span>
+<span class="access-mode-options" id="accessModeOptions"></span>
+</div>
 </div>
 </div><!-- /#credentialsStep -->
 <div id="mfaStep" class="mfa-step" role="region" aria-labelledby="mfaTitle">
@@ -1815,12 +2259,9 @@ role="alert" aria-live="assertive"></div>
 </button>
 </div><!-- /#credentialsSubmitWrap -->
 </form>
-<div class="security-notice" id="securityNotice">
-<svg class="security-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-<polyline points="9 12 11 14 15 10"></polyline>
-</svg>
-<span id="securityText">This is a secure connection</span>
+<div class="sso-section" id="ssoSection" hidden>
+<div class="sso-divider"><span id="ssoDividerText">Or sign in using Corporate SSO</span></div>
+<div class="sso-buttons" id="ssoButtons"></div>
 </div>
 <div class="audit-info" id="auditInfo" hidden>
 <div class="ai-chips">
@@ -1839,13 +2280,22 @@ role="alert" aria-live="assertive"></div>
 </div>
 <footer class="login-footer">
 <p class="footer-text" id="footerText">© 2026 Your Company Name. All rights reserved.</p>
+<nav class="footer-links" id="footerLinks" aria-label="Help and policies" hidden></nav>
+<div class="disclaimer" id="disclaimer" role="note" hidden>
+<svg class="disclaimer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<line x1="12" y1="8" x2="12" y2="12"></line>
+<line x1="12" y1="16" x2="12.01" y2="16"></line>
+</svg>
+<div><strong id="disclaimerTitle"></strong> <span id="disclaimerText"></span></div>
+</div>
 <div class="domino-badge" id="dominoBadge">
 <span>Powered by</span>
 <strong>HCL Domino</strong>
 </div>
 <div class="version-info" id="versionInfo">
-<span>Version <span id="versionNumber">4.0.0</span></span>
-<span class="version-date" id="versionDate">2026-11-22</span>
+<span>Version <span id="versionNumber">4.1.0</span></span>
+<span class="version-date" id="versionDate">2026-12-18</span>
 </div>
 </footer>
 </div>
@@ -1855,7 +2305,9 @@ role="alert" aria-live="assertive"></div>
 function initLayout() {
 var c = DominoLoginConfig;
 var style = c.layout?.style || 'centered';
-if (style === 'split') {
+if (style === 'showcase') {
+document.body.dataset.layout = 'showcase';
+} else if (style === 'split') {
 document.body.dataset.layout = 'split';
 var brandEl = document.getElementById('splitPanelBrand');
 if (brandEl) brandEl.removeAttribute('aria-hidden');
@@ -1867,7 +2319,7 @@ function applyConfig() {
 if (typeof DominoLoginConfig === 'undefined') return;
 const c = DominoLoginConfig;
 if (c.branding) {
-document.title = c.branding.pageTitle || document.title;
+document.title = c.branding.pageTitle ? fmt(c.branding.pageTitle) : document.title;
 setText('welcomeTitle', c.branding.welcomeTitle);
 setText('welcomeSubtitle', c.branding.welcomeSubtitle);
 setText('footerText', c.branding.footerText);
@@ -1955,19 +2407,10 @@ if (pwToggle) pwToggle.style.display = c.form.showPasswordToggle ? 'flex' : 'non
 if (c.domino) {
 const form = document.getElementById('loginForm');
 if (form && c.domino.loginActionUrl) form.action = c.domino.loginActionUrl;
-const redirect = document.getElementById('RedirectTo');
-if (redirect) {
-const urlParams = new URLSearchParams(window.location.search);
-const requested = urlParams.get('RedirectTo') || protectedUrl() || c.domino.defaultRedirectTo || '/';
-redirect.value = (c.features?.enableLoginAudit && c.loginAudit?.enable)
-? buildLandingUrl(c, requested)
-: requested;
-}
+updateRedirect();   // access mode / requested URL / audit landing
 }
 if (c.features) {
-const notice = document.getElementById('securityNotice');
-if (notice) notice.style.display = c.features.showSecurityNotice ? 'flex' : 'none';
-setText('securityText', c.features.securityNoticeText);
+renderSecurityNotice({});
 }
 if (c.effects && c.effects.glassMorphism) document.body.classList.add('glass');
 if (c.effects && !c.effects.backgroundAnimation) {
@@ -1995,7 +2438,7 @@ section.appendChild(div);
 section.style.display = 'block';
 }
 function setCSS(prop, val) { if (val) document.documentElement.style.setProperty(prop, val); }
-function setText(id, text) { const el = document.getElementById(id); if (el && text) el.textContent = text; }
+function setText(id, text) { const el = document.getElementById(id); if (el && text) el.textContent = fmt(text); }
 function setLabelText(id, text) { const el = document.getElementById(id); if (el && text) { const span = el.querySelector('span'); if (span) span.textContent = text; } }
 function setPlaceholder(id, text) { const el = document.getElementById(id); if (el && text) el.placeholder = text; }
 function showError(message) {
@@ -2215,13 +2658,26 @@ const c = DominoLoginConfig;
 if (!c.features || !c.features.enableRememberUsername) return;
 const username = document.getElementById('Username');
 if (!username) return;
-const saved = localStorage.getItem('rememberedUsername');
+const rm = document.getElementById('rememberMe');
+const shared = document.getElementById('sharedPc');
+const useBox = !!(c.form && c.form.showRememberMe);
+const saved = store('rememberedUsername');
 if (saved) {
 username.value = saved;
+if (rm) rm.checked = true;
 document.getElementById('Password')?.focus();
 }
 document.getElementById('loginForm')?.addEventListener('submit', function() {
-localStorage.setItem('rememberedUsername', username.value);
+if (shared && shared.checked) {            // shared / public computer: remember nothing
+store('rememberedUsername', null);
+store('loginAccessMode', null);
+return;
+}
+if (useBox && rm && !rm.checked) store('rememberedUsername', null);
+else store('rememberedUsername', username.value);
+const mode = document.querySelector('input[name="laAccessMode"]:checked');
+if (mode && mode.dataset.mode) store('loginAccessMode', mode.dataset.mode);
+updateRedirect();
 });
 }
 function initOfflineDetection() {
@@ -2359,7 +2815,7 @@ currentLang = code;
 currentStrings = lang.strings;
 document.documentElement.setAttribute('dir', lang.dir || 'ltr');
 document.documentElement.setAttribute('lang', code);
-document.getElementById('langText').textContent = code.toUpperCase();
+document.getElementById('langText').textContent = isShowcase() ? lang.name : code.toUpperCase();
 document.querySelectorAll('.lang-option').forEach(btn => {
 btn.classList.toggle('active', btn.dataset.lang === code);
 });
@@ -2376,7 +2832,10 @@ setPlaceholderText('Password', s.passwordPlaceholder);
 setTextContent('rememberMeLabel', s.rememberMe);
 setTextContent('forgotPasswordLink', s.forgotPassword);
 setTextContent('btnText', s.signIn);
-setTextContent('securityText', s.securityNotice);
+renderSecurityNotice(s);
+setTextContent('sharedPcLabel', s.sharedComputer);
+setTextContent('accessModeLabel', s.accessMode);
+setTextContent('ssoDividerText', s.ssoDivider);
 renderAuditInfo(s);
 setTextContent('captchaTitleText', s.captchaTitle);
 setTextContent('captchaInstruction', s.captchaInstruction);
@@ -2391,7 +2850,7 @@ setTextContent('extendSessionBtn', s.stayLoggedIn);
 }
 function setTextContent(id, text) {
 const el = document.getElementById(id);
-if (el && text) el.textContent = text;
+if (el && text) el.textContent = fmt(text);
 }
 function setLabelSpan(id, text) {
 const el = document.getElementById(id);
@@ -2761,8 +3220,250 @@ liveRegion.textContent = '';
 setTimeout(() => { liveRegion.textContent = message; }, 100);
 }
 }
+function fmt(text) {
+var b = (typeof DominoLoginConfig !== 'undefined' && DominoLoginConfig.branding) || {};
+return String(text).replace(/\{app\}/g, b.appName || '').replace(/\{company\}/g, b.companyName || '');
+}
+function store(key, value) {
+try {
+if (value === undefined) return localStorage.getItem(key);
+if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+} catch (e) { /* storage unavailable */ }
+return null;
+}
+function safeHref(u) {
+u = String(u || '').trim();
+if (!u || u === '#') return '#';
+if (/^\/(?![\/\\])/.test(u) || /^mailto:/i.test(u) || /^https:\/\//i.test(u)) return u;
+if (/^http:\/\//i.test(u)) {
+try { if (new URL(u).host === window.location.host) return u; } catch (e) { /* invalid */ }
+}
+return '#';
+}
+function samePath(u) {
+u = String(u || '').trim();
+return /^\/(?![\/\\])/.test(u) ? u : '';
+}
+function isShowcase() { return document.body.dataset.layout === 'showcase'; }
+function initShowcase() {
+var c = DominoLoginConfig, s = c.showcase || {};
+if (!isShowcase()) return;
+var body = document.body;
+if (s.panelWidth) body.style.setProperty('--hero-width', s.panelWidth);
+(s.gradient || []).slice(0, 5).forEach(function (col, i) {
+if (/^#[0-9a-f]{3,8}$|^rgba?\([\d\s.,%]+\)$/i.test(col)) body.style.setProperty('--hero-c' + (i + 1), col);
+});
+if (typeof s.heroOverlay === 'number') body.style.setProperty('--hero-overlay', String(Math.max(0, Math.min(0.8, s.heroOverlay))));
+var bg = document.getElementById('backgroundLayer');
+if (bg && s.heroImageUrl) {
+var img = new Image();
+img.onload = function () {
+var url = String(s.heroImageUrl).replace(/[\n\r]/g, '').replace(/\\/g, '%5C').replace(/"/g, '%22');
+bg.style.setProperty('--hero-image', 'url("' + url + '")');
+bg.classList.add('has-image');
+};
+img.src = s.heroImageUrl;
+}
+var card = s.card || {};
+var heroCard = document.getElementById('heroCard');
+if (heroCard && card.show !== false) {
+heroCard.hidden = false;
+setText('heroTitle', card.title);
+setText('heroText', card.text);
+var box = document.getElementById('heroLogo');
+var logoUrl = c.branding && c.branding.logoUrl;
+if (box && card.showLogo !== false && logoUrl) {
+var im = document.createElement('img');
+im.alt = '';
+im.onerror = function () { box.hidden = true; };
+im.src = logoUrl;
+box.appendChild(im);
+} else if (box) {
+box.hidden = true;
+}
+}
+}
+function initSystemStatus() {
+var st = DominoLoginConfig.systemStatus || {};
+var wrap = document.getElementById('sysStatus');
+var out = document.getElementById('sysStatusText');
+if (!wrap || !out || !st.enable || !isShowcase()) return;
+wrap.hidden = false;
+setText('sysStatusLabel', st.label);
+function show(text, ok) {
+out.textContent = text || '';
+out.className = ok ? 'ok' : 'down';
+}
+var path = samePath(st.checkUrl);
+if (!path || !window.fetch) { show(st.text || st.okText, true); return; }
+show('\u2026', true);
+fetch(path, { method: 'GET', cache: 'no-store', credentials: 'omit' })
+.then(function (r) { show(r.ok ? st.okText : st.downText, r.ok); })
+.catch(function () { show(st.downText, false); });
+}
+function renderSecurityNotice(s) {
+var f = DominoLoginConfig.features || {};
+s = s || {};
+var notice = document.getElementById('securityNotice');
+if (!notice) return;
+notice.style.display = f.showSecurityNotice ? 'flex' : 'none';
+var https = window.location.protocol === 'https:';
+var title = https ? (s.securityTitle || f.securityNoticeTitle || '') : (s.insecureTitle || f.insecureTitle || 'Connection not encrypted');
+var titleEl = document.getElementById('securityTitle');
+var sep = document.getElementById('securitySep');
+if (titleEl) titleEl.textContent = fmt(title);
+if (sep) sep.style.display = title ? '' : 'none';
+setText('securityText', s.securityNotice || f.securityNoticeText);
+notice.classList.toggle('insecure', !https);
+}
+var accessModeChosen = false;
+function selectedModeUrl() {
+var r = document.querySelector('input[name="laAccessMode"]:checked');
+return r ? r.value : '';
+}
+function updateRedirect() {
+var c = DominoLoginConfig;
+var redirect = document.getElementById('RedirectTo');
+if (!redirect) return;
+var explicit = new URLSearchParams(window.location.search).get('RedirectTo') || protectedUrl();
+var mode = selectedModeUrl();
+var target = (accessModeChosen && mode) || explicit || mode || (c.domino && c.domino.defaultRedirectTo) || '/';
+redirect.value = (c.features && c.features.enableLoginAudit && c.loginAudit && c.loginAudit.enable)
+? buildLandingUrl(c, target)
+: target;
+}
+function initAccessModes() {
+var am = DominoLoginConfig.accessModes || {};
+var group = document.getElementById('accessMode');
+var holder = document.getElementById('accessModeOptions');
+var opts = (am.options || []).filter(function (o) { return o && o.label && samePath(o.url); });
+if (!group || !holder || !am.enable || opts.length < 1) return;
+setText('accessModeLabel', am.label);
+var raw = new URLSearchParams(window.location.search).get('RedirectTo') || protectedUrl() || '';
+var explicit = raw ? auditNext(raw) : '';
+if (explicit === '/') explicit = '';
+var saved = store('loginAccessMode');
+var pick = null;
+if (explicit) {
+opts.forEach(function (o) { if (!pick && explicit.toLowerCase().indexOf(samePath(o.url).toLowerCase()) === 0) pick = o.id; });
+} else {
+opts.forEach(function (o) { if (o.id === saved) pick = o.id; });
+if (!pick) opts.forEach(function (o) { if (!pick && o.default) pick = o.id; });
+if (!pick) pick = opts[0].id;
+}
+opts.forEach(function (o, i) {
+var lab = document.createElement('label');
+var inp = document.createElement('input');
+inp.type = 'radio';
+inp.name = 'laAccessMode';
+inp.setAttribute('form', 'la-not-submitted');   // not posted to Domino
+inp.value = samePath(o.url);
+inp.id = 'laMode' + i;
+inp.dataset.mode = o.id || ('m' + i);
+inp.checked = o.id === pick;
+inp.addEventListener('change', function () { accessModeChosen = true; updateRedirect(); });
+var txt = document.createElement('span');
+txt.textContent = fmt(o.label);
+lab.appendChild(inp);
+lab.appendChild(txt);
+holder.appendChild(lab);
+});
+group.hidden = false;
+}
+function initOptionsRow() {
+var c = DominoLoginConfig, f = c.form || {};
+var opts = document.getElementById('formOptions');
+var shared = document.getElementById('sharedPc');
+var sharedWrap = document.getElementById('sharedPcContainer');
+var rm = document.getElementById('rememberMe');
+if (sharedWrap) sharedWrap.style.display = f.showSharedComputer ? 'flex' : 'none';
+setText('sharedPcLabel', f.sharedComputerLabel);
+setText('rememberMeLabel', f.rememberMeLabel);
+var am = c.accessModes || {};
+if (opts && (f.showRememberMe || f.showSharedComputer || am.enable)) opts.style.display = 'flex';
+if (shared && rm) {
+shared.addEventListener('change', function () {
+if (shared.checked) rm.checked = false;
+rm.disabled = shared.checked;
+});
+}
+}
+function svgIcon(kind, color) {
+var ns = 'http://www.w3.org/2000/svg';
+var svg = document.createElementNS(ns, 'svg');
+svg.setAttribute('viewBox', '0 0 24 24');
+svg.setAttribute('aria-hidden', 'true');
+var col = /^#[0-9a-f]{3,8}$/i.test(color || '') ? color : 'currentColor';
+function el(tag, attrs) {
+var e = document.createElementNS(ns, tag);
+Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+svg.appendChild(e);
+}
+if (kind === 'diamond') {
+el('path', { d: 'M12 2 22 12 12 22 2 12Z', fill: col, opacity: '0.9' });
+el('path', { d: 'M12 2 17 12 12 22 7 12Z', fill: '#ffffff', opacity: '0.35' });
+} else if (kind === 'ring') {
+el('circle', { cx: '12', cy: '12', r: '7.5', fill: 'none', stroke: col, 'stroke-width': '4' });
+} else if (kind === 'shield') {
+el('path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', fill: 'none', stroke: col, 'stroke-width': '2' });
+} else {
+el('circle', { cx: '8', cy: '15', r: '4', fill: 'none', stroke: col, 'stroke-width': '2' });
+el('path', { d: 'M11 12 20 3M16 7l3 3M14 9l2 2', fill: 'none', stroke: col, 'stroke-width': '2' });
+}
+return svg;
+}
+function initSso() {
+var sso = DominoLoginConfig.sso || {};
+var sec = document.getElementById('ssoSection');
+var holder = document.getElementById('ssoButtons');
+if (!sec || !holder || !sso.enable) return;
+var n = 0;
+(sso.providers || []).forEach(function (p) {
+if (!p || !p.label || !p.url) return;
+var a = document.createElement('a');
+a.className = 'sso-btn';
+a.href = safeHref(p.url);
+a.appendChild(svgIcon(p.icon, p.color));
+var t = document.createElement('span');
+t.textContent = fmt(p.label);
+a.appendChild(t);
+holder.appendChild(a);
+n++;
+});
+setText('ssoDividerText', sso.dividerText);
+sec.hidden = n === 0;
+}
+function initFooterLinks() {
+var links = DominoLoginConfig.footerLinks || [];
+var nav = document.getElementById('footerLinks');
+if (!nav) return;
+links.forEach(function (l) {
+if (!l || !l.text) return;
+var a = document.createElement('a');
+a.href = safeHref(l.url);
+a.textContent = fmt(l.text);
+nav.appendChild(a);
+});
+nav.hidden = nav.children.length === 0;
+}
+function initDisclaimer() {
+var d = DominoLoginConfig.disclaimer || {};
+var box = document.getElementById('disclaimer');
+if (!box || !d.enable || !(d.title || d.text)) return;
+setText('disclaimerTitle', d.title);
+setText('disclaimerText', d.text);
+box.hidden = false;
+}
 function init() {
 applyConfig();
+initShowcase();
+initSystemStatus();
+initOptionsRow();
+initAccessModes();
+updateRedirect();
+initSso();
+initFooterLinks();
+initDisclaimer();
 initPasswordToggle();
 initLoadingSpinner();
 initThemeSwitcher();
@@ -2827,6 +3528,7 @@ var submitWrap = document.getElementById('credentialsSubmitWrap');
 if (credStep)   credStep.classList.add('hidden');
 if (submitWrap) submitWrap.style.display = 'none';
 if (mfaStep)    mfaStep.classList.add('visible');
+var ssoSec = document.getElementById('ssoSection'); if (ssoSec) ssoSec.style.display = 'none';
 setTimeout(function() { var inp = document.getElementById('totpCode'); if (inp) { inp.value=''; inp.focus(); } }, 80);
 if (cfg.showTimer !== false) startTOTPTimer(cfg.totpWindow || 30);
 srAnnounce('Two-factor authentication required. Enter your 6-digit code.', 'polite');
@@ -2840,6 +3542,7 @@ var submitWrap = document.getElementById('credentialsSubmitWrap');
 if (credStep)   credStep.classList.remove('hidden');
 if (submitWrap) submitWrap.style.display = '';
 if (mfaStep)    mfaStep.classList.remove('visible');
+var ssoSec = document.getElementById('ssoSection'); if (ssoSec) ssoSec.style.display = '';
 var inp = document.getElementById('totpCode');
 if (inp) { inp.value = ''; inp.classList.remove('filled'); }
 document.getElementById('totpCodeError').textContent = '';

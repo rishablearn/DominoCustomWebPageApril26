@@ -18,11 +18,11 @@ blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--acc);backgr
 @media (max-width:860px){.wrap{display:block}nav{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
 @media print{nav{display:none}main{max-width:none;padding:0}}
 </style></head><body><div class="wrap">
-<nav><b>v4.0.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements-and-preparation">2. Requirements and preparation</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
+<nav><b>v4.1.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements-and-preparation">2. Requirements and preparation</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
 <main>
 <h1 id="hcl-domino-login-tracking-login-activity-deployment-guide">HCL Domino Login Tracking + Login Activity: Deployment Guide</h1>
 <blockquote>
-<p><strong>Version:</strong> 4.0.0 | <strong>Last Updated:</strong> 2026-11-23 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
+<p><strong>Version:</strong> 4.1.0 | <strong>Last Updated:</strong> 2026-12-18 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
 Written to documented HCL behaviour; <strong>not yet executed on a server</strong>. Items marked <em>(verify)</em> must be confirmed in testing. Use a non-production server first.</p>
 </blockquote>
 <p>Placeholders used below: <code>&lt;SERVER&gt;</code>, <code>&lt;SERVICE_ID&gt;</code> (the ID that signs the agents), <code>&lt;REPO_FOLDER&gt;</code> (this repository on the admin workstation), <code>&lt;PROXY_IP_1&gt;</code>, <code>&lt;HOST&gt;</code> (the host database, <code>domcfg.nsf</code> by default). Never put real credentials in these files.</p>
@@ -635,7 +635,7 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <li>Open the new file resource's properties: name exactly as in the table (flat, no sub-folder), MIME type as in the table. Leave <em>Needs refresh</em> unticked.</li>
 <li>Save. To update later: select the resource &gt; <strong>Refresh</strong> (or delete and import again).</li>
 <li><strong>Checkpoint</strong>, in a private browser window (signed out):
-   - <code>https://&lt;SERVER&gt;/domcfg.nsf/loginaudit-hook.js</code> shows JavaScript whose header contains <code>loginaudit-hook.js  v4.0.0</code>.
+   - <code>https://&lt;SERVER&gt;/domcfg.nsf/loginaudit-hook.js</code> shows JavaScript whose header contains <code>loginaudit-hook.js  v&lt;VERSION&gt;</code> (the release number in <code>VERSION</code>).
    - <code>https://&lt;SERVER&gt;/&lt;HOST&gt;/LoginActivityViewer.html</code> loads (it will say you are not signed in; that is correct).</li>
 </ol>
 <p>The viewer derives the agent URLs from its own location, so it works in any host database without edits; page and agents share one origin, so no CORS setup is needed; it uses only <code>textContent</code> and makes no external requests. Put the hook in <code>domcfg.nsf</code> (Anonymous can read it before sign-in) even when the agents live in a dedicated database.</p>
@@ -700,10 +700,82 @@ _path := @If(@Contains(_orig; &quot;://&quot;); &quot;/&quot; + @Right(@Right(_o
 </ol>
 <p><em>(verify)</em> the field's existing formula and type in your template version before editing. If the formula is wrong, sign-in still works: the agent sends users to <code>DEFAULT_NEXT</code>.</p>
 <h3 id="64-option-d-the-branded-page-optional">6.4 Option D: the branded page (optional)</h3>
-<p><code>domcfg/DominoEmbeddedForm.html</code> is a self-contained branded login page with the same logic built in (no hook needed).</p>
+<p><code>domcfg/DominoEmbeddedForm.html</code> is a self-contained branded login page with the same logic built in (no hook needed). Since 4.1.0 its default layout is <strong>showcase</strong>: a picture (or, without one, a mesh gradient) on the left; on the right a top bar with language, system status and theme, the company logo, a configurable title, a security notice, user name and password, the local CAPTCHA, <em>Shared or public computer</em>, <em>Remember my user name</em>, <em>Access mode</em>, the sign-in button, corporate SSO buttons, footer links and a disclaimer. It works <strong>air-gapped</strong>: no web fonts (system font stack), no CDN, no external images or scripts, no Google reCAPTCHA (the CAPTCHA is generated in the page).</p>
 <ol>
-<li>Edit the <code>DominoLoginConfig</code> block near the top of <code>domcfg/DominoEmbeddedForm.html</code> (company name, logo URL, colours, languages, features). The tracking part:</li>
+<li>Edit the <code>DominoLoginConfig</code> block near the top of <code>domcfg/DominoEmbeddedForm.html</code>:</li>
 </ol>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What to set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>branding.companyName</code>, <code>branding.logoUrl</code></td>
+<td>Your company name and logo; the logo is the only brand mark on the page (in the form panel and the picture card). Import the logo into <code>domcfg.nsf</code> as a file resource (PNG/JPG/GIF, flat name, e.g. <code>logo.png</code>) and set <code>"/domcfg.nsf/logo.png"</code>. Without a logo the company name is shown as text</td>
+</tr>
+<tr>
+<td><code>branding.appName</code></td>
+<td>The application name used wherever a text contains <code>{app}</code>: the title <code>Log in to {app}</code>, the page title, the picture card. Example: <code>"Mail"</code>, <code>"HCL Verse"</code>, <code>"Employee Portal"</code></td>
+</tr>
+<tr>
+<td><code>branding.welcomeTitle</code>, <code>welcomeSubtitle</code>, <code>pageTitle</code></td>
+<td>Texts; <code>{app}</code> and <code>{company}</code> are replaced. The same keys in <code>i18n.languages.&lt;code&gt;.strings</code> override them per language</td>
+</tr>
+<tr>
+<td><code>layout.style</code></td>
+<td><code>"showcase"</code> (default), <code>"centered"</code> or <code>"split"</code></td>
+</tr>
+<tr>
+<td><code>showcase.heroImageUrl</code></td>
+<td>Left picture, e.g. <code>"/domcfg.nsf/login-hero.jpg"</code> (file resource) or a <code>data:</code> URI. Empty, missing or not loading: the gradient is shown, never a broken image</td>
+</tr>
+<tr>
+<td><code>showcase.gradient</code></td>
+<td>5 colours of the fallback gradient; <code>heroOverlay</code> darkens the picture (0–0.8); <code>panelWidth</code> (default <code>50%</code>)</td>
+</tr>
+<tr>
+<td><code>showcase.card</code></td>
+<td>Card on the picture: <code>show</code>, <code>showLogo</code>, <code>title</code> (default <code>{app}</code>), <code>text</code></td>
+</tr>
+<tr>
+<td><code>systemStatus</code></td>
+<td><code>enable</code>, <code>label</code>, static <code>text</code>; or <code>checkUrl</code> = a same-site path that answers HTTP 200 when the service is up (<code>okText</code> / <code>downText</code>)</td>
+</tr>
+<tr>
+<td><code>features.securityNoticeTitle</code> / <code>securityNoticeText</code></td>
+<td>Notice above the form. The title is shown only on HTTPS; on HTTP the box turns amber with <code>insecureTitle</code></td>
+</tr>
+<tr>
+<td><code>form.showSharedComputer</code>, <code>form.showRememberMe</code></td>
+<td>Ticked <em>Shared or public computer</em> removes the saved user name and access mode from the browser and disables <em>Remember me</em>. <em>Remember me</em> stores <strong>only the user name</strong> in the browser (never the password or a session)</td>
+</tr>
+<tr>
+<td><code>accessModes.options</code></td>
+<td><code>{ id, label, url, default }</code>; <code>url</code> is a same-site path such as <code>/verse</code> or <code>/iwaredir.nsf</code> (iNotes redirector, <em>verify it exists on your server</em>). A protected URL the user opened wins until the user picks a mode</td>
+</tr>
+<tr>
+<td><code>sso.providers</code></td>
+<td><code>{ label, url, icon, color }</code> links, <code>icon</code> = <code>diamond</code>, <code>ring</code>, <code>key</code> or <code>shield</code> (neutral shapes, no vendor logos). Set the URLs of your Domino OIDC/SAML or IdP sign-in (section 9.2); <code>enable: false</code> hides the block</td>
+</tr>
+<tr>
+<td><code>footerLinks</code></td>
+<td><code>{ text, url }</code>: same-site paths, <code>https:</code> or <code>mailto:</code> (anything else becomes <code>#</code>)</td>
+</tr>
+<tr>
+<td><code>disclaimer</code></td>
+<td><code>enable</code>, <code>title</code>, <code>text</code>. <strong>Have the wording approved by your legal / compliance owner</strong></td>
+</tr>
+<tr>
+<td><code>form.forgotPasswordUrl</code></td>
+<td>Your password-reset page</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Set before go-live:</strong> <code>forgotPasswordUrl</code>, the <code>sso.providers</code> URLs (or <code>sso.enable: false</code>) and the <code>footerLinks</code> URLs ship as <code>#</code> placeholders.</p>
+<p>New controls (shared computer, remember me, access mode) have no <code>name</code> and are <strong>not posted</strong> to Domino; the form still posts only <code>Username</code>, <code>Password</code>, <code>RedirectTo</code> and the existing CAPTCHA/MFA fields. The tracking part:</p>
 <pre><code class="language-javascript">features: { enableLoginAudit: true, /* ... */ },
 loginAudit: {
     enable: true,
@@ -717,11 +789,12 @@ debug: { showStatusPanel: false }  // true only while configuring
 </ol>
 <pre><code class="language-bash">python3 tools/build_login_page.py
 </code></pre>
-<p>Expected output: <code>domcfg/DominoEmbeddedForm.html -&gt; domcfg/DominoEmbeddedForm.min.html: … bytes (-35%), node --check OK</code>.
+<p>Expected output: <code>domcfg/DominoEmbeddedForm.html -&gt; domcfg/DominoEmbeddedForm.min.html: … bytes (-34%), node --check OK</code>.
 3. Designer &gt; <code>domcfg.nsf</code> &gt; <strong>Design &gt; Forms &gt; New Form</strong>, name <code>$$LoginUserForm</code> (or another name and map it), paste all of <code>domcfg/DominoEmbeddedForm.min.html</code>, <strong>Edit &gt; Select All</strong>, <strong>Text &gt; Pass-Thru HTML</strong> (text turns green), save.
 4. Sign In Form Mapping (6.0 step 2) and <code>tell http restart</code>.
 5. <strong>Checkpoint:</strong> private window, open a protected URL: the branded page appears; sign in; you land on the target and one event is recorded (test 1).</p>
 <p>Re-run steps 2–4 after every edit.</p>
+<p><strong>Picture.</strong> Use a JPG of about 1600×1200 px and under 300 KB, imported into <code>domcfg.nsf</code> as a file resource (flat name). The page only switches to the picture after it has loaded, so a missing file never shows a broken image.</p>
 <p><strong>Performance.</strong> The page makes no external requests (system font stack), the card blur is used only with <code>effects.glassMorphism: true</code>, there is no debug logging, and the <code>.min.html</code> build is about 35% smaller than the source (indentation and comments removed, lines never joined).</p>
 <p><strong>Information row.</strong> Below the form the page shows chips for sign-in tracking, MFA and CAPTCHA (On/Off) and, when tracking is on, a one-line notice that sign-ins are recorded. Text keys: <code>auditChipTracking</code>, <code>auditChipMFA</code>, <code>auditChipCaptcha</code>, <code>auditChipOn</code>, <code>auditChipOff</code>, <code>auditInfoText</code> in each language's <code>strings</code> (English is the fallback).</p>
 <h3 id="65-rollback">6.5 Rollback</h3>
@@ -952,6 +1025,7 @@ tell http restart
 <ul>
 <li>[ ] Tracking design installed in the host database (<code>domcfg.nsf</code> or a dedicated one; DXL installer, section 3, or Appendix A), recompiled and signed; installer agent deleted from the scratch database; <code>domcfg.nsf</code> backed up before the install</li>
 <li>[ ] Login form connected (section 6: A and B or C, or D); <code>loginaudit-hook.js</code> and <code>LoginActivityViewer.html</code> imported</li>
+<li>[ ] Option D only: <code>forgotPasswordUrl</code>, <code>sso.providers</code> URLs (or <code>sso.enable: false</code>) and <code>footerLinks</code> set (they ship as <code>#</code>); disclaimer wording approved by legal / compliance; logo and picture imported as file resources</li>
 <li>[ ] Design refresh of <code>domcfg.nsf</code> tested on a copy (section 1, <em>Why domcfg.nsf</em>); purge agent scheduled on one server only</li>
 <li>[ ] section 8 test plan passed in a staging copy</li>
 <li>[ ] <code>TRUSTED_PROXIES</code> set and verified with <code>DIAG_MODE</code>; <code>DIAG_MODE = False</code>; status panel off</li>

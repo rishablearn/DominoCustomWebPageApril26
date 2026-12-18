@@ -1,6 +1,6 @@
 # HCL Domino Login Tracking + Login Activity: Deployment Guide
 
-> **Version:** 4.0.0 | **Last Updated:** 2026-11-23 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
+> **Version:** 4.1.0 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
 > Written to documented HCL behaviour; **not yet executed on a server**. Items marked *(verify)* must be confirmed in testing. Use a non-production server first.
 
 Placeholders used below: `<SERVER>`, `<SERVICE_ID>` (the ID that signs the agents), `<REPO_FOLDER>` (this repository on the admin workstation), `<PROXY_IP_1>`, `<HOST>` (the host database, `domcfg.nsf` by default). Never put real credentials in these files.
@@ -325,7 +325,7 @@ Steps, for each file:
 2. Open the new file resource's properties: name exactly as in the table (flat, no sub-folder), MIME type as in the table. Leave *Needs refresh* unticked.
 3. Save. To update later: select the resource > **Refresh** (or delete and import again).
 4. **Checkpoint**, in a private browser window (signed out):
-   - `https://<SERVER>/domcfg.nsf/loginaudit-hook.js` shows JavaScript whose header contains `loginaudit-hook.js  v4.0.0`.
+   - `https://<SERVER>/domcfg.nsf/loginaudit-hook.js` shows JavaScript whose header contains `loginaudit-hook.js  v<VERSION>` (the release number in `VERSION`).
    - `https://<SERVER>/<HOST>/LoginActivityViewer.html` loads (it will say you are not signed in; that is correct).
 
 The viewer derives the agent URLs from its own location, so it works in any host database without edits; page and agents share one origin, so no CORS setup is needed; it uses only `textContent` and makes no external requests. Put the hook in `domcfg.nsf` (Anonymous can read it before sign-in) even when the agents live in a dedicated database.
@@ -403,9 +403,31 @@ _path := @If(@Contains(_orig; "://"); "/" + @Right(@Right(_orig; "://"); "/"); _
 
 ### 6.4 Option D: the branded page (optional)
 
-`domcfg/DominoEmbeddedForm.html` is a self-contained branded login page with the same logic built in (no hook needed).
+`domcfg/DominoEmbeddedForm.html` is a self-contained branded login page with the same logic built in (no hook needed). Since 4.1.0 its default layout is **showcase**: a picture (or, without one, a mesh gradient) on the left; on the right a top bar with language, system status and theme, the company logo, a configurable title, a security notice, user name and password, the local CAPTCHA, *Shared or public computer*, *Remember my user name*, *Access mode*, the sign-in button, corporate SSO buttons, footer links and a disclaimer. It works **air-gapped**: no web fonts (system font stack), no CDN, no external images or scripts, no Google reCAPTCHA (the CAPTCHA is generated in the page).
 
-1. Edit the `DominoLoginConfig` block near the top of `domcfg/DominoEmbeddedForm.html` (company name, logo URL, colours, languages, features). The tracking part:
+1. Edit the `DominoLoginConfig` block near the top of `domcfg/DominoEmbeddedForm.html`:
+
+| Setting | What to set |
+|---|---|
+| `branding.companyName`, `branding.logoUrl` | Your company name and logo; the logo is the only brand mark on the page (in the form panel and the picture card). Import the logo into `domcfg.nsf` as a file resource (PNG/JPG/GIF, flat name, e.g. `logo.png`) and set `"/domcfg.nsf/logo.png"`. Without a logo the company name is shown as text |
+| `branding.appName` | The application name used wherever a text contains `{app}`: the title `Log in to {app}`, the page title, the picture card. Example: `"Mail"`, `"HCL Verse"`, `"Employee Portal"` |
+| `branding.welcomeTitle`, `welcomeSubtitle`, `pageTitle` | Texts; `{app}` and `{company}` are replaced. The same keys in `i18n.languages.<code>.strings` override them per language |
+| `layout.style` | `"showcase"` (default), `"centered"` or `"split"` |
+| `showcase.heroImageUrl` | Left picture, e.g. `"/domcfg.nsf/login-hero.jpg"` (file resource) or a `data:` URI. Empty, missing or not loading: the gradient is shown, never a broken image |
+| `showcase.gradient` | 5 colours of the fallback gradient; `heroOverlay` darkens the picture (0–0.8); `panelWidth` (default `50%`) |
+| `showcase.card` | Card on the picture: `show`, `showLogo`, `title` (default `{app}`), `text` |
+| `systemStatus` | `enable`, `label`, static `text`; or `checkUrl` = a same-site path that answers HTTP 200 when the service is up (`okText` / `downText`) |
+| `features.securityNoticeTitle` / `securityNoticeText` | Notice above the form. The title is shown only on HTTPS; on HTTP the box turns amber with `insecureTitle` |
+| `form.showSharedComputer`, `form.showRememberMe` | Ticked *Shared or public computer* removes the saved user name and access mode from the browser and disables *Remember me*. *Remember me* stores **only the user name** in the browser (never the password or a session) |
+| `accessModes.options` | `{ id, label, url, default }`; `url` is a same-site path such as `/verse` or `/iwaredir.nsf` (iNotes redirector, *verify it exists on your server*). A protected URL the user opened wins until the user picks a mode |
+| `sso.providers` | `{ label, url, icon, color }` links, `icon` = `diamond`, `ring`, `key` or `shield` (neutral shapes, no vendor logos). Set the URLs of your Domino OIDC/SAML or IdP sign-in (section 9.2); `enable: false` hides the block |
+| `footerLinks` | `{ text, url }`: same-site paths, `https:` or `mailto:` (anything else becomes `#`) |
+| `disclaimer` | `enable`, `title`, `text`. **Have the wording approved by your legal / compliance owner** |
+| `form.forgotPasswordUrl` | Your password-reset page |
+
+   **Set before go-live:** `forgotPasswordUrl`, the `sso.providers` URLs (or `sso.enable: false`) and the `footerLinks` URLs ship as `#` placeholders.
+
+   New controls (shared computer, remember me, access mode) have no `name` and are **not posted** to Domino; the form still posts only `Username`, `Password`, `RedirectTo` and the existing CAPTCHA/MFA fields. The tracking part:
 
 ```javascript
 features: { enableLoginAudit: true, /* ... */ },
@@ -423,12 +445,14 @@ debug: { showStatusPanel: false }  // true only while configuring
 python3 tools/build_login_page.py
 ```
 
-   Expected output: `domcfg/DominoEmbeddedForm.html -> domcfg/DominoEmbeddedForm.min.html: … bytes (-35%), node --check OK`.
+   Expected output: `domcfg/DominoEmbeddedForm.html -> domcfg/DominoEmbeddedForm.min.html: … bytes (-34%), node --check OK`.
 3. Designer > `domcfg.nsf` > **Design > Forms > New Form**, name `$$LoginUserForm` (or another name and map it), paste all of `domcfg/DominoEmbeddedForm.min.html`, **Edit > Select All**, **Text > Pass-Thru HTML** (text turns green), save.
 4. Sign In Form Mapping (6.0 step 2) and `tell http restart`.
 5. **Checkpoint:** private window, open a protected URL: the branded page appears; sign in; you land on the target and one event is recorded (test 1).
 
 Re-run steps 2–4 after every edit.
+
+**Picture.** Use a JPG of about 1600×1200 px and under 300 KB, imported into `domcfg.nsf` as a file resource (flat name). The page only switches to the picture after it has loaded, so a missing file never shows a broken image.
 
 **Performance.** The page makes no external requests (system font stack), the card blur is used only with `effects.glassMorphism: true`, there is no debug logging, and the `.min.html` build is about 35% smaller than the source (indentation and comments removed, lines never joined).
 
@@ -561,6 +585,7 @@ Verify on the **server console** after test 1: no agent errors are printed for `
 
 - [ ] Tracking design installed in the host database (`domcfg.nsf` or a dedicated one; DXL installer, section 3, or Appendix A), recompiled and signed; installer agent deleted from the scratch database; `domcfg.nsf` backed up before the install
 - [ ] Login form connected (section 6: A and B or C, or D); `loginaudit-hook.js` and `LoginActivityViewer.html` imported
+- [ ] Option D only: `forgotPasswordUrl`, `sso.providers` URLs (or `sso.enable: false`) and `footerLinks` set (they ship as `#`); disclaimer wording approved by legal / compliance; logo and picture imported as file resources
 - [ ] Design refresh of `domcfg.nsf` tested on a copy (section 1, *Why domcfg.nsf*); purge agent scheduled on one server only
 - [ ] section 8 test plan passed in a staging copy
 - [ ] `TRUSTED_PROXIES` set and verified with `DIAG_MODE`; `DIAG_MODE = False`; status panel off

@@ -1,5 +1,5 @@
 /*!
- * loginaudit-hook.js  v4.0.0  -  generic login-tracking hook for ANY Domino login form
+ * loginaudit-hook.js  v4.1.0  -  generic login-tracking hook for ANY Domino login form
  *
  * WHAT IT DOES
  *   Makes the browser pass through the LoginLanding agent after Domino has
@@ -126,5 +126,5 @@
     else applyAll();
     d.addEventListener('submit', function (e) { apply(e.target); }, true);
 
-    w.LoginAuditHook = { version: '4.0.0', wrap: wrap, apply: apply, enabled: ENABLED };
+    w.LoginAuditHook = { version: '4.1.0', wrap: wrap, apply: apply, enabled: ENABLED };
 })(window, document);
