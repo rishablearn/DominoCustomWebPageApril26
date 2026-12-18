@@ -4,6 +4,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [4.2.2] - 2026-12-18
+
+### Fixed
+- Sign-in no longer ends on `Error 404 ... Couldn't find design note - LoginLanding` when the tracking agents are not installed (or unsigned / failing). The branded page and `loginaudit-hook.js` now ask the agent `&probe` first and only rewrite `RedirectTo` (and, for the hook, `?Logout` links) after it answers; otherwise users sign in untracked. Result cached per browser tab. Options: `loginAudit.verifyAgent` (page), `data-verify` (hook); `LoginAuditHook.status()`.
+- Branded page fits laptop and desktop screens without scrolling: compact spacing from 1100 px browser height down, a second step below 720 px (checked at 1383x734, 1366x657, 1280x720, 1440x789, 1920x969). An empty quick-links block no longer leaves a 20 px gap.
+
+### Added
+- `LoginLanding` and `LogoutLanding` answer `?OpenAgent&probe` with `{"ok":true,"agent":"..."}` and do nothing else (`IsProbe`, `SendProbeReply` in `LoginAuditLib`).
+- Deployment.md section 1 *What goes where*: every repository file, its destination (`domcfg.nsf` design element, file resource, form, local scratch database, server disk) and section; probe URLs to check before changing a login form; tests 30-31; troubleshooting rows for the 404 and for a failed page check; hook attribute table (`data-logout`, `data-track-logout`, `data-verify`).
+
+### Changed (branded page defaults)
+- Corporate SSO buttons (`sso.enable: false`, no providers; commented example), system status (`systemStatus.enable: false`) and footer links (empty) are optional and off by default. On/Off chips under the form are optional (`features.showStatusChips: false`); the tracking notice line stays and is shown only when tracking is active.
+- Suggested form name for option D is a new name (`LoginFormBranded`) so a design refresh never overwrites it.
+
 ## [4.2.1] - 2026-12-18
 
 ### Fixed (Verse integration)

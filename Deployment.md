@@ -1,6 +1,6 @@
 # HCL Domino Login Tracking + Login Activity: Deployment Guide
 
-> **Version:** 4.2.1 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
+> **Version:** 4.2.2 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
 > Written to documented HCL behaviour; **not yet executed on a server**. Items marked *(verify)* must be confirmed in testing. Use a non-production server first.
 
 Placeholders used below: `<SERVER>`, `<SERVICE_ID>` (the ID that signs the agents), `<REPO_FOLDER>` (this repository on the admin workstation), `<PROXY_IP_1>`, `<HOST>` (the host database, `domcfg.nsf` by default). Never put real credentials in these files.
@@ -55,6 +55,30 @@ Nightly: PurgeLoginAudit closes idle sessions, deletes events older than the ret
 
 Use **A** together with **B** or **C** for the best coverage.
 
+### What goes where
+
+Everything below goes into **`domcfg.nsf`** on the Domino server unless the row says otherwise. Install it in this order: tracking design first, then file resources, then the login form, then Verse.
+
+| # | Repository file | Where it goes | How | Section |
+|---|---|---|---|---|
+| 1 | `installer/Agent0_Installer_DXL.lss` | an agent in a **local scratch database** on the admin workstation (not on the server, not in `domcfg.nsf`) | paste into a new LotusScript agent, run once from the Notes client | 3.3 |
+| 2 | `nsf/` (2 forms, 4 views, `LoginAuditLib`, 6 agents incl. `LoginLanding` and `LogoutLanding`) | design elements in `domcfg.nsf` | the installer from row 1 imports them (`UPDATE`); then recompile and **sign** with the service ID | 3, 4 |
+| 3 | `nsf/WebContent/LoginActivityViewer.html` | `domcfg.nsf` > **Resources > Files**, name `LoginActivityViewer.html` | Designer import | 5 |
+| 4 | `domcfg/loginaudit-hook.js` (option B only) | `domcfg.nsf` > **Resources > Files**, name `loginaudit-hook.js`; then one `<script>` line at the end of your login form | Designer import + Pass-Thru HTML line | 5, 6.2 |
+| 5 | `domcfg/DominoEmbeddedForm.min.html` (option D only) | a **form** in `domcfg.nsf` (for example `LoginFormBranded`), content pasted as **Pass-Thru HTML**; a **Sign In Form Mapping** points to it | Designer new form + mapping | 6.4 |
+| 6 | Your logo and picture (option D) | `domcfg.nsf` > **Resources > Files** (flat names, e.g. `logo.png`, `login-hero.jpg`) | Designer import | 6.4 |
+| 7 | `verse/applications.json` | a file on the **Domino server's disk** (or a web server), registered with `VOP_Extensibility_*` lines in `notes.ini` | copy + `set config` | 7 |
+
+**Check after row 2, before you change any login form:** open `https://<SERVER>/domcfg.nsf/LoginLanding?OpenAgent&probe=1` and `https://<SERVER>/domcfg.nsf/LogoutLanding?OpenAgent&probe=1`. Each must show `{"ok":true,...}`.
+
+| You see | Meaning | Fix |
+|---|---|---|
+| `{"ok":true,"agent":"LoginLanding"}` | installed and signed | continue |
+| `Error 404 ... Couldn't find design note - LoginLanding` | the agent is not in this database | run the installer against `domcfg.nsf` (section 3), or the agents are in another database: use that path |
+| `Error 500` / "Document is not signed" | installed, not signed or not allowed to run | section 4.2 (sign) and 4.4 (signer rights) |
+
+The branded page (D) and the hook (B) run this same check themselves before they send anyone through the agent. While it fails they leave `RedirectTo` and sign-out links unchanged, so users sign in normally (untracked) instead of reaching an error page. Option A and C have no such check: set them up only after the probe answers.
+
 ### Repository layout
 
 ```
@@ -62,15 +86,15 @@ nsf/                        the tracking design that goes INTO the host database
   MANIFEST.txt              what the installer imports, in order
   Forms/  Views/            DXL (*.form, *.view)
   ScriptLibraries/          LoginAuditLib.lss
-  Agents/                   LoginLanding, GetLoginHistory, Heartbeat, NotMe, PurgeLoginAudit (*.lss)
+  Agents/                   LoginLanding, LogoutLanding, GetLoginHistory, Heartbeat, NotMe, PurgeLoginAudit (*.lss)
   WebContent/               LoginActivityViewer.html (imported by hand as a file resource)
 installer/                  Agent0_Installer_DXL.lss, runs once in a Notes client
 domcfg/                     loginaudit-hook.js            generic hook for ANY login form (file resource)
                             DominoEmbeddedForm.html       optional branded login page, readable source
                             DominoEmbeddedForm.min.html   the same page, built for pasting (35% smaller)
 verse/                      applications.json, merge-snippet.json (Verse registration)
-tools/                      bump-version.sh, lint_lss.py, validate_dxl.py, build_docs.py,
-                            build_login_page.py, github-sync.sh
+tools/                      bump-version.sh, lint_lss.py, validate_dxl.py, validate_verse.py,
+                            build_docs.py, build_login_page.py, github-sync.sh
 archive/                    EVALUATION.md (review that led to this design)
 README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 ```
@@ -145,7 +169,7 @@ Fill this in before you start; every later step uses these values. Keep real val
 | 2 | Install the design with the installer | Admin | Forms, views, library, agents in the host |
 | 3 | Set constants, recompile, sign, schedule purge, allow the signer | Admin | Agents can run |
 | 4 | Import the viewer and hook as file resources | Admin | Two URLs answer |
-| 5 | Connect the login form (A, B, C or D) | Admin | Sign-ins pass through `LoginLanding` |
+| 5 | Check the probe URLs (section 1, *What goes where*), then connect the login form (A, B, C or D) | Admin | Sign-ins pass through `LoginLanding` |
 | 6 | Register the Verse extension | Admin | *More > Login Activity* in Verse |
 | 7 | Run the test plan | Admin + 2 test users | Section 8 recorded |
 | 8 | Production settings and go-live checklist | Admin + privacy owner | Section 9 |
@@ -383,7 +407,19 @@ Limitation: users who start from another URL (for example `/mail/jdoe.nsf`) are 
 
 What it does: on every form that posts to `?Login` (or contains a password field) it sets `RedirectTo` to the landing URL, adding the field if the form has none. The original target is, in order: the form's own `RedirectTo` value, `?RedirectTo=` in the address bar, or the address itself (Domino serves the login form at the protected URL, e.g. `/mail/jdoe.nsf`). External targets are dropped. It runs at page load and again on submit, is plain ES5 (about 3 KB) and sends nothing anywhere.
 
-Optional attributes on the tag: `data-landing`, `data-default-next="/verse"`, `data-field="RedirectTo"`, `data-enable="false"` (switch off without removing the tag). Alternatively define `window.LoginAuditHookConfig = { landingUrl, defaultNext, fieldName, enable }` before the tag. If you cannot add a file resource, paste the whole file inline in a `<script>` block instead.
+Optional attributes on the tag:
+
+| Attribute | Default | Meaning |
+|---|---|---|
+| `data-landing` | `/domcfg.nsf/LoginLanding?OpenAgent` | sign-in agent URL |
+| `data-logout` | `/domcfg.nsf/LogoutLanding?OpenAgent` | sign-out agent URL (section 6.6) |
+| `data-default-next` | `""` | target when the form has none (`""` = the agent's `DEFAULT_NEXT`) |
+| `data-field` | `RedirectTo` | name of the redirect field |
+| `data-enable` | `true` | `false` switches all tracking off without removing the tag |
+| `data-track-logout` | `true` | `false` leaves `?Logout` links untouched |
+| `data-verify` | `true` | ask each agent `&probe` first and change nothing while it does not answer; keep `true` |
+
+Alternatively define `window.LoginAuditHookConfig = { landingUrl, logoutUrl, defaultNext, fieldName, enable, trackLogout, verify }` before the tag. In the browser console `LoginAuditHook.status()` shows `{landing: true|false, logout: true|false}` after the check. If you cannot add a file resource, paste the whole file inline in a `<script>` block instead.
 
 ### 6.3 Option C: `RedirectTo` formula (Notes-designed forms, no JavaScript)
 
@@ -407,7 +443,7 @@ _path := @If(@Contains(_orig; "://"); "/" + @Right(@Right(_orig; "://"); "/"); _
 
 ### 6.4 Option D: the branded page (optional)
 
-`domcfg/DominoEmbeddedForm.html` is a self-contained branded login page with the same logic built in (no hook needed). Since 4.1.0 its default layout is **showcase**: a picture (or, without one, a mesh gradient) on the left; on the right a top bar with language, system status and theme, the company logo, a configurable title, a security notice, user name and password, the local CAPTCHA, *Shared or public computer*, *Remember my user name*, *Access mode*, the sign-in button, corporate SSO buttons, footer links and a disclaimer. It works **air-gapped**: no web fonts (system font stack), no CDN, no external images or scripts, no Google reCAPTCHA (the CAPTCHA is generated in the page).
+`domcfg/DominoEmbeddedForm.html` is a self-contained branded login page with the same logic built in (no hook needed). Since 4.1.0 its default layout is **showcase**: a picture (or, without one, a mesh gradient) on the left; on the right a top bar with language and theme, the company logo, a configurable title, a security notice, user name and password, the local CAPTCHA, *Shared or public computer*, *Remember my user name*, *Access mode*, the sign-in button and a disclaimer. **Optional, off by default:** system status, corporate SSO buttons, footer links and the On/Off chips. Spacing tightens automatically on laptop and desktop screens so the whole page fits without scrolling from about 730 px of browser height (checked at 1383×734, 1366×657, 1280×720, 1440×789, 1920×969 inner size); phones scroll. It works **air-gapped**: no web fonts (system font stack), no CDN, no external images or scripts, no Google reCAPTCHA (the CAPTCHA is generated in the page).
 
 1. Edit the `DominoLoginConfig` block near the top of `domcfg/DominoEmbeddedForm.html`:
 
@@ -420,16 +456,17 @@ _path := @If(@Contains(_orig; "://"); "/" + @Right(@Right(_orig; "://"); "/"); _
 | `showcase.heroImageUrl` | Left picture, e.g. `"/domcfg.nsf/login-hero.jpg"` (file resource) or a `data:` URI. Empty, missing or not loading: the gradient is shown, never a broken image |
 | `showcase.gradient` | 5 colours of the fallback gradient; `heroOverlay` darkens the picture (0–0.8); `panelWidth` (default `50%`) |
 | `showcase.card` | Card on the picture: `show`, `showLogo`, `title` (default `{app}`), `text` |
-| `systemStatus` | `enable`, `label`, static `text`; or `checkUrl` = a same-site path that answers HTTP 200 when the service is up (`okText` / `downText`) |
+| `systemStatus` | Optional, `enable: false` by default. `label`, static `text`; or `checkUrl` = a same-site path that answers HTTP 200 when the service is up (`okText` / `downText`) |
 | `features.securityNoticeTitle` / `securityNoticeText` | Notice above the form. The title is shown only on HTTPS; on HTTP the box turns amber with `insecureTitle` |
 | `form.showSharedComputer`, `form.showRememberMe` | Ticked *Shared or public computer* removes the saved user name and access mode from the browser and disables *Remember me*. *Remember me* stores **only the user name** in the browser (never the password or a session) |
 | `accessModes.options` | `{ id, label, url, default }`; `url` is a same-site path such as `/verse` or `/iwaredir.nsf` (iNotes redirector, *verify it exists on your server*). A protected URL the user opened wins until the user picks a mode |
-| `sso.providers` | `{ label, url, icon, color }` links, `icon` = `diamond`, `ring`, `key` or `shield` (neutral shapes, no vendor logos). Set the URLs of your Domino OIDC/SAML or IdP sign-in (section 9.2); `enable: false` hides the block |
-| `footerLinks` | `{ text, url }`: same-site paths, `https:` or `mailto:` (anything else becomes `#`) |
+| `sso` | Optional, `enable: false` and no providers by default. To use: `enable: true` and `providers: [{ label, url, icon, color }]` with the real sign-in URL of your Domino OIDC/SAML or IdP (section 9.2); providers without a `url` are never shown. `icon` = `diamond`, `ring`, `key` or `shield` (neutral shapes, no vendor logos). A commented example is in the config |
+| `footerLinks` | Optional, empty by default. `{ text, url }`: same-site paths, `https:` or `mailto:` (anything else becomes `#`) |
+| `features.showStatusChips` | `false` by default; `true` shows "Sign-in tracking / MFA / CAPTCHA: On/Off" chips under the form. The one-line tracking notice is shown whenever tracking is active |
 | `disclaimer` | `enable`, `title`, `text`. **Have the wording approved by your legal / compliance owner** |
 | `form.forgotPasswordUrl` | Your password-reset page |
 
-   **Set before go-live:** `forgotPasswordUrl`, the `sso.providers` URLs (or `sso.enable: false`) and the `footerLinks` URLs ship as `#` placeholders.
+   **Set before go-live:** `forgotPasswordUrl` ships as a `#` placeholder. If you switch on `sso` or `footerLinks`, give every entry a real URL.
 
    New controls (shared computer, remember me, access mode) have no `name` and are **not posted** to Domino; the form still posts only `Username`, `Password`, `RedirectTo` and the existing CAPTCHA/MFA fields. The tracking part:
 
@@ -438,7 +475,8 @@ features: { enableLoginAudit: true, /* ... */ },
 loginAudit: {
     enable: true,
     landingUrl: "/domcfg.nsf/LoginLanding?OpenAgent",   // "/loginaudit.nsf/..." for a dedicated database
-    defaultNext: "/verse"          // where users land if no target is known
+    defaultNext: "/verse",         // where users land if no target is known
+    verifyAgent: true              // ask the agent "&probe" first; while it is missing or failing, sign in untracked
 },
 debug: { showStatusPanel: false }  // true only while configuring
 ```
@@ -450,9 +488,9 @@ python3 tools/build_login_page.py
 ```
 
    Expected output: `domcfg/DominoEmbeddedForm.html -> domcfg/DominoEmbeddedForm.min.html: … bytes (-34%), node --check OK`.
-3. Designer > `domcfg.nsf` > **Design > Forms > New Form**, name `$$LoginUserForm` (or another name and map it), paste all of `domcfg/DominoEmbeddedForm.min.html`, **Edit > Select All**, **Text > Pass-Thru HTML** (text turns green), save.
+3. Designer > `domcfg.nsf` > **Design > Forms > New Form**, name for example `LoginFormBranded` (a new name, so a design refresh of `domcfg.nsf` never overwrites it), paste all of `domcfg/DominoEmbeddedForm.min.html`, **Edit > Select All**, **Text > Pass-Thru HTML** (text turns green), save.
 4. Sign In Form Mapping (6.0 step 2) and `tell http restart`.
-5. **Checkpoint:** private window, open a protected URL: the branded page appears; sign in; you land on the target and one event is recorded (test 1).
+5. **Checkpoint:** private window, open a protected URL: the branded page appears. Below the button it says that sign-ins are recorded (only shown when the agent answered the probe; if it is missing, check the probe URLs in section 1). Sign in; you land on the target and one event is recorded (test 1).
 
 Re-run steps 2–4 after every edit.
 
@@ -460,7 +498,7 @@ Re-run steps 2–4 after every edit.
 
 **Performance.** The page makes no external requests (system font stack), the card blur is used only with `effects.glassMorphism: true`, there is no debug logging, and the `.min.html` build is about 35% smaller than the source (indentation and comments removed, lines never joined).
 
-**Information row.** Below the form the page shows chips for sign-in tracking, MFA and CAPTCHA (On/Off) and, when tracking is on, a one-line notice that sign-ins are recorded. Text keys: `auditChipTracking`, `auditChipMFA`, `auditChipCaptcha`, `auditChipOn`, `auditChipOff`, `auditInfoText` in each language's `strings` (English is the fallback).
+**Information row.** Below the form the page shows, when tracking is active, a one-line notice that sign-ins are recorded; with `features.showStatusChips: true` also chips for sign-in tracking, MFA and CAPTCHA (On/Off). Text keys: `auditChipTracking`, `auditChipMFA`, `auditChipCaptcha`, `auditChipOn`, `auditChipOff`, `auditInfoText` in each language's `strings` (English is the fallback).
 
 ### 6.5 Rollback
 
@@ -633,6 +671,8 @@ Run in order. Use two test users (A, B) and two browsers.
 | 27 | Sign in as A, close the browser tab (no sign-out), sign in again in the same browser | Previous row: "Ended by a new sign-in"; `EndReason=NEW_SIGNIN` |
 | 28 | Sign in as A, do not sign out, wait longer than `SESSION_IDLE_MIN`, run `PurgeLoginAudit` | Agent log: "Sessions: closed N expired session(s)"; row shows "Session expired (no sign-out)"; `EndReason=EXPIRED` |
 | 29 | Option B page with a link to `/names.nsf?Logout&RedirectTo=/verse`: click it | The browser goes to `LogoutLanding?OpenAgent&next=%2Fverse`, then you are signed out; sign-out recorded |
+| 30 | Signed out and signed in: `/domcfg.nsf/LoginLanding?OpenAgent&probe=1` and `/domcfg.nsf/LogoutLanding?OpenAgent&probe=1` | `{"ok":true,"agent":"..."}`; no event created or ended |
+| 31 | Test server only: rename `LoginLanding` (e.g. `LoginLanding_off`), new private window, sign in through the branded page and through a hooked form | You land on the target normally (no 404); no tracking notice under the button; `LoginAuditHook.status().landing` is `false`. Rename back afterwards |
 
 Record the actual results; anything that differs from "Expected" is a defect to fix before production.
 
@@ -685,6 +725,8 @@ Verify on the **server console** after test 1: no agent errors are printed for `
 
 | Symptom | Likely cause | Verify / fix |
 |---|---|---|
+| `Error 404 ... Couldn't find design note - LoginLanding` after sign-in | The tracking agents are not in `domcfg.nsf` (installer not run, or run against another database), and the login form sends users to them without a check (option A, C, or a page/hook older than 4.2.2) | Run the installer against `domcfg.nsf` (section 3) and sign (4.2); check the probe URLs (section 1, *What goes where*). Until then switch tracking off: option D `loginAudit.enable = false`, option B `data-enable="false"` |
+| Branded page: no "sign-ins are recorded" line, nothing recorded | The page's agent check failed (agent missing, unsigned, or other database path) | Open `/domcfg.nsf/LoginLanding?OpenAgent&probe=1`; fix as in section 1. The result is kept per browser tab: test in a new private window |
 | Landing returns the login form HTML | Agent URL not reachable for signed-in user | DB ACL `-Default-` must be Reader or higher |
 | Redirect works, no event written | Remote_User blank, or signer lacks access | Run `DIAG_MODE`; check `(AuditErrors)`; signer needs Editor access and membership of `LocalDomainAdmins` (or `EXTRA_READER`) |
 | `AuditError`: "View (LoginsByUser) not found" | View name wrong or not created | Appendix A.1 exact name with parentheses |

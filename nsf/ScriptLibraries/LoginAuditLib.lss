@@ -1,7 +1,7 @@
 '===========================================================================
 ' LoginAuditLib.lss  -  Script Library "LoginAuditLib"
 '
-' Version  : 4.2.1
+' Version  : 4.2.2
 ' Requires : HCL Domino 12.0.1+ (developed against Domino 14 class docs)
 '
 ' PURPOSE
@@ -674,3 +674,21 @@ Function PathEncode(ByVal s As String) As String
     Next i
     PathEncode = out
 End Function
+
+' ---------------------------------------------------------------------------
+' Probe: "?OpenAgent&probe" lets a login page or the hook check that the agent
+' is installed and runs (signed) BEFORE it sends users through it.  The agent
+' answers at once and does nothing else: no record, no redirect, no session use.
+' A missing agent gives HTTP 404, an unsigned or failing one HTTP 500; the page
+' then leaves RedirectTo / the sign-out link unchanged.
+' ---------------------------------------------------------------------------
+Function IsProbe(web As NotesDocument) As Boolean
+    IsProbe = HasQueryArg(web, "probe")
+End Function
+
+Sub SendProbeReply(ByVal agentName As String)
+    Print "Content-Type: application/json; charset=UTF-8"
+    Print "Cache-Control: no-store"
+    Print ""
+    Print |{"ok":true,"agent":"| & agentName & |"}|
+End Sub

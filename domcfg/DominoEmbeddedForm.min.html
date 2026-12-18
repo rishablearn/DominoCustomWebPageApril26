@@ -9,7 +9,7 @@
 <title>Secure Login - HCL Domino</title>
 <script>
 const DominoLoginConfig = {
-version: "4.2.1",
+version: "4.2.2",
 versionDate: "2026-12-18",
 branding: {
 companyName: "Your Company Name",
@@ -109,7 +109,8 @@ showQuickLinks: false,               // Quick links grid (footerLinks below repl
 enableTranslations: true,            // Multi-language support
 enableCaptcha: true,                 // CAPTCHA verification
 enableMFA: false,                    // TOTP multi-factor authentication (Domino 12.0.1+)
-enableLoginAudit: true               // Record successful logins via the LoginLanding agent (domcfg.nsf)
+enableLoginAudit: true,              // Record successful logins via the LoginLanding agent (domcfg.nsf)
+showStatusChips: false               // "Sign-in tracking / MFA / CAPTCHA: On|Off" chips under the form (the tracking notice line is shown either way)
 },
 mfa: {
 enable: false,
@@ -132,7 +133,8 @@ showScratchCodeOption: true
 loginAudit: {
 enable: true,
 landingUrl: "/domcfg.nsf/LoginLanding?OpenAgent",   // "/loginaudit.nsf/..." for a dedicated database
-defaultNext: "/verse"
+defaultNext: "/verse",
+verifyAgent: true
 },
 debug: {
 showStatusPanel: false
@@ -183,7 +185,7 @@ text: "Business email, calendar, and collaboration designed for the way you work
 }
 },
 systemStatus: {
-enable: true,
+enable: false,                   // optional: true shows "System Status: ..." in the top bar
 label: "System Status:",
 text: "Operational",             // static text (no checkUrl)
 checkUrl: "",
@@ -199,19 +201,11 @@ options: [
 ]
 },
 sso: {
-enable: true,
+enable: false,
 dividerText: "Or sign in using Corporate SSO",
-providers: [
-{ label: "Microsoft Entra ID", url: "#", icon: "diamond", color: "#2f8fe6" },   // SET BEFORE GO-LIVE
-{ label: "Okta SSO",           url: "#", icon: "ring",    color: "#1f5fd6" }    // SET BEFORE GO-LIVE
-]
+providers: []
 },
-footerLinks: [
-{ text: "Contact IT Service Desk", url: "mailto:itsupport@yourorg.com" },
-{ text: "Security Policy",         url: "#" },
-{ text: "Privacy Statement",       url: "#" },
-{ text: "Terms of Use",            url: "#" }
-],
+footerLinks: [],
 disclaimer: {
 enable: true,
 title: "Authorized use only",
@@ -1565,6 +1559,8 @@ padding: 20px 16px 32px;
 .security-notice { margin-top: 14px; padding-top: 12px; }
 .audit-info { margin-top: 10px; text-align: center; }
 .audit-info[hidden] { display: none; }
+.quick-links:empty { display: none; }
+.ai-chips[hidden] { display: none; }
 .ai-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ai-chip { font-size: 0.68rem; line-height: 1; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--input-border); color: var(--text-secondary); white-space: nowrap; }
 .ai-chip.on { border-color: var(--success-color); color: var(--success-color); }
@@ -1885,6 +1881,59 @@ background: var(--sc-surface, #fff);
 .disclaimer-icon { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--sc-muted, #5b6475); }
 body[data-layout="showcase"] .version-info { background: transparent; color: var(--sc-muted); }
 body[data-layout="showcase"] .audit-info { margin-top: 14px; }
+@media (min-width: 901px) and (max-height: 1100px) {
+body[data-layout="showcase"] .login-container { padding: 44px 32px 8px; }
+body[data-layout="showcase"] .top-bar { padding-top: 4px; padding-bottom: 4px; }
+body[data-layout="showcase"] .login-card { max-width: 460px; }
+body[data-layout="showcase"] .logo-section { margin-bottom: 8px; }
+body[data-layout="showcase"] .company-logo { max-height: 40px; }
+body[data-layout="showcase"] .logo-text-fallback { font-size: 1.3rem; }
+body[data-layout="showcase"] .welcome-section { margin-bottom: 10px; }
+body[data-layout="showcase"] .welcome-title { font-size: 1.55rem; margin-bottom: 2px; }
+body[data-layout="showcase"] .welcome-subtitle { font-size: 0.92rem; }
+body[data-layout="showcase"] .security-notice { margin-bottom: 12px; padding: 8px 12px; font-size: 0.84rem; gap: 10px; }
+body[data-layout="showcase"] .security-notice .security-icon { width: 18px; height: 18px; }
+body[data-layout="showcase"] .form-group { margin-bottom: 10px; }
+body[data-layout="showcase"] .form-label,
+body[data-layout="showcase"] .label-row .form-label { margin-bottom: 5px; font-size: 0.88rem; }
+body[data-layout="showcase"] .form-input { height: 42px; font-size: 0.95rem; }
+body[data-layout="showcase"] .captcha-container { margin: 0 0 12px; padding: 8px 12px; }
+body[data-layout="showcase"] .captcha-container:not([style*="none"]) { row-gap: 6px; }
+body[data-layout="showcase"] #captchaInstruction { display: none; }
+body[data-layout="showcase"] .captcha-question,
+body[data-layout="showcase"] .captcha-input,
+body[data-layout="showcase"] .captcha-btn { height: 36px; min-height: 36px; }
+body[data-layout="showcase"] #captchaCanvas { height: 36px; }
+body[data-layout="showcase"] .form-options { flex-direction: row; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; font-size: 0.88rem; }
+body[data-layout="showcase"] .form-options .checkbox-label { width: auto; flex: 0 0 auto; }
+body[data-layout="showcase"] .form-options .access-mode { flex-basis: 100%; }
+body[data-layout="showcase"] .submit-btn { height: 44px; font-size: 0.98rem; }
+body[data-layout="showcase"] .sso-section { margin-top: 14px; }
+body[data-layout="showcase"] .sso-divider { margin-bottom: 10px; }
+body[data-layout="showcase"] .sso-btn { height: 40px; }
+body[data-layout="showcase"] .audit-info { margin-top: 8px; }
+body[data-layout="showcase"] .login-footer { padding-top: 4px; }
+body[data-layout="showcase"] .footer-text { margin-bottom: 2px; }
+.disclaimer { margin-top: 6px; padding: 6px 10px; font-size: 0.72rem; line-height: 1.35; }
+body[data-layout="showcase"] .version-info { margin-top: 2px; padding: 0; }
+body[data-layout="showcase"] .hero-card { padding: 14px 18px; }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+body[data-layout="showcase"] .login-container { padding-top: 40px; }
+body[data-layout="showcase"] .company-logo { max-height: 32px; }
+body[data-layout="showcase"] .welcome-title { font-size: 1.4rem; }
+body[data-layout="showcase"] .welcome-subtitle { display: none; }
+body[data-layout="showcase"] .security-notice { padding: 6px 10px; margin-bottom: 10px; }
+body[data-layout="showcase"] .form-group { margin-bottom: 8px; }
+body[data-layout="showcase"] .form-label,
+body[data-layout="showcase"] .label-row .form-label { margin-bottom: 3px; }
+body[data-layout="showcase"] .form-input { height: 38px; }
+body[data-layout="showcase"] .captcha-container { margin-bottom: 8px; padding: 6px 10px; }
+body[data-layout="showcase"] .captcha-title { display: none; }
+body[data-layout="showcase"] .form-options { gap: 4px 20px; margin-bottom: 8px; }
+body[data-layout="showcase"] .submit-btn { height: 40px; }
+body[data-layout="showcase"] .audit-info { margin-top: 4px; }
+}
 @media (max-width: 1100px) {
 body[data-layout="showcase"] { --hero-width: 42%; }
 body[data-layout="showcase"] .hero-card { flex-direction: column; align-items: flex-start; }
@@ -2294,7 +2343,7 @@ role="alert" aria-live="assertive"></div>
 <strong>HCL Domino</strong>
 </div>
 <div class="version-info" id="versionInfo">
-<span>Version <span id="versionNumber">4.2.1</span></span>
+<span>Version <span id="versionNumber">4.2.2</span></span>
 <span class="version-date" id="versionDate">2026-12-18</span>
 </div>
 </footer>
@@ -2713,6 +2762,39 @@ return (path.charAt(0) === '/' && path.charAt(1) !== '/') ? path : '';
 function protectedUrl() {
 const p = window.location.pathname + window.location.search;
 return /[?&](login|logout)(?:[&=]|$)/i.test(p) || /\$\$login/i.test(p) || p === '/' ? '' : p;
+}
+var auditAgentOk = null;
+function auditConfigured() {
+var c = DominoLoginConfig;
+return !!(c.features && c.features.enableLoginAudit && c.loginAudit && c.loginAudit.enable);
+}
+function auditActive() {
+if (!auditConfigured()) return false;
+return DominoLoginConfig.loginAudit.verifyAgent === false || auditAgentOk === true;
+}
+function verifyAuditAgent(done) {
+var c = DominoLoginConfig;
+if (!auditConfigured() || c.loginAudit.verifyAgent === false) { done(); return; }
+var base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
+var key = 'laAgentOk:' + base;
+var cached = null;
+try { cached = sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
+if (cached === '1' || cached === '0') { auditAgentOk = cached === '1'; done(); return; }
+if (!window.fetch) { auditAgentOk = false; done(); return; }
+var ctl = window.AbortController ? new AbortController() : null;
+var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+fetch(base + (base.indexOf('?') >= 0 ? '&' : '?') + 'probe=1', {
+method: 'GET', credentials: 'same-origin', cache: 'no-store',
+redirect: 'manual', signal: ctl ? ctl.signal : undefined
+}).then(function (r) {
+auditAgentOk = r.type === 'opaqueredirect' || (r.status >= 200 && r.status < 400);
+}, function () {
+auditAgentOk = false;
+}).then(function () {
+clearTimeout(timer);
+try { sessionStorage.setItem(key, auditAgentOk ? '1' : '0'); } catch (e) { /* ignore */ }
+done();
+});
 }
 function buildLandingUrl(c, requested) {
 const base = c.loginAudit.landingUrl || '/domcfg.nsf/LoginLanding?OpenAgent';
@@ -3328,9 +3410,7 @@ if (!redirect) return;
 var explicit = new URLSearchParams(window.location.search).get('RedirectTo') || protectedUrl();
 var mode = selectedModeUrl();
 var target = (accessModeChosen && mode) || explicit || mode || (c.domino && c.domino.defaultRedirectTo) || '/';
-redirect.value = (c.features && c.features.enableLoginAudit && c.loginAudit && c.loginAudit.enable)
-? buildLandingUrl(c, target)
-: target;
+redirect.value = auditActive() ? buildLandingUrl(c, target) : target;
 }
 function initAccessModes() {
 var am = DominoLoginConfig.accessModes || {};
@@ -3461,6 +3541,7 @@ initSystemStatus();
 initOptionsRow();
 initAccessModes();
 updateRedirect();
+verifyAuditAgent(function () { updateRedirect(); renderAuditInfo(currentStrings); setupStatusPanel(); });
 initSso();
 initFooterLinks();
 initDisclaimer();
@@ -3681,7 +3762,7 @@ if (!box) return;
 var en = (cfg.i18n && cfg.i18n.languages && cfg.i18n.languages.en && cfg.i18n.languages.en.strings) || {};
 s = s || currentStrings || {};
 function tx(k) { return s[k] || en[k] || ''; }
-var trackingOn = !!(cfg.loginAudit && cfg.loginAudit.enable && cfg.features && cfg.features.enableLoginAudit);
+var trackingOn = auditActive();
 var mfaOn      = !!((cfg.features && cfg.features.enableMFA) || (cfg.mfa && cfg.mfa.enable));
 var captchaOn  = !!(cfg.features && cfg.features.enableCaptcha);
 [['aiTracking', 'auditChipTracking', trackingOn],
@@ -3692,20 +3773,23 @@ if (!el) return;
 el.textContent = tx(c[1]) + ': ' + (c[2] ? tx('auditChipOn') : tx('auditChipOff'));
 el.className = 'ai-chip' + (c[2] ? ' on' : '');
 });
+var chipsOn = !!(cfg.features && cfg.features.showStatusChips);
+var chips = box.querySelector('.ai-chips');
+if (chips) chips.hidden = !chipsOn;
 var t = document.getElementById('aiText');
 if (t) t.textContent = trackingOn ? tx('auditInfoText') : '';
-box.hidden = !(trackingOn || mfaOn || captchaOn);
+box.hidden = chipsOn ? !(trackingOn || mfaOn || captchaOn) : !trackingOn;
 }
 function setupStatusPanel() {
 var cfg = DominoLoginConfig;
 if (!cfg.debug?.showStatusPanel) return;
 var panel = document.getElementById('featureStatusPanel');
 if (!panel) return;
-var trackingOn = !!(cfg.loginAudit?.enable && cfg.features?.enableLoginAudit);
+var trackingOn = auditActive();
 var mfaOn      = !!(cfg.features?.enableMFA || cfg.mfa?.enable);
 var captchaOn  = !!(cfg.features?.enableCaptcha);
 [
-{ id: 'fspTracking', label: 'Login audit', on: trackingOn },
+{ id: 'fspTracking', label: auditConfigured() && auditAgentOk === false ? 'Login audit (agent not found)' : 'Login audit', on: trackingOn },
 { id: 'fspMFA',      label: 'MFA',      on: mfaOn      },
 { id: 'fspCaptcha',  label: 'CAPTCHA',  on: captchaOn  }
 ].forEach(function(item) {

@@ -1,7 +1,7 @@
 '===========================================================================
 ' LoginLanding.lss  -  Agent "LoginLanding"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 4.2.1
+' Version  : 4.2.2
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -55,6 +55,10 @@ Sub Initialize()
 
     Set web = session.DocumentContext
     Set db = session.CurrentDatabase
+    If IsProbe(web) Then
+        Call SendProbeReply("LoginLanding")
+        Exit Sub
+    End If
     nextUrl = SafeNext(GetQueryParam(web, "next"))
 
     If DIAG_MODE Then

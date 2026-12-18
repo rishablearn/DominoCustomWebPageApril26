@@ -1,5 +1,5 @@
 /*!
- * loginaudit-hook.js  v4.2.1  -  generic login-tracking hook for ANY Domino login form
+ * loginaudit-hook.js  v4.2.2  -  generic login-tracking hook for ANY Domino login form
  *
  * WHAT IT DOES
  *   Makes the browser pass through the LoginLanding agent after Domino has
@@ -23,8 +23,9 @@
  *     data-enable="false"          switch tracking off without removing the tag
  *     data-logout="/domcfg.nsf/LogoutLanding?OpenAgent"   sign-out agent URL (default)
  *     data-track-logout="false"    leave ?Logout links on the page untouched
+ *     data-verify="false"          skip the agent check below (not recommended)
  *   Or define  window.LoginAuditHookConfig = { landingUrl, defaultNext, fieldName, enable,
- *   logoutUrl, trackLogout }  BEFORE the tag.  The same file can also be pasted inline.
+ *   logoutUrl, trackLogout, verify }  BEFORE the tag.  The same file can also be pasted inline.
  *
  * SIGN-OUT / TIME SPENT
  *   On any page that includes this file, a click on a same-origin link to a Domino
@@ -34,6 +35,13 @@
  *   performs the normal Domino ?Logout.  Logout buttons that are not plain links
  *   (for example inside an application's own JavaScript) are not seen; those
  *   sessions end by inactivity timeout instead.
+ *
+ * FAIL-SAFE
+ *   Before rewriting anything the hook asks each agent "&probe" (the agent answers
+ *   at once and records nothing).  Only when it answers are RedirectTo / sign-out
+ *   links changed.  A missing agent (404), an unsigned or failing one (500) or no
+ *   answer leaves the page exactly as it was, so sign-in and sign-out keep working
+ *   untracked instead of ending on an error page.  Results are kept per browser tab.
  *
  * SECURITY
  *   Only same-origin paths are passed as "next"; the agent validates it again
@@ -57,6 +65,37 @@
     var ENABLED      = opt('enable', 'enable', 'true') !== 'false';
     var LOGOUT       = opt('logoutUrl', 'logout', '/domcfg.nsf/LogoutLanding?OpenAgent');
     var TRACK_LOGOUT = ENABLED && opt('trackLogout', 'track-logout', 'true') !== 'false';
+    var VERIFY       = opt('verify', 'verify', 'true') !== 'false';
+
+    // ---- agent check ("&probe") ---------------------------------------------
+    // state[url]: undefined = not asked, null = asking, true = answered, false = missing
+    var state = {};
+    function agentOk(url) { return !VERIFY || state[url] === true; }
+    function probe(url, then) {
+        if (!VERIFY || state[url] !== undefined) { if (then && state[url] !== null) then(); return; }
+        var key = 'laAgentOk:' + url, cached = null;
+        try { cached = w.sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
+        if (cached === '1' || cached === '0') { state[url] = cached === '1'; if (then) then(); return; }
+        if (!w.XMLHttpRequest) { state[url] = false; return; }
+        state[url] = null;
+        var x = new w.XMLHttpRequest(), finished = false;
+        function finish(ok) {
+            if (finished) return;
+            finished = true;
+            state[url] = ok;
+            try { w.sessionStorage.setItem(key, ok ? '1' : '0'); } catch (e) { /* ignore */ }
+            if (then) then();
+        }
+        try {
+            x.open('GET', url + (url.indexOf('?') >= 0 ? '&' : '?') + 'probe=1', true);
+            x.timeout = 4000;
+            // 200 = the probe answered.  An older agent redirects (XHR follows it
+            // to a page that loads with 200), so any 2xx counts; 404/500 do not.
+            x.onload = function () { finish(x.status >= 200 && x.status < 300); };
+            x.onerror = x.ontimeout = x.onabort = function () { finish(false); };
+            x.send();
+        } catch (e) { finish(false); }
+    }
 
     var parser = d.createElement('a');
 
@@ -117,7 +156,7 @@
     }
 
     function apply(f) {
-        if (!ENABLED || !f || !isLoginForm(f)) return;
+        if (!ENABLED || !agentOk(LANDING) || !f || !isLoginForm(f)) return;
         var field = findField(f);
         var target = originalTarget(field);
         if (!field) {
@@ -135,8 +174,15 @@
 
     // At load (covers forms submitted programmatically) and again on submit
     // (covers forms whose RedirectTo is changed later by other scripts).
-    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', applyAll);
-    else applyAll();
+    function start() {
+        if (!ENABLED) return;
+        var i, hasLogin = false;
+        for (i = 0; i < d.forms.length; i++) if (isLoginForm(d.forms[i])) hasLogin = true;
+        if (hasLogin) probe(LANDING, applyAll);
+        if (TRACK_LOGOUT) probe(LOGOUT, null);
+    }
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start);
+    else start();
     d.addEventListener('submit', function (e) { apply(e.target); }, true);
 
     // ---- Sign-out links -----------------------------------------------------
@@ -157,7 +203,7 @@
         while (a && a.nodeName !== 'A') a = a.parentNode;
         if (!a || !a.getAttribute('href')) return;
         var u = logoutHref(a.href);
-        if (u) a.href = u;                               // the browser then follows the new href
+        if (u && agentOk(LOGOUT)) a.href = u;                               // the browser then follows the new href
     }
 
     if (TRACK_LOGOUT) {
@@ -165,5 +211,9 @@
         d.addEventListener('auxclick', onLogoutClick, true);
     }
 
-    w.LoginAuditHook = { version: '4.2.1', wrap: wrap, apply: apply, logoutHref: logoutHref, enabled: ENABLED };
+    w.LoginAuditHook = {
+        version: '4.2.2', wrap: wrap, apply: apply, logoutHref: logoutHref, enabled: ENABLED,
+        // true / false once the agents have answered the probe (null while asking)
+        status: function () { return { landing: VERIFY ? state[LANDING] : true, logout: VERIFY ? state[LOGOUT] : true }; }
+    };
 })(window, document);

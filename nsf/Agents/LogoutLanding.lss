@@ -1,7 +1,7 @@
 '===========================================================================
 ' LogoutLanding.lss  -  Agent "LogoutLanding"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 4.2.1
+' Version  : 4.2.2
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -45,6 +45,10 @@ Sub Initialize()
 
     Set web = session.DocumentContext
     Set db = session.CurrentDatabase
+    If IsProbe(web) Then
+        Call SendProbeReply("LogoutLanding")
+        Exit Sub
+    End If
     nextUrl = LogoutNext(GetQueryParam(web, "next"))
 
     Call RecordLogout(session, db, web)
