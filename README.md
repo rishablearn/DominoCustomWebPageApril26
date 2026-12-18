@@ -31,14 +31,20 @@ archive/      EVALUATION.md - review that led to this design
 
 ## Quick start
 
-Where each file goes: Deployment.md section 1, *What goes where*. Everything goes into `domcfg.nsf` except the installer (local scratch database) and `applications.json` (server disk).
+Follow **[Deployment.md](Deployment.md)**, *Part 1. Install*: 15 numbered steps, one path, no choices.
 
-1. Install the design into `domcfg.nsf`: run the installer (`CHECK`, then `UPDATE`) - Deployment.md section 3 - **or create it by hand** step by step - Appendix A. Check `https://<SERVER>/domcfg.nsf/LoginLanding?OpenAgent&probe=1` answers `{"ok":true,...}` before you change a login form.
-2. Set the constants, recompile and sign the tracking elements, schedule the purge agent - section 4.
-3. Import `LoginActivityViewer.html` and `loginaudit-hook.js` as file resources - section 5.
-4. Connect your login form (option A, B, C or D) and route sign-out links through `LogoutLanding` - section 6.
-5. Register the Verse extension - section 7.
-6. Run the test plan - section 8; production notes - section 9.
+| Steps | What |
+|---|---|
+| 0 | Checklist: what you need before you start |
+| 1-2 | Copy the package to your PC; back up `domcfg.nsf` |
+| 3-4 | Access for the signing ID (ACL, server document) |
+| 5-7 | Create the script library, 6 agents and 4 views in `domcfg.nsf` (by hand, every click described) |
+| 8-10 | Sign, restart HTTP, check the agents answer |
+| 11-12 | Login Activity page; branded login page and Sign In Form Mapping |
+| 13 | **More > Login Activity** in HCL Verse |
+| 14-15 | Test; go live |
+
+Everything optional (your own login form instead of the branded page, the automatic installer, SSO buttons, proxy, e-mail alerts, separate database) is in *Part 2. Additional capabilities*. Settings, the full test plan, troubleshooting, upgrade and uninstall are in *Part 3. Reference*.
 
 ## Maintaining
 

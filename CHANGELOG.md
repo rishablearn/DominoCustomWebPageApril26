@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 ## [Unreleased]
 
 ### Changed (documentation)
+- Deployment.md rewritten for clarity. **Part 1. Install**: Steps 0-15 in order, one path with no choices (manual install into `domcfg.nsf`, branded login page, Verse, test, go live); every step names the menu, the exact values to type and what you should see, with a check table after the agents are created. **Part 2. Additional capabilities**: own login form (script line, entry link, field formula), exact sign-out from own pages, automatic installer, login page extras, e-mail alerts, reverse proxy, MFA/SSO, reviewer forms, separate database, diagnostics. **Part 3. Reference**: how it works, settings, full test plan, troubleshooting, upgrade, turn off / uninstall, pasting `.lss` by parts, file list.
+- Fixed stale installer report counts (now 4 views, 6 agents). Signing step notes that enabling a scheduled agent signs it with the current ID, so scheduling is done while using the signing ID.
+- README quick start and the login page's header comment follow the new steps (form `LoginFormBranded` + Sign In Form Mapping instead of `$$LoginUserForm`).
+
+### Changed (documentation)
 - Deployment.md describes `domcfg.nsf` throughout: the dedicated-database details (installer `NEW`, its ACL, URLs, 3.x upgrade) moved out of sections 1-6 into the new **Appendix C**, which lists every difference in one place.
 - **Appendix A** rewritten as a complete manual installation into `domcfg.nsf` without the installer: ACL entries, script library, all 6 agents with exact names and properties (trigger, target, run as web user, security level), all 4 views with selection formulas, column titles, formulas and sorting, optional forms with field types, signing, schedule, file resources and probe checks. Section 3, the order of work, *What goes where*, README and troubleshooting point to it.
 
