@@ -423,8 +423,27 @@ EH:
 End Function
 
 Function SrcPath(relPath As String) As String
-	' File below <REPO_FOLDER>\nsf\ ; the manifest uses "/" in paths.
-	SrcPath = gRoot & "nsf" & gSep & Replace(Replace(relPath, "/", gSep), IfText(gSep = "\", "/", "\"), gSep)
+	' File below <REPO_FOLDER>\nsf\ ; the manifest uses "/" in paths. A leading "../" means the
+	' repository root (e.g. ../domcfg/loginaudit-hook.js), resolved here: Dir$ and NotesStream do
+	' not reliably accept ".." in a path (Dir$ raises error 76 "Path not found").
+	Dim r As String
+	r = Replace(Trim$(relPath), "\", "/")
+	If Left$(r, 3) = "../" Then
+		SrcPath = gRoot & Replace(Mid$(r, 4), "/", gSep)
+	Else
+		SrcPath = gRoot & "nsf" & gSep & Replace(r, "/", gSep)
+	End If
+End Function
+
+Function FileExists(fullPath As String) As Boolean
+	' True when the file exists. Dir$ raises error 76 (instead of returning "") when a folder
+	' in the path does not exist; that counts as "missing", never as an installer crash.
+	On Error GoTo EH
+	FileExists = (Dir$(fullPath, 0) <> "")
+	Exit Function
+EH:
+	FileExists = False
+	Exit Function
 End Function
 
 Function CheckSources(session As NotesSession, nForm As Long, nView As Long, nLib As Long, nAgent As Long, nRes As Long) As String
@@ -447,7 +466,7 @@ Function CheckSources(session As NotesSession, nForm As Long, nView As Long, nLi
 				s = s & "  - MANIFEST line " & (i + 1) & ": expected kind|name|file" & Chr$(10)
 			Else
 				kind = UCase$(Trim$(CStr(parts(0))))
-				If Dir$(SrcPath(Trim$(CStr(parts(2))))) = "" Then
+				If Not FileExists(SrcPath(Trim$(CStr(parts(2))))) Then
 					s = s & "  - missing file: " & SrcPath(Trim$(CStr(parts(2)))) & Chr$(10)
 				ElseIf kind = "L" Or kind = "A" Then
 					src = ReadTextFile(session, Trim$(CStr(parts(2))), detail)
