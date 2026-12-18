@@ -201,7 +201,7 @@ Sub Initialize
 	Messagebox IfText(okVerify, "Installer finished and VERIFIED.", "Installer finished, but VERIFICATION FAILED - the design is NOT all in the database.") & Chr$(10) & Chr$(10) & _
 	"Version " & gVersion & Chr$(10) & DescribeDb(db) & Chr$(10) & Chr$(10) & report & Chr$(10) & Chr$(10) & _
 	AclSummary(db) & Chr$(10) & Chr$(10) & _
-	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the whole database with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) import nsf\WebContent\LoginActivityViewer.html and domcfg\loginaudit-hook.js as file resources, (5) continue with Deployment.md sections 4-8. Delete this installer agent." & Chr$(10) & _
+	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the tracking design elements (not the whole database) with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) import nsf\WebContent\LoginActivityViewer.html and domcfg\loginaudit-hook.js as file resources, (5) continue with Deployment.md sections 4-8. Delete this installer agent." & Chr$(10) & _
 	"Stage logs: " & gRoot & "installer_*.log", , "Installer"
 	Exit Sub
 

@@ -4,11 +4,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed (documentation)
+- Deployment.md sections 2-7 rewritten as step-by-step procedures: requirements table, deployment worksheet and order of work (2); workstation preparation, creating the installer agent, constants with examples, separate `CHECK` and `UPDATE` runs with expected messages and checkpoints, upgrade and uninstall (3); constants table, signing with the service ID, purge schedule, server security (4); file-resource import with checks (5); finding the login form in use and detailed steps plus a checkpoint for each option A-D, rollback table (6); Verse registration with `set config` commands and a test (7).
+- Fixed: the test table was split in two, the troubleshooting table had duplicate rows and a contradictory HTTP 500 row.
+
+### Fixed
+- Installer final message said to sign "the whole database"; it now says to sign only the tracking design elements (required for `domcfg.nsf`).
+
 ## [4.0.0] - 2026-11-22
 
 ### Changed (breaking)
 - **Login tracking is independent of the login page and lives in `domcfg.nsf` by default.** The installer's default target is now `TARGET_FILE = "domcfg.nsf"`, `INSTALL_MODE = "UPDATE"`. For `domcfg.nsf` it never creates the database, never changes its title, `-Default-` or `Anonymous`, and only adds or raises `SIGNER_ID` and `REVIEW_GROUP` to Editor; `NEW` is refused. A dedicated `loginaudit.nsf` still works as before (set `TARGET_FILE`). `CHECK` and the final report show the `-Default-` / `Anonymous` levels with a warning when they are too low.
-- Default landing URL is `/domcfg.nsf/LoginLanding?OpenAgent` (branded page, hook, Verse link). Upgrading from 3.x: Deployment.md section 3.3.
+- Default landing URL is `/domcfg.nsf/LoginLanding?OpenAgent` (branded page, hook, Verse link). Upgrading from 3.x: Deployment.md section 3.7.
 - Agents and viewer no longer assume a database name: URLs come from `NotesDatabase.FilePath` (`DbUrlPath`) and the viewer's own location; the "not me" mail names the actual database.
 
 ### Added
