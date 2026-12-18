@@ -1,13 +1,13 @@
 '===========================================================================
 ' LoginAuditLib.lss  -  Script Library "LoginAuditLib"
 '
-' Version  : 4.1.0
+' Version  : 4.2.0
 ' Requires : HCL Domino 12.0.1+ (developed against Domino 14 class docs)
 '
 ' PURPOSE
 ' -------
 ' Shared configuration and helper functions for the login-audit agents:
-'   LoginLanding, Heartbeat, GetLoginHistory, NotMe, PurgeLoginAudit
+'   LoginLanding, LogoutLanding, Heartbeat, GetLoginHistory, NotMe, PurgeLoginAudit
 '
 ' HOST   : the database the installer targets - domcfg.nsf (default, no extra
 '          database) or a dedicated loginaudit.nsf.  No code depends on the
@@ -47,6 +47,14 @@ Const HEARTBEAT_MIN_SEC   = 20                   ' ignore heartbeats arriving fa
 Const HEARTBEAT_MAX_GAP_MIN = 60                 ' a heartbeat after a longer silence is not attached to the event
 Const ACTIVE_WINDOW_MIN   = 3                    ' last heartbeat within N minutes => "active"
 Const RETENTION_DAYS      = 365                  ' purge agent horizon (decision: 180-365)
+
+' Sessions.  A session ends at sign-out (LogoutLanding agent) or, without a
+' sign-out, when it has been idle longer than SESSION_IDLE_MIN.  Set this to
+' the Idle session timeout of your Internet Site / Server document (Domino Web
+' Engine tab; 30 minutes is the usual default - verify your value).
+Const SESSION_IDLE_MIN    = 30
+Const LOGOUT_URL          = "/names.nsf?Logout"  ' Domino logout URL command (RedirectTo is appended)
+Const LOGOUT_NEXT         = "/"                  ' where users land after sign-out if no valid ?next=
 
 ' Reverse proxy / WAF.  TESTING (no proxy): leave empty.
 ' PRODUCTION: comma-separated IPs of YOUR proxies/load balancers, e.g.
@@ -571,3 +579,98 @@ Sub LogAuditError(session As NotesSession, db As NotesDatabase, ByVal agentName 
     it.IsReaders = True
     Call e.Save(True, False)
 End Sub
+
+'===========================================================================
+' Sessions: sign-out and time spent
+'   Time spent = EndTime - LoginTime.  EndTime is the sign-out time (exact) or,
+'   for a session that expired without sign-out, the last activity seen
+'   (LastSeen from heartbeats).  Without any activity record the time spent
+'   is unknown and DurationSec is not written - never a guess.
+'===========================================================================
+
+' The caller's newest OPEN session (no EndTime, no EndReason) on this device,
+' preferring the same IP.  Scans the newest 10 events.  Nothing if none.
+Function FindOpenSession(view As NotesView, ByVal caller As String, ByVal ip As String, _
+                         ByVal devKey As String) As NotesDocument
+    Dim vec      As NotesViewEntryCollection
+    Dim entry    As NotesViewEntry
+    Dim doc      As NotesDocument
+    Dim devMatch As NotesDocument
+    Dim n        As Integer
+    Set FindOpenSession = Nothing
+    Set vec = view.GetAllEntriesByKey(caller, True)
+    If vec Is Nothing Then Exit Function
+    Set entry = vec.GetFirstEntry()                 ' newest first
+    Do While Not (entry Is Nothing)
+        If n >= 10 Then Exit Do
+        Set doc = entry.Document
+        If Not (doc Is Nothing) Then
+            If IsOpenSession(doc) And ItemStr(doc, "DeviceKey") = devKey Then
+                If ItemStr(doc, "IP") = ip Then
+                    Set FindOpenSession = doc
+                    Exit Function
+                End If
+                If devMatch Is Nothing Then Set devMatch = doc
+            End If
+        End If
+        n = n + 1
+        Set entry = vec.GetNextEntry(entry)
+    Loop
+    Set FindOpenSession = devMatch                  ' same browser, IP changed (VPN, Wi-Fi)
+End Function
+
+Function IsOpenSession(doc As NotesDocument) As Boolean
+    IsOpenSession = (Not doc.HasItem("EndTime")) And (ItemStr(doc, "EndReason") = "")
+End Function
+
+' Last activity known for a session: LastSeen (heartbeat), else LoginTime.
+Function LastActivity(doc As NotesDocument) As NotesDateTime
+    Dim dt As NotesDateTime
+    Set dt = GetDt(doc, "LastSeen")
+    If dt Is Nothing Then Set dt = GetDt(doc, "LoginTime")
+    Set LastActivity = dt
+End Function
+
+' Closes a session.  endDt = Nothing records only the reason (time spent unknown).
+'   reason: LOGOUT (sign-out, exact) | EXPIRED (idle timeout) | NEW_SIGNIN (signed in
+'   again on the same browser) - the last two use the last activity seen.
+Sub EndSession(doc As NotesDocument, endDt As NotesDateTime, ByVal reason As String)
+    Dim loginDt As NotesDateTime
+    Dim secs    As Long
+    Call doc.ReplaceItemValue("EndReason", reason)
+    If Not (endDt Is Nothing) Then
+        Call doc.ReplaceItemValue("EndTime", endDt)
+        Call doc.ReplaceItemValue("LogoutTimeUTC", IsoUtc(endDt))
+        Set loginDt = GetDt(doc, "LoginTime")
+        If Not (loginDt Is Nothing) Then
+            secs = endDt.TimeDifference(loginDt)
+            If secs < 0 Then secs = 0
+            Call doc.ReplaceItemValue("DurationSec", secs)
+        End If
+    End If
+    Call doc.Save(True, False)
+End Sub
+
+' The end time to record for a session that ended WITHOUT sign-out: its last
+' heartbeat, or Nothing when no activity after sign-in was ever recorded.
+Function ImplicitEnd(doc As NotesDocument) As NotesDateTime
+    Set ImplicitEnd = Nothing
+    If ItemNum(doc, "Heartbeats") > 0 Then Set ImplicitEnd = GetDt(doc, "LastSeen")
+End Function
+
+' Percent-encodes everything except unreserved characters and "/" (for a
+' validated same-site path placed inside another URL's query string).
+Function PathEncode(ByVal s As String) As String
+    Dim i   As Integer
+    Dim ch  As String
+    Dim out As String
+    For i = 1 To Len(s)
+        ch = Mid$(s, i, 1)
+        If ch Like "[A-Za-z0-9]" Or InStr("/-_.~", ch) > 0 Then
+            out = out & ch
+        Else
+            out = out & "%" & Right$("0" & Hex$(Asc(ch)), 2)
+        End If
+    Next i
+    PathEncode = out
+End Function

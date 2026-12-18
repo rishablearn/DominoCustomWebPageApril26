@@ -1,12 +1,14 @@
 # HCL Domino Login Tracking + Login Activity (HCL Verse)
 
-**Version:** 4.1.0  
+**Version:** 4.2.0  
 **Last Updated:** 2026-12-18  
 **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)
 
-A **server-side login audit that works with any Domino login form**, installed into **`domcfg.nsf`** (no extra database, no custom page required; a dedicated `loginaudit.nsf` is still supported). Users see their last 5 successful logins (IP, time, approximate session duration, access source, new-IP / new-device flags) in an HCL Verse "Login Activity" window and can report a sign-in as "This wasn't me".
+A **server-side login audit that works with any Domino login form**, installed into **`domcfg.nsf`** (no extra database, no custom page required; a dedicated `loginaudit.nsf` is still supported). Users see their last 5 successful logins (IP, sign-in and sign-out time, time spent, access source, new-IP / new-device flags) in an HCL Verse "Login Activity" window and can report a sign-in as "This wasn't me".
 
 Connect a login form in one of four ways: **A** an entry URL through the `LoginLanding` agent (no form change), **B** one `<script>` line (`domcfg/loginaudit-hook.js`) in any login form, **C** a `RedirectTo` field formula, **D** the optional branded page (`domcfg/DominoEmbeddedForm.min.html`): picture-or-gradient showcase layout, company logo only, configurable app name, access mode, SSO buttons and disclaimer, works air-gapped (no web fonts, CDN or external images).
+
+Sign-out is recorded when users sign out through the `LogoutLanding` agent (viewer button, your own links, or `?Logout` links on pages with the hook); time spent is then exact. Other sessions end after an idle timeout or at the next sign-in. Screenshots: [docs/screenshots](docs/screenshots).
 
 > Status: written and statically checked, **not yet run on a Domino server**. Follow the test plan in the Deployment guide before production.
 
@@ -32,7 +34,7 @@ archive/      EVALUATION.md - review that led to this design
 1. Run the installer against `domcfg.nsf` (`CHECK`, then `UPDATE`) - Deployment.md section 3.
 2. Set the constants, recompile and sign the tracking elements, schedule the purge agent - section 4.
 3. Import `LoginActivityViewer.html` and `loginaudit-hook.js` as file resources - section 5.
-4. Connect your login form (option A, B, C or D) - section 6.
+4. Connect your login form (option A, B, C or D) and route sign-out links through `LogoutLanding` - section 6.
 5. Register the Verse extension - section 7.
 6. Run the test plan - section 8; production notes - section 9.
 

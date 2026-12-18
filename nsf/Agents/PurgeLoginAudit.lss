@@ -1,7 +1,7 @@
 '===========================================================================
 ' PurgeLoginAudit.lss  -  Agent "PurgeLoginAudit"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 4.1.0
+' Version  : 4.2.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -9,6 +9,9 @@
 ' Retention job.  Deletes LoginEvent documents older than RETENTION_DAYS
 ' (LoginAuditLib; default 365) and AuditError documents older than 30 days.
 ' Events with ReviewStatus = "OPEN" (unreviewed "not me" reports) are kept.
+' First it closes sessions that ended without sign-out (idle longer than
+' SESSION_IDLE_MIN): EndReason = EXPIRED, EndTime = last heartbeat and
+' DurationSec = time spent when activity was recorded (else time spent unknown).
 '
 ' SAFE BY DEFAULT: PURGE_DRY_RUN = True only COUNTS and logs what it would
 ' delete.  Review the agent log, then set PURGE_DRY_RUN = False and re-sign.
@@ -25,6 +28,7 @@ Use "LoginAuditLib"
 
 Const PURGE_DRY_RUN = True
 Const ERROR_DOC_DAYS = 30
+Const FINALIZE_SESSIONS = True   ' close sessions idle > SESSION_IDLE_MIN (EndReason EXPIRED); not affected by PURGE_DRY_RUN
 
 Sub Initialize()
     Dim session As New NotesSession
@@ -37,6 +41,8 @@ Sub Initialize()
     Set db = session.CurrentDatabase
 
     Call auditLog.LogAction("Start. Retention=" & RETENTION_DAYS & " days, DryRun=" & PURGE_DRY_RUN)
+
+    If FINALIZE_SESSIONS Then Call FinalizeSessions(db, auditLog)
 
     Call PurgeByFormula(db, auditLog, _
         |Form = "LoginEvent" & LoginTime < @Adjust(@Today; 0; 0; -| & RETENTION_DAYS & |; 0; 0; 0) & ReviewStatus != "OPEN"|, _
@@ -81,4 +87,30 @@ Sub PurgeByFormula(db As NotesDatabase, auditLog As NotesLog, ByVal formula As S
         Set doc = nextDoc
     Loop
     Call auditLog.LogAction(label & ": deleted " & removed & " document(s)")
+End Sub
+
+' Closes sessions that ended without a sign-out (see LoginAuditLib "Sessions").
+Sub FinalizeSessions(db As NotesDatabase, auditLog As NotesLog)
+    Dim dc      As NotesDocumentCollection
+    Dim doc     As NotesDocument
+    Dim actDt   As NotesDateTime
+    Dim nowDt   As NotesDateTime
+    Dim closed  As Long
+
+    Set nowDt = New NotesDateTime("")
+    Call nowDt.SetNow
+    Set dc = db.Search(|Form = "LoginEvent" & EndReason = "" & !@IsAvailable(EndTime) & | & _
+                       |LoginTime < @Adjust(@Now; 0; 0; 0; 0; -| & SESSION_IDLE_MIN & |; 0)|, Nothing, 0)
+    Set doc = dc.GetFirstDocument()
+    Do While Not (doc Is Nothing)
+        Set actDt = LastActivity(doc)
+        If Not (actDt Is Nothing) Then
+            If nowDt.TimeDifference(actDt) > SESSION_IDLE_MIN * 60 Then
+                Call EndSession(doc, ImplicitEnd(doc), "EXPIRED")
+                closed = closed + 1
+            End If
+        End If
+        Set doc = dc.GetNextDocument(doc)
+    Loop
+    Call auditLog.LogAction("Sessions: closed " & closed & " expired session(s)")
 End Sub

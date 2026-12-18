@@ -11,8 +11,10 @@ F|AuditError|Forms/AuditError.form
 V|(LoginsByUser)|Views/LoginsByUser.view
 V|(NotMeReports)|Views/NotMeReports.view
 V|(AuditErrors)|Views/AuditErrors.view
+V|(Sessions)|Views/Sessions.view
 L|LoginAuditLib|ScriptLibraries/LoginAuditLib.lss
 A|LoginLanding|Agents/LoginLanding.lss
+A|LogoutLanding|Agents/LogoutLanding.lss
 A|GetLoginHistory|Agents/GetLoginHistory.lss
 A|Heartbeat|Agents/Heartbeat.lss
 A|NotMe|Agents/NotMe.lss

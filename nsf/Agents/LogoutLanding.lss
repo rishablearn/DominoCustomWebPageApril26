@@ -1,0 +1,105 @@
+'===========================================================================
+' LogoutLanding.lss  -  Agent "LogoutLanding"  (host database: domcfg.nsf or loginaudit.nsf)
+'
+' Version  : 4.2.0
+' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
+'
+' WHAT IT DOES
+' ------------
+' Records a SIGN-OUT and the time spent, then signs the user out of Domino.
+' Point any sign-out link here instead of straight at /names.nsf?Logout:
+'     /<host>.nsf/LogoutLanding?OpenAgent&next=/
+' 1. While the session still exists, the caller is identified from the
+'    server-set Remote_User (never from the browser).
+' 2. The caller's open session on this browser (newest LoginEvent without an
+'    end, same device, same IP preferred) gets
+'        EndTime = now, EndReason = LOGOUT, LogoutTimeUTC,
+'        DurationSec = EndTime - LoginTime      (time spent, exact)
+' 3. Redirect to  /names.nsf?Logout&RedirectTo=<next>  so Domino ends the
+'    session.  next is validated (same-site path only, default LOGOUT_NEXT).
+' It FAILS OPEN: if recording fails the user is still signed out and an
+' AuditError document is written.  An anonymous request is simply redirected.
+'
+' Links that already go to ?Logout can be routed here automatically by
+' domcfg/loginaudit-hook.js on any page that includes it (Deployment.md 6.6).
+'
+' SECURITY  A cross-site link can sign a user out (as with any Domino ?Logout
+'           URL); it cannot sign anyone in or read data.
+'
+' AGENT PROPERTIES: On Schedule -> Never (or Action menu, as installed); act on
+'                   None; Run as web user UNCHECKED; signed by the service ID
+'                   (member of LocalDomainAdmins).
+'===========================================================================
+Option Public
+Option Declare
+Use "LoginAuditLib"
+
+Sub Initialize()
+    Dim session As New NotesSession
+    Dim web     As NotesDocument
+    Dim db      As NotesDatabase
+    Dim nextUrl As String
+
+    nextUrl = LOGOUT_NEXT
+    On Error GoTo ErrHandler
+
+    Set web = session.DocumentContext
+    Set db = session.CurrentDatabase
+    nextUrl = LogoutNext(GetQueryParam(web, "next"))
+
+    Call RecordLogout(session, db, web)
+
+Done:
+    Print "Cache-Control: no-store"
+    Print "Location: " & LOGOUT_URL & "&RedirectTo=" & PathEncode(nextUrl)
+    Print ""
+    Exit Sub
+
+ErrHandler:
+    Call LogAuditError(session, db, "LogoutLanding", Err, Erl, Error$)
+    Resume Done
+End Sub
+
+'---------------------------------------------------------------------------
+Sub RecordLogout(session As NotesSession, db As NotesDatabase, web As NotesDocument)
+    Dim caller As String
+    Dim ua     As String
+    Dim ip     As String
+    Dim devKey As String
+    Dim view   As NotesView
+    Dim target As NotesDocument
+    Dim nowDt  As NotesDateTime
+
+    caller = GetCaller(web, session)
+    If caller = "" Then Exit Sub                     ' already signed out: nothing to record
+
+    ua     = CleanText(GetCgi(web, "HTTP_USER_AGENT"), 300)
+    ip     = GetClientIp(web)
+    devKey = MakeDeviceKey(ParseBrowser(ua), ParseOS(ua), ParseDeviceType(ua))
+
+    Set view = db.GetView(VIEW_BY_USER)
+    If view Is Nothing Then Error 1001, "View " & VIEW_BY_USER & " not found in " & db.FilePath
+
+    Set target = FindOpenSession(view, caller, ip, devKey)
+    If target Is Nothing Then Exit Sub               ' sign-in was not recorded (other entry point)
+
+    Set nowDt = New NotesDateTime("")
+    Call nowDt.SetNow
+    Call target.ReplaceItemValue("LastSeen", nowDt)
+    Call EndSession(target, nowDt, "LOGOUT")
+End Sub
+
+' Same-site path for after sign-out; never back into a login/logout URL.
+Function LogoutNext(ByVal u As String) As String
+    Dim i As Integer
+    Dim low As String
+    LogoutNext = LOGOUT_NEXT
+    If Trim$(u) = "" Then Exit Function
+    u = SafeNext(u)                                  ' invalid input -> DEFAULT_NEXT
+    low = LCase$(u)
+    If InStr(low, "logoutlanding") > 0 Or InStr(low, "?logout") > 0 Or InStr(low, "&logout") > 0 Then Exit Function
+    For i = 1 To Len(u)
+        If Asc(Mid$(u, i, 1)) > 126 Then Exit Function    ' keep the Location header ASCII
+    Next i
+    LogoutNext = u
+End Function

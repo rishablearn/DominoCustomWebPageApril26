@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://www.lotus.com/dxl" version="14.0" name="(Sessions)">
+<code event="selection"><formula>SELECT Form = "LoginEvent"</formula></code>
+<column itemname="LoginTime" sort="descending" width="18"><code event="value"><formula>LoginTime</formula></code></column>
+<column itemname="UserCommon" width="22"><code event="value"><formula>UserCommon</formula></code></column>
+<column itemname="EndTime" width="18"><code event="value"><formula>EndTime</formula></code></column>
+<column itemname="TimeSpentMin" width="10"><code event="value"><formula>@If(@IsAvailable(DurationSec); @Round(DurationSec / 60); "")</formula></code></column>
+<column itemname="EndReason" width="12"><code event="value"><formula>@If(EndReason = ""; "OPEN"; EndReason)</formula></code></column>
+<column itemname="IP" width="16"><code event="value"><formula>IP</formula></code></column>
+<column itemname="Browser" width="14"><code event="value"><formula>Browser + " / " + OS</formula></code></column>
+</view>

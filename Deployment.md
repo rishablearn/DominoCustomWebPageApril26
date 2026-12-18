@@ -1,6 +1,6 @@
 # HCL Domino Login Tracking + Login Activity: Deployment Guide
 
-> **Version:** 4.1.0 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
+> **Version:** 4.2.0 | **Last Updated:** 2026-12-18 | **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)  
 > Written to documented HCL behaviour; **not yet executed on a server**. Items marked *(verify)* must be confirmed in testing. Use a non-production server first.
 
 Placeholders used below: `<SERVER>`, `<SERVICE_ID>` (the ID that signs the agents), `<REPO_FOLDER>` (this repository on the admin workstation), `<PROXY_IP_1>`, `<HOST>` (the host database, `domcfg.nsf` by default). Never put real credentials in these files.
@@ -12,7 +12,7 @@ Placeholders used below: `<SERVER>`, `<SERVICE_ID>` (the ID that signs the agent
 3. Install the tracking design with the DXL installer
 4. Configure, compile and sign
 5. File resources (viewer, hook)
-6. Connect a login form (any form)
+6. Connect a login form (any form), track sign-out (6.6)
 7. Verse extension
 8. Test plan
 9. Production notes and go-live checklist
@@ -98,7 +98,7 @@ Code lives in `.lss` files only (one copy). The installer imports forms and view
 ### Known limitations
 
 - Only **successful** web logins are recorded; a failed login never reaches the landing agent.
-- Session duration is approximate and measured only while a heartbeat source (the viewer) is open; otherwise "Not measured".
+- Time spent is **exact** only when the user signs out through a tracked sign-out link (section 6.6). Without a tracked sign-out the session is closed after `SESSION_IDLE_MIN` minutes of inactivity or by the next sign-in on the same browser, and time spent runs to the last heartbeat (viewer open) or shows "Not measured".
 - With option A alone, a user who bookmarks another URL (for example `/mail/jdoe.nsf`) and signs in there is not recorded; add option B or C.
 - Notes-client, mobile-sync and API logins are not web form logins and are not recorded. SSO/OIDC logins are recorded only when the post-login URL goes through `LoginLanding` (option A).
 - Behind a reverse proxy the real client IP depends on your proxy setup (section 9.1).
@@ -161,9 +161,9 @@ One LotusScript agent, `installer/Agent0_Installer_DXL.lss`, runs in the Notes c
 | Database | must exist; title unchanged | created by `NEW`, title "Login Audit vX.Y.Z" |
 | ACL | **additive only**: `<SERVICE_ID>` Editor with create and delete (purge agent), `REVIEW_GROUP` (`LocalDomainAdmins`) Editor. Entries are only added or raised, never lowered; `-Default-`, `Anonymous` and all others unchanged | new database: `-Default-` Reader, `Anonymous` No Access, `LocalDomainServers` Manager, `LocalDomainAdmins` Editor, `<SERVICE_ID>` Editor with create and delete, the running ID Manager. No custom roles |
 | Forms (2) | `LoginEvent`, `AuditError` | same |
-| Views (3) | `(LoginsByUser)`, `(NotMeReports)`, `(AuditErrors)` | same |
+| Views (4) | `(LoginsByUser)`, `(NotMeReports)`, `(AuditErrors)`, `(Sessions)` | same |
 | Script library (1) | `LoginAuditLib` | same |
-| Agents (5) | `LoginLanding`, `GetLoginHistory`, `Heartbeat`, `NotMe`, `PurgeLoginAudit`: trigger *Action menu selection*, target None, **not** run as web user | same |
+| Agents (6) | `LoginLanding`, `LogoutLanding`, `GetLoginHistory`, `Heartbeat`, `NotMe`, `PurgeLoginAudit`: trigger *Action menu selection*, target None, **not** run as web user | same |
 
 These names do not exist in DOMCFG5.NTF. Run `CHECK` first and make sure none of them is already used in your `domcfg.nsf` by something else, because same-named design elements are replaced.
 
@@ -235,7 +235,7 @@ Save after every change.
 4. Stage 1 imports forms and views, stage 2 the library and agents. A message `imported WITH WARNINGS` means a compile error: open the log it names, fix the first error, run `UPDATE` again.
 5. Final report, expected: `Installer finished and VERIFIED.`, then `Forms: 2 of 2 found`, `Views: 3 of 3 found`, `Script libraries: 1 of 1 found`, `Agents: 5 of 5 found`, plus the `-Default-` / `Anonymous` levels.
 6. Logs and the exact DXL sent are in `<REPO_FOLDER>/installer_*.log` (git-ignored). Keep them until go-live.
-7. **Checkpoint.** Open the host database in Designer (exactly the server and path the report names): the 2 forms, 3 views, `LoginAuditLib` and 5 agents are listed. **File > Application > Access Control**: `<SERVICE_ID>` and `LocalDomainAdmins` are Editor, `-Default-` and `Anonymous` unchanged.
+7. **Checkpoint.** Open the host database in Designer (exactly the server and path the report names): the 2 forms, 4 views, `LoginAuditLib` and 6 agents are listed. **File > Application > Access Control**: `<SERVICE_ID>` and `LocalDomainAdmins` are Editor, `-Default-` and `Anonymous` unchanged.
 8. Delete `installer_scratch.nsf` (or at least its `Installer` agent) after section 4 is done.
 
 ### 3.7 Upgrade
@@ -254,7 +254,7 @@ Save after every change.
 
 1. Disconnect the login form first (section 6.5), so no sign-in goes to a missing agent.
 2. Remove the Verse link (section 7).
-3. In Designer delete from the host: the 5 agents, `LoginAuditLib`, the 3 views, the 2 forms, and the file resources `LoginActivityViewer.html` and `loginaudit-hook.js`.
+3. In Designer delete from the host: the 6 agents, `LoginAuditLib`, the 4 views, the 2 forms, and the file resources `LoginActivityViewer.html` and `loginaudit-hook.js`.
 4. Event data: the `LoginEvent` and `AuditError` documents stay in the host until you delete them. Deleting them is permanent; export or copy the database first if they must be kept (legal/privacy owner decides).
 5. Optionally remove `<SERVICE_ID>` from the host ACL and from the server's restricted-agents list.
 
@@ -276,17 +276,19 @@ Do this in Domino Designer, in the host database on `<SERVER>` (not a local copy
 | `AUTH_METHOD_LABEL` | `Domino password` | text stored with each event, e.g. `Domino password + TOTP` |
 | `READER_ADMIN_GROUP` | `LocalDomainAdmins` | may read all events; must equal the installer's `REVIEW_GROUP` |
 | `EXTRA_READER` | `""` | one more name or group that may read all events |
+| `SESSION_IDLE_MIN` | `30` | a session with no sign-out is closed after this many idle minutes; set it to the server's web *Idle session timeout* (section 6.6) |
+| `LOGOUT_URL`, `LOGOUT_NEXT` | `/names.nsf?Logout`, `/` | Domino logout command used by `LogoutLanding`, and where users land after sign-out |
 | `MAX_HISTORY_SHOWN`, `DEDUPE_SECONDS`, `HEARTBEAT_*`, `ACTIVE_WINDOW_MIN` | 5, 15, … | normally unchanged |
 
 2. **Code > Agents > `LoginLanding`**, (Declarations): `FORCE_LOGIN = True` enables option A (section 6.1); `DIAG_MODE = False` (set `True` only during the diagnostics test, section 8.1).
-3. **Code > Agents > `PurgeLoginAudit`**: keep `PURGE_DRY_RUN = True` until you have read one log (test 17).
+3. **Code > Agents > `PurgeLoginAudit`**: keep `PURGE_DRY_RUN = True` until you have read one log (test 17). `FINALIZE_SESSIONS = True` (default) closes idle sessions on each run; it is not affected by the dry run.
 4. Save each element.
 
 ### 4.2 Recompile and sign
 
 1. Designer > **Tools > Recompile All LotusScript**. Expected: no errors. An error points to a constant you edited (missing quote, comma).
 2. Switch to the signing ID: Notes client > **File > Security > Switch ID** > `<SERVICE_ID>`'s ID file.
-3. In Designer select the tracking elements (section 3.1: 2 forms, 3 views, `LoginAuditLib`, 5 agents; Ctrl+click in each list) > right-click > **Sign**. In `domcfg.nsf` do **not** sign the whole database with the service ID; sign only these elements.
+3. In Designer select the tracking elements (section 3.1: 2 forms, 4 views, `LoginAuditLib`, 6 agents; Ctrl+click in each list) > right-click > **Sign**. In `domcfg.nsf` do **not** sign the whole database with the service ID; sign only these elements.
 4. Switch back to your own ID.
 5. **Checkpoint:** each agent's properties (*Design* or *Document IDs* tab, *verify the tab name*) show `<SERVICE_ID>` as signer / last modified by. Freshly imported agents are unsigned and report "Document is not signed" until this is done.
 
@@ -469,6 +471,43 @@ Re-run steps 2–4 after every edit.
 
 Sign-in keeps working in every case; data stays in the host database.
 
+### 6.6 Track sign-out and time spent
+
+Each sign-in event is a session. **Time spent = sign-out time - sign-in time.** A session ends in one of three ways:
+
+| End | When | Signed out / Time spent |
+|---|---|---|
+| `LOGOUT` | The user signs out through `LogoutLanding` (below) | exact sign-out time; time spent **exact** |
+| `NEW_SIGNIN` | The same user signs in again on the same browser (same device key) before the session ended | last activity (heartbeat) if any, otherwise "Not recorded" |
+| `EXPIRED` | No sign-out and idle longer than `SESSION_IDLE_MIN` (closed by `PurgeLoginAudit`, shown as expired by the viewer even before that) | last activity (heartbeat) if any, otherwise "Not measured" |
+
+Domino does not tell an application when a web session times out or when a user signs out with Domino's own `?Logout` URL. Only a sign-out that passes through the agent can be recorded exactly.
+
+**Steps**
+
+1. Set `SESSION_IDLE_MIN` in `LoginAuditLib` to the server's web session idle timeout. Find it in the Server document or Internet Site document (*Domino Web Engine* tab, *Idle session timeout*; *verify the location for your configuration*). Recompile and sign (section 4.2).
+2. Send sign-out links to the agent instead of to `?Logout`. `LogoutLanding` records the sign-out, then redirects to Domino's logout with the target you choose:
+
+   ```
+   https://<SERVER>/domcfg.nsf/LogoutLanding?OpenAgent&next=/
+   ```
+
+   `next` must be a same-site path; anything else falls back to `LOGOUT_NEXT`.
+
+   | Entry point | What to do |
+   |---|---|
+   | Login Activity viewer | Nothing: its **Sign out** button already uses `LogoutLanding` |
+   | Portal, intranet or application pages with your own sign-out link | Point the link at the URL above |
+   | Pages that include `loginaudit-hook.js` | Nothing: a click on a same-site `?Logout` link is sent through `LogoutLanding` automatically, keeping the link's `RedirectTo`. Switch off with `data-track-logout="false"` |
+   | HCL Verse's own sign-out | Verse builds its own logout request; this design does not change it. Those sessions end as `EXPIRED` or `NEW_SIGNIN` (*verify whether your Verse version lets you configure the logout URL*) |
+
+3. Dedicated database: use `/loginaudit.nsf/LogoutLanding?OpenAgent` in the links and `data-logout` on the hook tag.
+4. **Checkpoint.** Sign in, open the viewer, press **Sign out**: you reach the login page; sign in again and the previous row shows a sign-out time and an exact time spent (test 25).
+
+**Reviewers.** The `(Sessions)` view lists all events with sign-in, sign-out, time spent (minutes) and how the session ended (`OPEN` while it is still running).
+
+**Note.** A sign-out link can be opened by another site (cross-site request). The only effect is that the user is signed out; no data can be read or changed.
+
 ## 7. Verse extension
 
 Adds **Login Activity** to the Verse navbar *More* menu (`com.ibm.action.link`, order 96500; order values 96000-96999 place a link in the *More* menu; `link` must be an absolute HTTPS URL). It opens a window with the user's last 5 sign-ins, a **This wasn't me** button and a **Sign out** button.
@@ -543,8 +582,8 @@ Run in order. Use two test users (A, B) and two browsers.
 | 7 | `GetLoginHistory?OpenAgent` while signed out (private window) | `{"ok":false,"reason":"auth","events":[]}` |
 | 8 | `LoginLanding?OpenAgent&next=https://evil.example` (signed in) | Redirects to `/verse`, not to the external site. Also try `next=//evil.example` and `next=/%5Cevil` |
 | 9 | Heartbeat without header: browser address bar `…/Heartbeat?OpenAgent` | `{"ok":false,"reason":"bad_request"}` |
-| 10 | Keep the viewer open 3+ min, Refresh | Duration shows "≈ N min (active)" for the current session |
-| 11 | In DevTools run `fetch('/domcfg.nsf/Heartbeat?OpenAgent&end=1',{method:'POST',headers:{'X-Requested-With':'LoginAudit'},credentials:'same-origin'}).then(r=>r.text()).then(console.log)` | `state":"ended"`; viewer shows final duration |
+| 10 | Keep the viewer open 3+ min, Refresh | Current row: *Signed out* "Still signed in / Active now", *Time spent* "≈ N min / So far" |
+| 11 | In DevTools run `fetch('/domcfg.nsf/Heartbeat?OpenAgent&end=1',{method:'POST',headers:{'X-Requested-With':'LoginAudit'},credentials:'same-origin'}).then(r=>r.text()).then(console.log)` | `state":"ended"`; after Refresh the row shows a sign-out time and an exact time spent |
 | 12 | Press **This wasn't me** on an A event | Event flagged; appears in `(NotMeReports)` with `ReviewStatus=OPEN`; mail sent if `SECURITY_MAILBOX` set |
 | 13 | As B, `POST NotMe` with A's event UNID | `{"ok":false,"reason":"not_found"}`; A's event unchanged |
 | 14 | `POST NotMe` without the `X-Requested-With` header | `bad_request` |
@@ -558,6 +597,11 @@ Run in order. Use two test users (A, B) and two browsers.
 | 22 | Option B with `data-enable="false"` | `RedirectTo` unchanged; no event |
 | 23 | Anonymous, private window: `/domcfg.nsf/(LoginsByUser)?OpenView` and `/domcfg.nsf/GetLoginHistory?OpenAgent` | No documents listed; `{"ok":false,"reason":"auth",...}` |
 | 24 | Installer `CHECK` on `domcfg.nsf` after install | Title, `-Default-` and `Anonymous` unchanged; tracking elements found |
+| 25 | Sign in as A, open the viewer, wait 2 min, press **Sign out**, sign in again | Previous row: sign-out time = when you pressed it, *Time spent* about 2 min, "Exact"; event has `EndReason=LOGOUT`, `DurationSec`, `LogoutTimeUTC` |
+| 26 | Signed out, open `/domcfg.nsf/LogoutLanding?OpenAgent&next=https://evil.example` | Redirects to Domino logout with `RedirectTo=/`; no event changed |
+| 27 | Sign in as A, close the browser tab (no sign-out), sign in again in the same browser | Previous row: "Ended by a new sign-in"; `EndReason=NEW_SIGNIN` |
+| 28 | Sign in as A, do not sign out, wait longer than `SESSION_IDLE_MIN`, run `PurgeLoginAudit` | Agent log: "Sessions: closed N expired session(s)"; row shows "Session expired (no sign-out)"; `EndReason=EXPIRED` |
+| 29 | Option B page with a link to `/names.nsf?Logout&RedirectTo=/verse`: click it | The browser goes to `LogoutLanding?OpenAgent&next=%2Fverse`, then you are signed out; sign-out recorded |
 
 Record the actual results; anything that differs from "Expected" is a defect to fix before production.
 
@@ -601,8 +645,8 @@ Verify on the **server console** after test 1: no agent errors are printed for `
 ### 9.4 Known behaviour to explain to users and stakeholders
 
 - Only **successful** web logins are listed; failed attempts are not shown.
-- Duration is approximate and measured only while the Login Activity page (or another heartbeat source) is open; otherwise "Not measured".
-- Options to measure duration better, to evaluate later: derive last-activity from the Domino web access log database, or a Verse widget/extension page that stays loaded — Verse 3.2.7 documents no always-on background extension point, and the hidden `modifyOnSend` iframe is not suitable (it blocks sending if it does not answer in 30 s).
+- Time spent is exact only for sessions ended with a tracked sign-out (section 6.6). Other sessions end after `SESSION_IDLE_MIN` idle minutes or at the next sign-in; their time spent runs to the last activity seen while the Login Activity page was open, otherwise "Not measured". Signing out with Verse's own button is not tracked.
+- Options to measure time spent better, to evaluate later: derive last-activity from the Domino web access log database, or a Verse widget/extension page that stays loaded — Verse 3.2.7 documents no always-on background extension point, and the hidden `modifyOnSend` iframe is not suitable (it blocks sending if it does not answer in 30 s).
 
 ---
 
@@ -615,7 +659,10 @@ Verify on the **server console** after test 1: no agent errors are printed for `
 | `AuditError`: "View (LoginsByUser) not found" | View name wrong or not created | Appendix A.1 exact name with parentheses |
 | History empty but events exist | Events saved under a different canonical name, or Readers excludes user | Compare `UserCanonical` with the DIAG canonical name |
 | Newest event not first | View column 2 not sorted descending | Appendix A.1 |
-| Heartbeat always `no_session` | IP/device differs from login (e.g. VPN switch, different browser), or gap > 60 min | Expected; duration then stays "Not measured" |
+| Heartbeat always `no_session` | IP/device differs from login (e.g. VPN switch, different browser), or gap > 60 min | Expected; time spent then stays "Not measured" |
+| Sign out works but no sign-out time is recorded | The sign-out did not go through `LogoutLanding`, or IP/device changed since sign-in, or the session had already ended | Check the link points to `LogoutLanding` (section 6.6); `(AuditErrors)` for agent errors |
+| Sign-out link loops back to the login page without signing out | `LOGOUT_URL` changed or `next` points at a login URL | Keep `LOGOUT_URL = "/names.nsf?Logout"`; `next` must be a normal page |
+| Every session shows "Session expired" too early | `SESSION_IDLE_MIN` shorter than the server's idle timeout | Set them equal (section 6.6) |
 | Everyone shows the proxy IP | `TRUSTED_PROXIES` empty or wrong | section 9.1 |
 | Viewer shows "not signed in" | Viewer opened without a session | Sign in to Verse first |
 | Installer: "this installer is vX but the project files are vY" | Installer and repository are different versions | Copy `installer/Agent0_Installer_DXL.lss` from the same commit |
@@ -659,6 +706,7 @@ Column 2 descending makes "newest first" work; do not change these two columns.
 
 **`(NotMeReports)`**, for reviewers: `SELECT Form = "LoginEvent" & NotMeFlag = "1"`; columns `ReviewStatus`, `UserCanonical`, `LoginTime` (descending), `IP`.
 **`(AuditErrors)`**: `SELECT Form = "AuditError"`; columns `ErrWhen` (descending), `Agent`, `ErrNum`, `ErrMsg`.
+**`(Sessions)`**, for reviewers: `SELECT Form = "LoginEvent"`; columns `LoginTime` (descending), `UserCommon`, `EndTime`, `@If(@IsAvailable(DurationSec); @Round(DurationSec / 60); "")` (minutes), `@If(EndReason = ""; "OPEN"; EndReason)`, `IP`, `Browser + " / " + OS`.
 
 ### A.2 Forms
 
@@ -671,7 +719,7 @@ Column 2 descending makes "newest first" work; do not change these two columns.
 
 | Agent | Trigger | Run as web user |
 |---|---|---|
-| `LoginLanding`, `GetLoginHistory`, `Heartbeat`, `NotMe` | On schedule > **Never** | **Unchecked** |
+| `LoginLanding`, `LogoutLanding`, `GetLoginHistory`, `Heartbeat`, `NotMe` | On schedule > **Never** | **Unchecked** |
 | `PurgeLoginAudit` | On schedule > Daily 02:00, run on server | n/a |
 
 3. Recompile, sign and secure the server as in sections 4.2–4.4.
@@ -682,11 +730,12 @@ Column 2 descending makes "newest first" work; do not change these two columns.
 
 | File | Defines |
 |---|---|
-| `nsf/Forms/LoginEvent.form` | 26 fields: `UserCanonical`, `UserCommon`, `LoginTime` (date/time, server), `LoginTimeUTC`, `IP`, `RemoteAddr`, `ForwardedFor`, `UserAgent`, `Browser`, `OS`, `DeviceType`, `DeviceKey`, `AccessSource`, `AuthMethod`, `FirstLogin`, `NewIP`, `NewDevice`, `Heartbeats` (number), `LastSeen`, `EndTime`, `EndReason`, `NotMeFlag`, `NotMeTime`, `ReviewStatus`, `Form`, `Readers` (readers) |
+| `nsf/Forms/LoginEvent.form` | 28 fields: `UserCanonical`, `UserCommon`, `LoginTime` (date/time, server), `LoginTimeUTC`, `IP`, `RemoteAddr`, `ForwardedFor`, `UserAgent`, `Browser`, `OS`, `DeviceType`, `DeviceKey`, `AccessSource`, `AuthMethod`, `FirstLogin`, `NewIP`, `NewDevice`, `Heartbeats` (number), `LastSeen`, `EndTime`, `EndReason` (`LOGOUT`, `NEW_SIGNIN`, `EXPIRED`), `LogoutTimeUTC`, `DurationSec` (number, seconds), `NotMeFlag`, `NotMeTime`, `ReviewStatus`, `Form`, `Readers` (readers) |
 | `nsf/Forms/AuditError.form` | `ErrWhen`, `Agent`, `ErrNum`, `ErrLine`, `ErrMsg`, `Form`, `Readers` |
 | `nsf/Views/LoginsByUser.view` | `(LoginsByUser)`: `UserCanonical` ascending, `LoginTime` descending, `IP` |
 | `nsf/Views/NotMeReports.view` | `(NotMeReports)` |
 | `nsf/Views/AuditErrors.view` | `(AuditErrors)`, newest first |
+| `nsf/Views/Sessions.view` | `(Sessions)`: sign-in, sign-out, minutes, end reason |
 | `nsf/ScriptLibraries/*.lss`, `nsf/Agents/*.lss` | the installer splits each file into options, declarations and one code element per `Sub`/`Function`; `Sub`/`Function`/`End` lines must start in column 1 and files must be ASCII |
 
 Rules checked by `tools/validate_dxl.py`: `<run>` holds plain text only; no whitespace between tags inside `par`, `field`, `code`, `column`; field types `text`, `number`, `datetime`, `names`, `keyword`, `richtext`, `readers`; a view is its `selection` code followed by columns. The importer uses *replace else create* for design and **ignores documents and ACL**.

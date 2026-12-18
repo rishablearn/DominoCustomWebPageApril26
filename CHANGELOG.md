@@ -4,6 +4,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-18
+
+### Added (sign-out and time spent)
+- `LogoutLanding` agent: records the sign-out on the user's open session (`EndReason=LOGOUT`, `EndTime`, `LogoutTimeUTC`, `DurationSec`), then redirects to Domino `?Logout` with a validated same-site `next`. Anonymous requests are just redirected; errors never block the sign-out.
+- Session end without sign-out: the next sign-in on the same browser closes the previous session (`NEW_SIGNIN`); `PurgeLoginAudit` closes sessions idle longer than `SESSION_IDLE_MIN` (`EXPIRED`, `FINALIZE_SESSIONS = True`). For these the end time is the last heartbeat, or not recorded when there was none (never guessed).
+- `GetLoginHistory` returns `logoutTime`, `endReason`, `sessionState` (`active`, `open`, `signedOut`, `expired`), `durationExact`, `endEstimated`.
+- Viewer: *Signed out* and *Time spent* columns (exact / so far / until last activity / not measured) and a *Time spent* summary card.
+- `loginaudit-hook.js`: clicks on same-site `?Logout` links go through `LogoutLanding`, keeping the link's `RedirectTo` (`data-logout`, `data-track-logout`, `LoginAuditHook.logoutHref`).
+- `(Sessions)` reviewer view; `LoginEvent` form fields `LogoutTimeUTC`, `DurationSec`; library constants `SESSION_IDLE_MIN`, `LOGOUT_URL`, `LOGOUT_NEXT`.
+- Deployment.md section 6.6 *Track sign-out and time spent*, tests 25-29, troubleshooting rows; `docs/screenshots/` (login page, viewer).
+
+### Changed
+- Viewer **Sign out** uses `LogoutLanding` instead of a heartbeat plus `?Logout`; the *Duration* column is replaced by *Signed out* and *Time spent*.
+- `Heartbeat` `&end=1` ends the session through the same code as `LogoutLanding`.
+- Installer imports 4 views and 6 agents (from `MANIFEST.txt`).
+
 ## [4.1.0] - 2026-12-18
 
 ### Added (branded login page, `domcfg/DominoEmbeddedForm.html`)

@@ -1,5 +1,5 @@
 /*!
- * loginaudit-hook.js  v4.1.0  -  generic login-tracking hook for ANY Domino login form
+ * loginaudit-hook.js  v4.2.0  -  generic login-tracking hook for ANY Domino login form
  *
  * WHAT IT DOES
  *   Makes the browser pass through the LoginLanding agent after Domino has
@@ -21,8 +21,19 @@
  *     data-default-next="/verse"   target when the form has none ("" = server default)
  *     data-field="RedirectTo"      name of the redirect field
  *     data-enable="false"          switch tracking off without removing the tag
- *   Or define  window.LoginAuditHookConfig = { landingUrl, defaultNext, fieldName, enable }
- *   BEFORE the tag.  The same file can also be pasted inline in a <script> block.
+ *     data-logout="/domcfg.nsf/LogoutLanding?OpenAgent"   sign-out agent URL (default)
+ *     data-track-logout="false"    leave ?Logout links on the page untouched
+ *   Or define  window.LoginAuditHookConfig = { landingUrl, defaultNext, fieldName, enable,
+ *   logoutUrl, trackLogout }  BEFORE the tag.  The same file can also be pasted inline.
+ *
+ * SIGN-OUT / TIME SPENT
+ *   On any page that includes this file, a click on a same-origin link to a Domino
+ *   ?Logout URL is sent through the LogoutLanding agent instead:
+ *       /domcfg.nsf/LogoutLanding?OpenAgent&next=<the link's RedirectTo, or />
+ *   The agent records the sign-out time (time spent = sign-out - sign-in) and then
+ *   performs the normal Domino ?Logout.  Logout buttons that are not plain links
+ *   (for example inside an application's own JavaScript) are not seen; those
+ *   sessions end by inactivity timeout instead.
  *
  * SECURITY
  *   Only same-origin paths are passed as "next"; the agent validates it again
@@ -44,6 +55,8 @@
     var DEFAULT_NEXT = opt('defaultNext', 'default-next', '');
     var FIELD        = opt('fieldName', 'field', 'RedirectTo');
     var ENABLED      = opt('enable', 'enable', 'true') !== 'false';
+    var LOGOUT       = opt('logoutUrl', 'logout', '/domcfg.nsf/LogoutLanding?OpenAgent');
+    var TRACK_LOGOUT = ENABLED && opt('trackLogout', 'track-logout', 'true') !== 'false';
 
     var parser = d.createElement('a');
 
@@ -126,5 +139,31 @@
     else applyAll();
     d.addEventListener('submit', function (e) { apply(e.target); }, true);
 
-    w.LoginAuditHook = { version: '4.1.0', wrap: wrap, apply: apply, enabled: ENABLED };
+    // ---- Sign-out links -----------------------------------------------------
+    // Returns the LogoutLanding URL for a same-origin ?Logout link, or '' to leave it alone.
+    function logoutHref(href) {
+        var p = samePath(href);
+        if (!p || !/[?&]logout(?:[&=]|$)/i.test(p) || /logoutlanding/i.test(p)) return '';
+        var m = /[?&]redirectto=([^&#]*)/i.exec(p), next = '';
+        if (m) {
+            try { next = samePath(decodeURIComponent(m[1].replace(/\+/g, ' '))); } catch (e) { next = ''; }
+        }
+        if (!next || isLoginUrl(next)) next = '/';
+        return LOGOUT + (LOGOUT.indexOf('?') >= 0 ? '&' : '?') + 'next=' + encodeURIComponent(next);
+    }
+
+    function onLogoutClick(e) {
+        var a = e.target;
+        while (a && a.nodeName !== 'A') a = a.parentNode;
+        if (!a || !a.getAttribute('href')) return;
+        var u = logoutHref(a.href);
+        if (u) a.href = u;                               // the browser then follows the new href
+    }
+
+    if (TRACK_LOGOUT) {
+        d.addEventListener('click', onLogoutClick, true);
+        d.addEventListener('auxclick', onLogoutClick, true);
+    }
+
+    w.LoginAuditHook = { version: '4.2.0', wrap: wrap, apply: apply, logoutHref: logoutHref, enabled: ENABLED };
 })(window, document);

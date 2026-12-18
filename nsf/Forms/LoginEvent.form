@@ -26,6 +26,8 @@
 <par def="1"><run>LastSeen: </run><field name="LastSeen" type="datetime"/></par>
 <par def="1"><run>EndTime: </run><field name="EndTime" type="datetime"/></par>
 <par def="1"><run>EndReason: </run><field name="EndReason" type="text"/></par>
+<par def="1"><run>LogoutTimeUTC: </run><field name="LogoutTimeUTC" type="text"/></par>
+<par def="1"><run>DurationSec: </run><field name="DurationSec" type="number"/></par>
 <par def="1"><run>----------------------------------------</run></par>
 <par def="1"><run>Review ("This wasn't me" reports)</run></par>
 <par def="1"><run>NotMeFlag: </run><field name="NotMeFlag" type="text"/></par>

@@ -1,7 +1,7 @@
 '===========================================================================
 ' Heartbeat.lss  -  Agent "Heartbeat"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 4.1.0
+' Version  : 4.2.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -10,7 +10,8 @@
 ' history can show an APPROXIMATE session duration:
 '     duration = LastSeen - LoginTime        (or EndTime - LoginTime)
 ' Call it periodically from a page that is open while the user is working
-' (the Login Activity viewer does this every 60 s) and with &end=1 on logout.
+' (the Login Activity viewer does this every 60 s).  &end=1 still ends the
+' session, but sign-out normally goes through the LogoutLanding agent.
 '
 ' IMPORTANT LIMITATION: duration is only as good as the heartbeat source.
 ' Verse 3.2.7 documents no always-on background extension point, so a login
@@ -87,7 +88,7 @@ Sub Initialize()
             Set doc = entry.Document
             If Not (doc Is Nothing) Then
                 If ItemStr(doc, "IP") = ip And ItemStr(doc, "DeviceKey") = devKey Then
-                    If Not doc.HasItem("EndTime") Then
+                    If IsOpenSession(doc) Then
                         Set target = doc
                         Exit Do
                     End If
@@ -135,10 +136,10 @@ Sub Initialize()
     hb = hb + 1
     Call target.ReplaceItemValue("Heartbeats", hb)
     If doEnd Then
-        Call target.ReplaceItemValue("EndTime", nowDt)
-        Call target.ReplaceItemValue("EndReason", "LOGOUT")
+        Call EndSession(target, nowDt, "LOGOUT")     ' EndTime, LogoutTimeUTC, DurationSec; saves
+    Else
+        Call target.Save(True, False)
     End If
-    Call target.Save(True, False)
 
     If doEnd Then
         Print |{"ok":true,"heartbeats":| & CStr(hb) & |,"state":"ended"}|

@@ -1,14 +1,15 @@
 '===========================================================================
 ' GetLoginHistory.lss  -  Agent "GetLoginHistory"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 4.1.0
+' Version  : 4.2.0
 ' History  : replaces v1.0.0, which read names.nsf
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
 ' ------------
 ' Returns the caller's last MAX_HISTORY_SHOWN (5) SUCCESSFUL logins as JSON
-' for the HCL Verse "Login Activity" viewer.
+' for the HCL Verse "Login Activity" viewer, each with its sign-out time and
+' time spent (see "Sessions" in LoginAuditLib).
 '
 ' SECURITY
 '   * Caller = server-set Remote_User, normalised to canonical name.
@@ -27,7 +28,11 @@
 '       "authMethod":"Domino password", "firstLogin":false,
 '       "newIp":true, "newDevice":false, "notMe":false,
 '       "thisDevice":true,
-'       "sessionState":"active|ended|unmeasured", "durationSec":1260 or null }
+'       "logoutTime":"2026-10-28T08:21:00Z" or "", "endReason":"LOGOUT|EXPIRED|NEW_SIGNIN|",
+'       "sessionState":"active|open|signedOut|expired",
+'       "durationSec":1260 or null,      time spent = logout (or last activity) - login
+'       "durationExact":true,            true only for a recorded sign-out
+'       "endEstimated":false }           true when the end is inferred from the idle timeout
 '   ]
 ' }
 '
@@ -116,34 +121,58 @@ End Sub
 '---------------------------------------------------------------------------
 Function EventToJson(doc As NotesDocument, ByVal reqIp As String, ByVal reqKey As String, _
                      nowDt As NotesDateTime) As String
-    Dim loginDt As NotesDateTime
-    Dim lastDt  As NotesDateTime
-    Dim endDt   As NotesDateTime
-    Dim hb      As Long
-    Dim state   As String
-    Dim durSec  As Long
-    Dim durJson As String
+    Dim loginDt   As NotesDateTime
+    Dim lastDt    As NotesDateTime
+    Dim endDt     As NotesDateTime
+    Dim actDt     As NotesDateTime
+    Dim hb        As Long
+    Dim state     As String
+    Dim reason    As String
+    Dim durSec    As Long
+    Dim durJson   As String
+    Dim exact     As Boolean
+    Dim logoutIso As String
+    Dim estimated As Boolean
 
     Set loginDt = GetDt(doc, "LoginTime")
     Set lastDt  = GetDt(doc, "LastSeen")
     Set endDt   = GetDt(doc, "EndTime")
     hb = ItemNum(doc, "Heartbeats")
+    reason = ItemStr(doc, "EndReason")
 
     durJson = "null"
-    state = "unmeasured"
+    state = "open"
 
     If Not (loginDt Is Nothing) Then
         If Not (endDt Is Nothing) Then
-            state = "ended"
+            ' Closed with a known end time.
+            If reason = "LOGOUT" Then
+                state = "signedOut"
+                exact = True
+            Else
+                state = "expired"
+            End If
+            logoutIso = IsoUtc(endDt)
             durSec = endDt.TimeDifference(loginDt)
             If durSec >= 0 Then durJson = CStr(durSec)
-        ElseIf (hb > 0) And Not (lastDt Is Nothing) Then
-            durSec = lastDt.TimeDifference(loginDt)
-            If durSec >= 0 Then durJson = CStr(durSec)
-            If nowDt.TimeDifference(lastDt) <= ACTIVE_WINDOW_MIN * 60 Then
+        ElseIf reason <> "" Then
+            ' Closed (expired / new sign-in) without any activity record: time spent unknown.
+            state = "expired"
+        Else
+            ' Still open as far as we know.
+            Set actDt = lastDt
+            If actDt Is Nothing Then Set actDt = loginDt
+            If (hb > 0) And Not (lastDt Is Nothing) Then
+                durSec = lastDt.TimeDifference(loginDt)
+                If durSec >= 0 Then durJson = CStr(durSec)
+            End If
+            If (hb > 0) And Not (lastDt Is Nothing) And (nowDt.TimeDifference(actDt) <= ACTIVE_WINDOW_MIN * 60) Then
                 state = "active"
-            Else
-                state = "ended"
+            ElseIf nowDt.TimeDifference(actDt) > SESSION_IDLE_MIN * 60 Then
+                ' Idle longer than the session timeout: Domino has ended it by now.
+                state = "expired"
+                estimated = True
+                If (hb > 0) And Not (lastDt Is Nothing) Then logoutIso = IsoUtc(lastDt)
             End If
         End If
     End If
@@ -151,6 +180,8 @@ Function EventToJson(doc As NotesDocument, ByVal reqIp As String, ByVal reqKey A
     EventToJson = "{" & _
         JStr("id", doc.UniversalID) & "," & _
         JStr("loginTime", ItemStr(doc, "LoginTimeUTC")) & "," & _
+        JStr("logoutTime", logoutIso) & "," & _
+        JStr("endReason", reason) & "," & _
         JStr("ip", ItemStr(doc, "IP")) & "," & _
         JStr("browser", ItemStr(doc, "Browser")) & "," & _
         JStr("os", ItemStr(doc, "OS")) & "," & _
@@ -163,6 +194,8 @@ Function EventToJson(doc As NotesDocument, ByVal reqIp As String, ByVal reqKey A
         JRaw("notMe", JBool(ItemStr(doc, "NotMeFlag") = "1")) & "," & _
         JRaw("thisDevice", JBool((ItemStr(doc, "IP") = reqIp) And (ItemStr(doc, "DeviceKey") = reqKey))) & "," & _
         JStr("sessionState", state) & "," & _
-        JRaw("durationSec", durJson) & _
+        JRaw("durationSec", durJson) & "," & _
+        JRaw("durationExact", JBool(exact)) & "," & _
+        JRaw("endEstimated", JBool(estimated)) & _
         "}"
 End Function

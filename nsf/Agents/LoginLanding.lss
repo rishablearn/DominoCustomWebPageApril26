@@ -1,7 +1,7 @@
 '===========================================================================
 ' LoginLanding.lss  -  Agent "LoginLanding"  (host database: domcfg.nsf or loginaudit.nsf)
 '
-' Version  : 4.1.0
+' Version  : 4.2.0
 ' Requires : HCL Domino 12.0.1+, script library LoginAuditLib
 '
 ' WHAT IT DOES
@@ -19,7 +19,8 @@
 '   * a record means a SUCCESSFUL login (failed logins never get here)
 ' The agent writes one LoginEvent document (server time, IP, parsed
 ' User-Agent, access source, new-IP/new-device flags) and redirects the user
-' to the validated ?next= path.  It FAILS OPEN for the user: if recording
+' to the validated ?next= path.  A previous open session on the same browser
+' is closed first (EndReason NEW_SIGNIN; sign-out itself: LogoutLanding).  It FAILS OPEN for the user: if recording
 ' fails the user is still redirected and an AuditError document is written.
 '
 ' AGENT PROPERTIES (Designer)
@@ -116,6 +117,9 @@ Sub RecordLogin(session As NotesSession, db As NotesDatabase, web As NotesDocume
 
     If IsDuplicate(view, caller, ip, devKey, nowDt) Then Exit Sub   ' idempotent on reload
 
+    ' A new sign-in on the same browser ends the previous session there.
+    Call ClosePreviousSession(view, caller, ip, devKey)
+
     Call AnalyseHistory(view, caller, ip, devKey, isFirst, newIp, newDev)
 
     Set nn = session.CreateName(caller)
@@ -159,6 +163,19 @@ Sub RecordLogin(session As NotesSession, db As NotesDatabase, web As NotesDocume
             Call SendNewSigninAlert(db, caller, ip, browser, os, IsoUtc(nowDt), reasons)
         End If
     End If
+End Sub
+
+'---------------------------------------------------------------------------
+' Ends the caller's previous open session on this browser (EndReason NEW_SIGNIN,
+' end = its last heartbeat, if any).  Never blocks recording the new sign-in.
+Sub ClosePreviousSession(view As NotesView, ByVal caller As String, ByVal ip As String, ByVal devKey As String)
+    Dim prev As NotesDocument
+    On Error GoTo Skip
+    Set prev = FindOpenSession(view, caller, ip, devKey)
+    If Not (prev Is Nothing) Then Call EndSession(prev, ImplicitEnd(prev), "NEW_SIGNIN")
+    Exit Sub
+Skip:
+    Exit Sub
 End Sub
 
 '---------------------------------------------------------------------------

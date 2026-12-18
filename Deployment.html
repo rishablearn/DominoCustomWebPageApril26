@@ -18,11 +18,11 @@ blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--acc);backgr
 @media (max-width:860px){.wrap{display:block}nav{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
 @media print{nav{display:none}main{max-width:none;padding:0}}
 </style></head><body><div class="wrap">
-<nav><b>v4.1.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements-and-preparation">2. Requirements and preparation</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
+<nav><b>v4.2.0</b><a href="#1-overview">1. Overview</a><a href="#2-requirements-and-preparation">2. Requirements and preparation</a><a href="#3-install-the-tracking-design-with-the-dxl-installer">3. Install the tracking design with the DXL installer</a><a href="#4-configure-compile-and-sign">4. Configure, compile and sign</a><a href="#5-file-resources-viewer-hook">5. File resources (viewer, hook)</a><a href="#6-connect-a-login-form-any-form">6. Connect a login form (any form)</a><a href="#7-verse-extension">7. Verse extension</a><a href="#8-test-plan-testing-environment-native-domino-auth-no-proxy">8. Test plan (testing environment: native Domino auth, no proxy)</a><a href="#9-production-notes">9. Production notes</a><a href="#10-troubleshooting">10. Troubleshooting</a><a href="#appendix-a-manual-build-without-the-installer">Appendix A. Manual build (without the installer)</a><a href="#appendix-b-dxl-reference">Appendix B. DXL reference</a></nav>
 <main>
 <h1 id="hcl-domino-login-tracking-login-activity-deployment-guide">HCL Domino Login Tracking + Login Activity: Deployment Guide</h1>
 <blockquote>
-<p><strong>Version:</strong> 4.1.0 | <strong>Last Updated:</strong> 2026-12-18 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
+<p><strong>Version:</strong> 4.2.0 | <strong>Last Updated:</strong> 2026-12-18 | <strong>Targets:</strong> HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)<br />
 Written to documented HCL behaviour; <strong>not yet executed on a server</strong>. Items marked <em>(verify)</em> must be confirmed in testing. Use a non-production server first.</p>
 </blockquote>
 <p>Placeholders used below: <code>&lt;SERVER&gt;</code>, <code>&lt;SERVICE_ID&gt;</code> (the ID that signs the agents), <code>&lt;REPO_FOLDER&gt;</code> (this repository on the admin workstation), <code>&lt;PROXY_IP_1&gt;</code>, <code>&lt;HOST&gt;</code> (the host database, <code>domcfg.nsf</code> by default). Never put real credentials in these files.</p>
@@ -142,7 +142,7 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <h3 id="known-limitations">Known limitations</h3>
 <ul>
 <li>Only <strong>successful</strong> web logins are recorded; a failed login never reaches the landing agent.</li>
-<li>Session duration is approximate and measured only while a heartbeat source (the viewer) is open; otherwise "Not measured".</li>
+<li>Time spent is <strong>exact</strong> only when the user signs out through a tracked sign-out link (section 6.6). Without a tracked sign-out the session is closed after <code>SESSION_IDLE_MIN</code> minutes of inactivity or by the next sign-in on the same browser, and time spent runs to the last heartbeat (viewer open) or shows "Not measured".</li>
 <li>With option A alone, a user who bookmarks another URL (for example <code>/mail/jdoe.nsf</code>) and signs in there is not recorded; add option B or C.</li>
 <li>Notes-client, mobile-sync and API logins are not web form logins and are not recorded. SSO/OIDC logins are recorded only when the post-login URL goes through <code>LoginLanding</code> (option A).</li>
 <li>Behind a reverse proxy the real client IP depends on your proxy setup (section 9.1).</li>
@@ -344,8 +344,8 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <td>same</td>
 </tr>
 <tr>
-<td>Views (3)</td>
-<td><code>(LoginsByUser)</code>, <code>(NotMeReports)</code>, <code>(AuditErrors)</code></td>
+<td>Views (4)</td>
+<td><code>(LoginsByUser)</code>, <code>(NotMeReports)</code>, <code>(AuditErrors)</code>, <code>(Sessions)</code></td>
 <td>same</td>
 </tr>
 <tr>
@@ -354,8 +354,8 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <td>same</td>
 </tr>
 <tr>
-<td>Agents (5)</td>
-<td><code>LoginLanding</code>, <code>GetLoginHistory</code>, <code>Heartbeat</code>, <code>NotMe</code>, <code>PurgeLoginAudit</code>: trigger <em>Action menu selection</em>, target None, <strong>not</strong> run as web user</td>
+<td>Agents (6)</td>
+<td><code>LoginLanding</code>, <code>LogoutLanding</code>, <code>GetLoginHistory</code>, <code>Heartbeat</code>, <code>NotMe</code>, <code>PurgeLoginAudit</code>: trigger <em>Action menu selection</em>, target None, <strong>not</strong> run as web user</td>
 <td>same</td>
 </tr>
 </tbody>
@@ -487,7 +487,7 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <li>Stage 1 imports forms and views, stage 2 the library and agents. A message <code>imported WITH WARNINGS</code> means a compile error: open the log it names, fix the first error, run <code>UPDATE</code> again.</li>
 <li>Final report, expected: <code>Installer finished and VERIFIED.</code>, then <code>Forms: 2 of 2 found</code>, <code>Views: 3 of 3 found</code>, <code>Script libraries: 1 of 1 found</code>, <code>Agents: 5 of 5 found</code>, plus the <code>-Default-</code> / <code>Anonymous</code> levels.</li>
 <li>Logs and the exact DXL sent are in <code>&lt;REPO_FOLDER&gt;/installer_*.log</code> (git-ignored). Keep them until go-live.</li>
-<li><strong>Checkpoint.</strong> Open the host database in Designer (exactly the server and path the report names): the 2 forms, 3 views, <code>LoginAuditLib</code> and 5 agents are listed. <strong>File &gt; Application &gt; Access Control</strong>: <code>&lt;SERVICE_ID&gt;</code> and <code>LocalDomainAdmins</code> are Editor, <code>-Default-</code> and <code>Anonymous</code> unchanged.</li>
+<li><strong>Checkpoint.</strong> Open the host database in Designer (exactly the server and path the report names): the 2 forms, 4 views, <code>LoginAuditLib</code> and 6 agents are listed. <strong>File &gt; Application &gt; Access Control</strong>: <code>&lt;SERVICE_ID&gt;</code> and <code>LocalDomainAdmins</code> are Editor, <code>-Default-</code> and <code>Anonymous</code> unchanged.</li>
 <li>Delete <code>installer_scratch.nsf</code> (or at least its <code>Installer</code> agent) after section 4 is done.</li>
 </ol>
 <h3 id="37-upgrade">3.7 Upgrade</h3>
@@ -506,7 +506,7 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <ol>
 <li>Disconnect the login form first (section 6.5), so no sign-in goes to a missing agent.</li>
 <li>Remove the Verse link (section 7).</li>
-<li>In Designer delete from the host: the 5 agents, <code>LoginAuditLib</code>, the 3 views, the 2 forms, and the file resources <code>LoginActivityViewer.html</code> and <code>loginaudit-hook.js</code>.</li>
+<li>In Designer delete from the host: the 6 agents, <code>LoginAuditLib</code>, the 4 views, the 2 forms, and the file resources <code>LoginActivityViewer.html</code> and <code>loginaudit-hook.js</code>.</li>
 <li>Event data: the <code>LoginEvent</code> and <code>AuditError</code> documents stay in the host until you delete them. Deleting them is permanent; export or copy the database first if they must be kept (legal/privacy owner decides).</li>
 <li>Optionally remove <code>&lt;SERVICE_ID&gt;</code> from the host ACL and from the server's restricted-agents list.</li>
 </ol>
@@ -566,6 +566,16 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 <td>one more name or group that may read all events</td>
 </tr>
 <tr>
+<td><code>SESSION_IDLE_MIN</code></td>
+<td><code>30</code></td>
+<td>a session with no sign-out is closed after this many idle minutes; set it to the server's web <em>Idle session timeout</em> (section 6.6)</td>
+</tr>
+<tr>
+<td><code>LOGOUT_URL</code>, <code>LOGOUT_NEXT</code></td>
+<td><code>/names.nsf?Logout</code>, <code>/</code></td>
+<td>Domino logout command used by <code>LogoutLanding</code>, and where users land after sign-out</td>
+</tr>
+<tr>
 <td><code>MAX_HISTORY_SHOWN</code>, <code>DEDUPE_SECONDS</code>, <code>HEARTBEAT_*</code>, <code>ACTIVE_WINDOW_MIN</code></td>
 <td>5, 15, …</td>
 <td>normally unchanged</td>
@@ -574,14 +584,14 @@ README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 </table>
 <ol start="2">
 <li><strong>Code &gt; Agents &gt; <code>LoginLanding</code></strong>, (Declarations): <code>FORCE_LOGIN = True</code> enables option A (section 6.1); <code>DIAG_MODE = False</code> (set <code>True</code> only during the diagnostics test, section 8.1).</li>
-<li><strong>Code &gt; Agents &gt; <code>PurgeLoginAudit</code></strong>: keep <code>PURGE_DRY_RUN = True</code> until you have read one log (test 17).</li>
+<li><strong>Code &gt; Agents &gt; <code>PurgeLoginAudit</code></strong>: keep <code>PURGE_DRY_RUN = True</code> until you have read one log (test 17). <code>FINALIZE_SESSIONS = True</code> (default) closes idle sessions on each run; it is not affected by the dry run.</li>
 <li>Save each element.</li>
 </ol>
 <h3 id="42-recompile-and-sign">4.2 Recompile and sign</h3>
 <ol>
 <li>Designer &gt; <strong>Tools &gt; Recompile All LotusScript</strong>. Expected: no errors. An error points to a constant you edited (missing quote, comma).</li>
 <li>Switch to the signing ID: Notes client &gt; <strong>File &gt; Security &gt; Switch ID</strong> &gt; <code>&lt;SERVICE_ID&gt;</code>'s ID file.</li>
-<li>In Designer select the tracking elements (section 3.1: 2 forms, 3 views, <code>LoginAuditLib</code>, 5 agents; Ctrl+click in each list) &gt; right-click &gt; <strong>Sign</strong>. In <code>domcfg.nsf</code> do <strong>not</strong> sign the whole database with the service ID; sign only these elements.</li>
+<li>In Designer select the tracking elements (section 3.1: 2 forms, 4 views, <code>LoginAuditLib</code>, 6 agents; Ctrl+click in each list) &gt; right-click &gt; <strong>Sign</strong>. In <code>domcfg.nsf</code> do <strong>not</strong> sign the whole database with the service ID; sign only these elements.</li>
 <li>Switch back to your own ID.</li>
 <li><strong>Checkpoint:</strong> each agent's properties (<em>Design</em> or <em>Document IDs</em> tab, <em>verify the tab name</em>) show <code>&lt;SERVICE_ID&gt;</code> as signer / last modified by. Freshly imported agents are unsigned and report "Document is not signed" until this is done.</li>
 </ol>
@@ -830,6 +840,74 @@ debug: { showStatusPanel: false }  // true only while configuring
 </tbody>
 </table>
 <p>Sign-in keeps working in every case; data stays in the host database.</p>
+<h3 id="66-track-sign-out-and-time-spent">6.6 Track sign-out and time spent</h3>
+<p>Each sign-in event is a session. <strong>Time spent = sign-out time - sign-in time.</strong> A session ends in one of three ways:</p>
+<table>
+<thead>
+<tr>
+<th>End</th>
+<th>When</th>
+<th>Signed out / Time spent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOGOUT</code></td>
+<td>The user signs out through <code>LogoutLanding</code> (below)</td>
+<td>exact sign-out time; time spent <strong>exact</strong></td>
+</tr>
+<tr>
+<td><code>NEW_SIGNIN</code></td>
+<td>The same user signs in again on the same browser (same device key) before the session ended</td>
+<td>last activity (heartbeat) if any, otherwise "Not recorded"</td>
+</tr>
+<tr>
+<td><code>EXPIRED</code></td>
+<td>No sign-out and idle longer than <code>SESSION_IDLE_MIN</code> (closed by <code>PurgeLoginAudit</code>, shown as expired by the viewer even before that)</td>
+<td>last activity (heartbeat) if any, otherwise "Not measured"</td>
+</tr>
+</tbody>
+</table>
+<p>Domino does not tell an application when a web session times out or when a user signs out with Domino's own <code>?Logout</code> URL. Only a sign-out that passes through the agent can be recorded exactly.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Set <code>SESSION_IDLE_MIN</code> in <code>LoginAuditLib</code> to the server's web session idle timeout. Find it in the Server document or Internet Site document (<em>Domino Web Engine</em> tab, <em>Idle session timeout</em>; <em>verify the location for your configuration</em>). Recompile and sign (section 4.2).</li>
+<li>Send sign-out links to the agent instead of to <code>?Logout</code>. <code>LogoutLanding</code> records the sign-out, then redirects to Domino's logout with the target you choose:</li>
+</ol>
+<p><code>https://&lt;SERVER&gt;/domcfg.nsf/LogoutLanding?OpenAgent&amp;next=/</code></p>
+<p><code>next</code> must be a same-site path; anything else falls back to <code>LOGOUT_NEXT</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login Activity viewer</td>
+<td>Nothing: its <strong>Sign out</strong> button already uses <code>LogoutLanding</code></td>
+</tr>
+<tr>
+<td>Portal, intranet or application pages with your own sign-out link</td>
+<td>Point the link at the URL above</td>
+</tr>
+<tr>
+<td>Pages that include <code>loginaudit-hook.js</code></td>
+<td>Nothing: a click on a same-site <code>?Logout</code> link is sent through <code>LogoutLanding</code> automatically, keeping the link's <code>RedirectTo</code>. Switch off with <code>data-track-logout="false"</code></td>
+</tr>
+<tr>
+<td>HCL Verse's own sign-out</td>
+<td>Verse builds its own logout request; this design does not change it. Those sessions end as <code>EXPIRED</code> or <code>NEW_SIGNIN</code> (<em>verify whether your Verse version lets you configure the logout URL</em>)</td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>Dedicated database: use <code>/loginaudit.nsf/LogoutLanding?OpenAgent</code> in the links and <code>data-logout</code> on the hook tag.</li>
+<li><strong>Checkpoint.</strong> Sign in, open the viewer, press <strong>Sign out</strong>: you reach the login page; sign in again and the previous row shows a sign-out time and an exact time spent (test 25).</li>
+</ol>
+<p><strong>Reviewers.</strong> The <code>(Sessions)</code> view lists all events with sign-in, sign-out, time spent (minutes) and how the session ended (<code>OPEN</code> while it is still running).</p>
+<p><strong>Note.</strong> A sign-out link can be opened by another site (cross-site request). The only effect is that the user is signed out; no data can be read or changed.</p>
 <h2 id="7-verse-extension">7. Verse extension</h2>
 <p>Adds <strong>Login Activity</strong> to the Verse navbar <em>More</em> menu (<code>com.ibm.action.link</code>, order 96500; order values 96000-96999 place a link in the <em>More</em> menu; <code>link</code> must be an absolute HTTPS URL). It opens a window with the user's last 5 sign-ins, a <strong>This wasn't me</strong> button and a <strong>Sign out</strong> button.</p>
 <pre><code>Verse navbar &gt; More &gt; &quot;Login Activity&quot;
@@ -929,12 +1007,12 @@ tell http restart
 <tr>
 <td>10</td>
 <td>Keep the viewer open 3+ min, Refresh</td>
-<td>Duration shows "≈ N min (active)" for the current session</td>
+<td>Current row: <em>Signed out</em> "Still signed in / Active now", <em>Time spent</em> "≈ N min / So far"</td>
 </tr>
 <tr>
 <td>11</td>
 <td>In DevTools run <code>fetch('/domcfg.nsf/Heartbeat?OpenAgent&amp;end=1',{method:'POST',headers:{'X-Requested-With':'LoginAudit'},credentials:'same-origin'}).then(r=&gt;r.text()).then(console.log)</code></td>
-<td><code>state":"ended"</code>; viewer shows final duration</td>
+<td><code>state":"ended"</code>; after Refresh the row shows a sign-out time and an exact time spent</td>
 </tr>
 <tr>
 <td>12</td>
@@ -1001,6 +1079,31 @@ tell http restart
 <td>Installer <code>CHECK</code> on <code>domcfg.nsf</code> after install</td>
 <td>Title, <code>-Default-</code> and <code>Anonymous</code> unchanged; tracking elements found</td>
 </tr>
+<tr>
+<td>25</td>
+<td>Sign in as A, open the viewer, wait 2 min, press <strong>Sign out</strong>, sign in again</td>
+<td>Previous row: sign-out time = when you pressed it, <em>Time spent</em> about 2 min, "Exact"; event has <code>EndReason=LOGOUT</code>, <code>DurationSec</code>, <code>LogoutTimeUTC</code></td>
+</tr>
+<tr>
+<td>26</td>
+<td>Signed out, open <code>/domcfg.nsf/LogoutLanding?OpenAgent&amp;next=https://evil.example</code></td>
+<td>Redirects to Domino logout with <code>RedirectTo=/</code>; no event changed</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Sign in as A, close the browser tab (no sign-out), sign in again in the same browser</td>
+<td>Previous row: "Ended by a new sign-in"; <code>EndReason=NEW_SIGNIN</code></td>
+</tr>
+<tr>
+<td>28</td>
+<td>Sign in as A, do not sign out, wait longer than <code>SESSION_IDLE_MIN</code>, run <code>PurgeLoginAudit</code></td>
+<td>Agent log: "Sessions: closed N expired session(s)"; row shows "Session expired (no sign-out)"; <code>EndReason=EXPIRED</code></td>
+</tr>
+<tr>
+<td>29</td>
+<td>Option B page with a link to <code>/names.nsf?Logout&amp;RedirectTo=/verse</code>: click it</td>
+<td>The browser goes to <code>LogoutLanding?OpenAgent&amp;next=%2Fverse</code>, then you are signed out; sign-out recorded</td>
+</tr>
 </tbody>
 </table>
 <p>Record the actual results; anything that differs from "Expected" is a defect to fix before production.</p>
@@ -1041,8 +1144,8 @@ tell http restart
 <h3 id="94-known-behaviour-to-explain-to-users-and-stakeholders">9.4 Known behaviour to explain to users and stakeholders</h3>
 <ul>
 <li>Only <strong>successful</strong> web logins are listed; failed attempts are not shown.</li>
-<li>Duration is approximate and measured only while the Login Activity page (or another heartbeat source) is open; otherwise "Not measured".</li>
-<li>Options to measure duration better, to evaluate later: derive last-activity from the Domino web access log database, or a Verse widget/extension page that stays loaded — Verse 3.2.7 documents no always-on background extension point, and the hidden <code>modifyOnSend</code> iframe is not suitable (it blocks sending if it does not answer in 30 s).</li>
+<li>Time spent is exact only for sessions ended with a tracked sign-out (section 6.6). Other sessions end after <code>SESSION_IDLE_MIN</code> idle minutes or at the next sign-in; their time spent runs to the last activity seen while the Login Activity page was open, otherwise "Not measured". Signing out with Verse's own button is not tracked.</li>
+<li>Options to measure time spent better, to evaluate later: derive last-activity from the Domino web access log database, or a Verse widget/extension page that stays loaded — Verse 3.2.7 documents no always-on background extension point, and the hidden <code>modifyOnSend</code> iframe is not suitable (it blocks sending if it does not answer in 30 s).</li>
 </ul>
 <hr />
 <h2 id="10-troubleshooting">10. Troubleshooting</h2>
@@ -1083,7 +1186,22 @@ tell http restart
 <tr>
 <td>Heartbeat always <code>no_session</code></td>
 <td>IP/device differs from login (e.g. VPN switch, different browser), or gap &gt; 60 min</td>
-<td>Expected; duration then stays "Not measured"</td>
+<td>Expected; time spent then stays "Not measured"</td>
+</tr>
+<tr>
+<td>Sign out works but no sign-out time is recorded</td>
+<td>The sign-out did not go through <code>LogoutLanding</code>, or IP/device changed since sign-in, or the session had already ended</td>
+<td>Check the link points to <code>LogoutLanding</code> (section 6.6); <code>(AuditErrors)</code> for agent errors</td>
+</tr>
+<tr>
+<td>Sign-out link loops back to the login page without signing out</td>
+<td><code>LOGOUT_URL</code> changed or <code>next</code> points at a login URL</td>
+<td>Keep <code>LOGOUT_URL = "/names.nsf?Logout"</code>; <code>next</code> must be a normal page</td>
+</tr>
+<tr>
+<td>Every session shows "Session expired" too early</td>
+<td><code>SESSION_IDLE_MIN</code> shorter than the server's idle timeout</td>
+<td>Set them equal (section 6.6)</td>
 </tr>
 <tr>
 <td>Everyone shows the proxy IP</td>
@@ -1221,7 +1339,8 @@ tell http restart
 </table>
 <p>Column 2 descending makes "newest first" work; do not change these two columns.</p>
 <p><strong><code>(NotMeReports)</code></strong>, for reviewers: <code>SELECT Form = "LoginEvent" &amp; NotMeFlag = "1"</code>; columns <code>ReviewStatus</code>, <code>UserCanonical</code>, <code>LoginTime</code> (descending), <code>IP</code>.
-<strong><code>(AuditErrors)</code></strong>: <code>SELECT Form = "AuditError"</code>; columns <code>ErrWhen</code> (descending), <code>Agent</code>, <code>ErrNum</code>, <code>ErrMsg</code>.</p>
+<strong><code>(AuditErrors)</code></strong>: <code>SELECT Form = "AuditError"</code>; columns <code>ErrWhen</code> (descending), <code>Agent</code>, <code>ErrNum</code>, <code>ErrMsg</code>.
+<strong><code>(Sessions)</code></strong>, for reviewers: <code>SELECT Form = "LoginEvent"</code>; columns <code>LoginTime</code> (descending), <code>UserCommon</code>, <code>EndTime</code>, <code>@If(@IsAvailable(DurationSec); @Round(DurationSec / 60); "")</code> (minutes), <code>@If(EndReason = ""; "OPEN"; EndReason)</code>, <code>IP</code>, <code>Browser + " / " + OS</code>.</p>
 <h3 id="a2-forms">A.2 Forms</h3>
 <p><code>LoginEvent</code> and <code>AuditError</code> are optional by hand (they let admins open an event and set <code>ReviewStatus</code> to <code>CLOSED</code>). Fields are listed in Appendix B; <code>Readers</code> must be a <em>readers</em> field.</p>
 <h3 id="a3-library-and-agents">A.3 Library and agents</h3>
@@ -1239,7 +1358,7 @@ tell http restart
 </thead>
 <tbody>
 <tr>
-<td><code>LoginLanding</code>, <code>GetLoginHistory</code>, <code>Heartbeat</code>, <code>NotMe</code></td>
+<td><code>LoginLanding</code>, <code>LogoutLanding</code>, <code>GetLoginHistory</code>, <code>Heartbeat</code>, <code>NotMe</code></td>
 <td>On schedule &gt; <strong>Never</strong></td>
 <td><strong>Unchecked</strong></td>
 </tr>
@@ -1265,7 +1384,7 @@ tell http restart
 <tbody>
 <tr>
 <td><code>nsf/Forms/LoginEvent.form</code></td>
-<td>26 fields: <code>UserCanonical</code>, <code>UserCommon</code>, <code>LoginTime</code> (date/time, server), <code>LoginTimeUTC</code>, <code>IP</code>, <code>RemoteAddr</code>, <code>ForwardedFor</code>, <code>UserAgent</code>, <code>Browser</code>, <code>OS</code>, <code>DeviceType</code>, <code>DeviceKey</code>, <code>AccessSource</code>, <code>AuthMethod</code>, <code>FirstLogin</code>, <code>NewIP</code>, <code>NewDevice</code>, <code>Heartbeats</code> (number), <code>LastSeen</code>, <code>EndTime</code>, <code>EndReason</code>, <code>NotMeFlag</code>, <code>NotMeTime</code>, <code>ReviewStatus</code>, <code>Form</code>, <code>Readers</code> (readers)</td>
+<td>28 fields: <code>UserCanonical</code>, <code>UserCommon</code>, <code>LoginTime</code> (date/time, server), <code>LoginTimeUTC</code>, <code>IP</code>, <code>RemoteAddr</code>, <code>ForwardedFor</code>, <code>UserAgent</code>, <code>Browser</code>, <code>OS</code>, <code>DeviceType</code>, <code>DeviceKey</code>, <code>AccessSource</code>, <code>AuthMethod</code>, <code>FirstLogin</code>, <code>NewIP</code>, <code>NewDevice</code>, <code>Heartbeats</code> (number), <code>LastSeen</code>, <code>EndTime</code>, <code>EndReason</code> (<code>LOGOUT</code>, <code>NEW_SIGNIN</code>, <code>EXPIRED</code>), <code>LogoutTimeUTC</code>, <code>DurationSec</code> (number, seconds), <code>NotMeFlag</code>, <code>NotMeTime</code>, <code>ReviewStatus</code>, <code>Form</code>, <code>Readers</code> (readers)</td>
 </tr>
 <tr>
 <td><code>nsf/Forms/AuditError.form</code></td>
@@ -1282,6 +1401,10 @@ tell http restart
 <tr>
 <td><code>nsf/Views/AuditErrors.view</code></td>
 <td><code>(AuditErrors)</code>, newest first</td>
+</tr>
+<tr>
+<td><code>nsf/Views/Sessions.view</code></td>
+<td><code>(Sessions)</code>: sign-in, sign-out, minutes, end reason</td>
 </tr>
 <tr>
 <td><code>nsf/ScriptLibraries/*.lss</code>, <code>nsf/Agents/*.lss</code></td>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login Activity — HCL Verse</title>
 <style>
-/* Login Activity Viewer v4.1.0 — self-contained, no external requests. */
+/* Login Activity Viewer v4.2.0 — self-contained, no external requests. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
     --bg: #f4f4f4; --card: #ffffff; --text: #161616; --muted: #525252; --line: #e0e0e0;
@@ -50,7 +50,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
 .alert.bad  { background: var(--bad-bg);  color: var(--bad-fg); }
 .alert.ok   { background: var(--ok-bg);   color: var(--ok-fg); }
 .tbl-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 760px; }
+table { border-collapse: collapse; width: 100%; min-width: 960px; }
 caption { text-align: left; padding: 12px 16px; font-weight: 600; border-bottom: 1px solid var(--line); }
 th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
@@ -93,6 +93,7 @@ tr.reported { background: var(--bad-bg); }
         <div class="card"><div class="lbl">Most recent sign-in</div><div class="val" id="cLast">—</div></div>
         <div class="card"><div class="lbl">Distinct IP addresses</div><div class="val" id="cIps">—</div></div>
         <div class="card"><div class="lbl">Needs your attention</div><div class="val" id="cAttn">—</div></div>
+        <div class="card"><div class="lbl">Time spent (sign-ins below)</div><div class="val" id="cTime">—</div></div>
     </section>
 
     <div class="tbl-wrap">
@@ -101,10 +102,11 @@ tr.reported { background: var(--bad-bg); }
             <thead>
                 <tr>
                     <th scope="col">Signed in</th>
+                    <th scope="col">Signed out</th>
+                    <th scope="col">Time spent</th>
                     <th scope="col">IP address</th>
                     <th scope="col">Access source</th>
                     <th scope="col">Browser / device</th>
-                    <th scope="col">Duration</th>
                     <th scope="col">Notes</th>
                     <th scope="col"><span class="sr-only">Action</span></th>
                 </tr>
@@ -133,7 +135,7 @@ tr.reported { background: var(--bad-bg); }
     var URL_HISTORY   = BASE + 'GetLoginHistory?OpenAgent';
     var URL_HEARTBEAT = BASE + 'Heartbeat?OpenAgent';
     var URL_NOTME     = BASE + 'NotMe?OpenAgent';
-    var URL_LOGOUT    = '/names.nsf?Logout&RedirectTo=/';     // Domino logout URL command
+    var URL_LOGOUT    = BASE + 'LogoutLanding?OpenAgent&next=/';  // records sign-out + time spent, then Domino ?Logout
     var HEARTBEAT_MS  = 60000;
     var HDRS = { 'X-Requested-With': 'LoginAudit' };           // required by Heartbeat / NotMe agents
 
@@ -161,14 +163,36 @@ tr.reported { background: var(--bad-bg); }
         };
     }
 
-    function fmtDuration(ev) {
-        if (ev.durationSec === null || ev.durationSec === undefined) return 'Not measured';
-        var s = ev.durationSec, txt;
-        if (s < 60) txt = '< 1 min';
-        else if (s < 3600) txt = Math.round(s / 60) + ' min';
-        else txt = Math.floor(s / 3600) + ' h ' + Math.round((s % 3600) / 60) + ' min';
-        if (ev.sessionState === 'active') txt += ' (active)';
-        return '≈ ' + txt;
+    function fmtSecs(s) {
+        if (s < 60) return '< 1 min';
+        if (s < 3600) return Math.round(s / 60) + ' min';
+        var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+        if (m === 60) { h++; m = 0; }
+        return h + ' h ' + m + ' min';
+    }
+
+    // Time spent = sign-out (or last activity) - sign-in.  Exact only for a recorded sign-out.
+    function timeSpent(ev) {
+        var has = ev.durationSec !== null && ev.durationSec !== undefined;
+        if (ev.sessionState === 'signedOut' && has) return { main: fmtSecs(ev.durationSec), sub: 'Exact' };
+        if (ev.sessionState === 'active') return { main: has ? '≈ ' + fmtSecs(ev.durationSec) : '—', sub: 'So far' };
+        if (ev.sessionState === 'open') return { main: has ? '≈ ' + fmtSecs(ev.durationSec) : 'In progress', sub: has ? 'So far' : 'Not measured yet' };
+        if (has) return { main: '≈ ' + fmtSecs(ev.durationSec), sub: 'Until last activity' };
+        return { main: 'Not measured', sub: 'No activity recorded' };
+    }
+
+    // Signed-out column
+    function signedOut(ev) {
+        var reasons = { EXPIRED: 'Session expired (no sign-out)', NEW_SIGNIN: 'Ended by a new sign-in' };
+        if (ev.sessionState === 'active') return { main: 'Still signed in', sub: 'Active now', kind: 'ok' };
+        if (ev.sessionState === 'open') return { main: 'Still signed in', sub: 'No sign-out yet', kind: 'info' };
+        if (ev.sessionState === 'signedOut' && ev.logoutTime) {
+            var t = fmtTime(ev.logoutTime);
+            return { main: t.main, sub: 'Signed out' };
+        }
+        var why = reasons[ev.endReason] || 'Session expired (no sign-out)';
+        if (ev.logoutTime) return { main: '≈ ' + fmtTime(ev.logoutTime).main, sub: why + ' · last activity' };
+        return { main: 'Not recorded', sub: why };
     }
 
     function tag(kind, text) { return el('span', 'tag ' + kind, text); }
@@ -188,13 +212,13 @@ tr.reported { background: var(--bad-bg); }
             $('tbl').hidden = true;
             $('empty').hidden = false;
             $('empty').textContent = 'No sign-ins have been recorded for your account yet.';
-            $('cLast').textContent = '—'; $('cIps').textContent = '0'; $('cAttn').textContent = '0';
+            $('cLast').textContent = '—'; $('cIps').textContent = '0'; $('cAttn').textContent = '0'; $('cTime').textContent = '—';
             return;
         }
         $('tbl').hidden = false;
         $('empty').hidden = true;
 
-        var ips = {}, attn = 0;
+        var ips = {}, attn = 0, total = 0, approx = false;
         events.forEach(function (ev) {
             ips[ev.ip] = true;
             var needs = (ev.newIp || ev.newDevice) && !ev.notMe;
@@ -204,12 +228,23 @@ tr.reported { background: var(--bad-bg); }
             var t = fmtTime(ev.loginTime);
             var c1 = el('td'); c1.appendChild(el('div', null, t.main)); c1.appendChild(el('div', 'sub mono', t.sub));
             tr.appendChild(c1);
+            var so = signedOut(ev);
+            var c2 = el('td');
+            if (so.kind) c2.appendChild(tag(so.kind, so.main)); else c2.appendChild(el('div', null, so.main));
+            c2.appendChild(el('div', 'sub', so.sub));
+            tr.appendChild(c2);
+            var ts = timeSpent(ev);
+            var cT = el('td'); cT.appendChild(el('div', null, ts.main)); cT.appendChild(el('div', 'sub', ts.sub));
+            tr.appendChild(cT);
+            if (ev.durationSec !== null && ev.durationSec !== undefined) {
+                total += ev.durationSec;
+                if (!ev.durationExact) approx = true;
+            }
             tr.appendChild(el('td', 'mono', ev.ip || '—'));
             var c3 = el('td'); c3.appendChild(el('div', null, ev.accessSource || '—'));
             c3.appendChild(el('div', 'sub', ev.authMethod || '')); tr.appendChild(c3);
             var c4 = el('td'); c4.appendChild(el('div', null, (ev.browser || '—') + ' on ' + (ev.os || '—')));
             c4.appendChild(el('div', 'sub', ev.deviceType || '')); tr.appendChild(c4);
-            tr.appendChild(el('td', null, fmtDuration(ev)));
 
             var notes = el('td');
             if (ev.thisDevice) notes.appendChild(tag('info', 'This device'));
@@ -236,6 +271,7 @@ tr.reported { background: var(--bad-bg); }
         $('cLast').textContent = first.main;
         $('cIps').textContent = String(Object.keys(ips).length);
         $('cAttn').textContent = String(attn);
+        $('cTime').textContent = total > 0 ? (approx ? '≈ ' : '') + fmtSecs(total) : '—';
         if (attn > 0) {
             showAlert('warn', attn + ' sign-in(s) came from an IP address or device not seen before. ' +
                 "If you don't recognise one, press “This wasn't me” and change your password.");
@@ -247,7 +283,8 @@ tr.reported { background: var(--bad-bg); }
         $('foot').textContent =
             'Only successful sign-ins made through the web login page are listed. ' +
             (days ? 'Records are kept for ' + days + ' days. ' : '') +
-            'Duration is approximate and is only measured while this page is open; otherwise it shows “Not measured”.';
+            'Time spent runs from sign-in to sign-out and is exact when you sign out with a tracked sign-out link (such as Sign out above). ' +
+            'Without a sign-out the session ends after a period of inactivity; time spent then runs to the last activity seen (measured while this page is open) or shows “Not measured”.';
     }
 
     function load() {
@@ -308,9 +345,10 @@ tr.reported { background: var(--bad-bg); }
         }).catch(function () { /* best effort */ });
     }
 
+    // LogoutLanding records the sign-out and time spent, then calls Domino ?Logout.
     function signOut() {
         $('signOutBtn').disabled = true;
-        beat(true).then(function () { window.location.href = URL_LOGOUT; });
+        window.location.href = URL_LOGOUT;
     }
 
     $('refreshBtn').addEventListener('click', load);
