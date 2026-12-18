@@ -4,7 +4,7 @@
 **Last Updated:** 2026-12-18  
 **Targets:** HCL Domino 12.0.1+ / 14.x, HCL Verse on-premises 3.2.x (developed against 3.2.7)
 
-A **server-side login audit that works with any Domino login form**, installed into **`domcfg.nsf`** (no extra database, no custom page required; a dedicated `loginaudit.nsf` is still supported). Users see their last 5 successful logins (IP, sign-in and sign-out time, time spent, access source, new-IP / new-device flags) in an HCL Verse "Login Activity" window and can report a sign-in as "This wasn't me".
+A **server-side login audit that works with any Domino login form**, installed into **`domcfg.nsf`** (no extra database, no custom page required; a dedicated `loginaudit.nsf` is optional, Deployment.md Appendix C). Users see their last 5 successful logins (IP, sign-in and sign-out time, time spent, access source, new-IP / new-device flags) in an HCL Verse "Login Activity" window and can report a sign-in as "This wasn't me".
 
 Connect a login form in one of four ways: **A** an entry URL through the `LoginLanding` agent (no form change), **B** one `<script>` line (`domcfg/loginaudit-hook.js`) in any login form, **C** a `RedirectTo` field formula, **D** the optional branded page (`domcfg/DominoEmbeddedForm.min.html`): picture-or-gradient showcase layout, company logo only, configurable app name, access mode and disclaimer (SSO buttons, system status and footer links optional), fits laptop screens without scrolling, works air-gapped (no web fonts, CDN or external images). The page and the hook check that the tracking agent exists before using it, so sign-in never ends on an error page.
 
@@ -33,7 +33,7 @@ archive/      EVALUATION.md - review that led to this design
 
 Where each file goes: Deployment.md section 1, *What goes where*. Everything goes into `domcfg.nsf` except the installer (local scratch database) and `applications.json` (server disk).
 
-1. Run the installer against `domcfg.nsf` (`CHECK`, then `UPDATE`) - Deployment.md section 3. Check `https://<SERVER>/domcfg.nsf/LoginLanding?OpenAgent&probe=1` answers `{"ok":true,...}` before you change a login form.
+1. Install the design into `domcfg.nsf`: run the installer (`CHECK`, then `UPDATE`) - Deployment.md section 3 - **or create it by hand** step by step - Appendix A. Check `https://<SERVER>/domcfg.nsf/LoginLanding?OpenAgent&probe=1` answers `{"ok":true,...}` before you change a login form.
 2. Set the constants, recompile and sign the tracking elements, schedule the purge agent - section 4.
 3. Import `LoginActivityViewer.html` and `loginaudit-hook.js` as file resources - section 5.
 4. Connect your login form (option A, B, C or D) and route sign-out links through `LogoutLanding` - section 6.

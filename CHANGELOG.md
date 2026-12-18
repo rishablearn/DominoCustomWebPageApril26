@@ -4,6 +4,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed (documentation)
+- Deployment.md describes `domcfg.nsf` throughout: the dedicated-database details (installer `NEW`, its ACL, URLs, 3.x upgrade) moved out of sections 1-6 into the new **Appendix C**, which lists every difference in one place.
+- **Appendix A** rewritten as a complete manual installation into `domcfg.nsf` without the installer: ACL entries, script library, all 6 agents with exact names and properties (trigger, target, run as web user, security level), all 4 views with selection formulas, column titles, formulas and sorting, optional forms with field types, signing, schedule, file resources and probe checks. Section 3, the order of work, *What goes where*, README and troubleshooting point to it.
+
 ## [4.2.2] - 2026-12-18
 
 ### Fixed
