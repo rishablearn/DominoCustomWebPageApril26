@@ -20,10 +20,13 @@
 '              nsf\ScriptLibraries\*.lss, nsf\Agents\*.lss   (stage 2)
 '                 DXL for the code is BUILT HERE from the .lss files, so the .lss
 '                 files stay the single source of truth for all code.
+'              file resources LoginActivityViewer.html, loginaudit-hook.js   (stage 3)
+'                 read as bytes, base64-encoded here and imported as <fileresource>.
 '           The file list and the library order come from nsf\MANIFEST.txt.
 ' It never touches names.nsf, never imports documents and never changes any login form.
-' It does NOT import the file resources loginaudit-hook.js and LoginActivityViewer.html
-' (Deployment.md Steps 11 and 12).
+' Stage 3 uses the <fileresource> DXL that Designer exports (name, mimetype, charset,
+' <filedata> base64); it is checked by reading the database back. If it fails, the rest of
+' the install stands: import the two files by hand (Deployment.md Step 11, Part 2 A.1).
 ' STATUS  : the pattern is the one used in DominoPasswordReset-March2026; THIS file has
 '           not been run against a Domino server yet. Use a non-production server first.
 ' Every <PLACEHOLDER> below MUST be replaced. The agent refuses to run otherwise.
@@ -46,6 +49,7 @@ Const INSTALL_MODE = "NEW"                       ' first install: NEW. Later rel
 Const APPLY_ACL = False                          ' False = the ACL is set only on a NEW database. True = also apply it (idempotent) to the EXISTING database in UPDATE mode, e.g. after a failed first run
 Const INSTALL_DESIGN = True                      ' stage 1: forms + views
 Const INSTALL_CODE = True                        ' stage 2: script libraries + agents. False = paste the .lss code by hand
+Const INSTALL_RESOURCES = True                   ' stage 3: file resources (Login Activity page, loginaudit-hook.js). False = import them by hand
 Const AGENTS_UNRESTRICTED = False                ' False = restricted agents (Deployment.md Step 4). True only if testing shows a restricted-operation error
 ' ---------------------------------------------------------------------------
 
@@ -62,8 +66,8 @@ Sub Initialize
 	Dim db As NotesDatabase, probe As NotesDatabase
 	Dim srv As String, problems As String, detail As String, question As String
 	Dim openNote As String, mode As String, report As String, targetText As String
-	Dim existed As Boolean, ok1 As Boolean, ok2 As Boolean, okVerify As Boolean, aclFailed As Boolean
-	Dim nForm As Long, nView As Long, nLib As Long, nAgent As Long
+	Dim existed As Boolean, ok1 As Boolean, ok2 As Boolean, ok3 As Boolean, okVerify As Boolean, aclFailed As Boolean
+	Dim nForm As Long, nView As Long, nLib As Long, nAgent As Long, nRes As Long
 	Dim answer As Integer
 
 	problems = CheckSettings()
@@ -85,7 +89,7 @@ Sub Initialize
 	End If
 
 	' --- every file in the manifest must exist BEFORE anything is created -----
-	problems = CheckSources(session, nForm, nView, nLib, nAgent)
+	problems = CheckSources(session, nForm, nView, nLib, nAgent, nRes)
 	If problems <> "" Then
 		Messagebox "Installer stopped (nothing was created). Source problems:" & Chr$(10) & problems, , "Installer"
 		Exit Sub
@@ -108,7 +112,7 @@ Sub Initialize
 			"The database you are looking at must be on exactly this server and path. Fix TARGET_SERVER / TARGET_FILE.", , "Installer"
 			Exit Sub
 		End If
-		okVerify = VerifyInstall(session, srv, probe.FilePath, True, True, report)
+		okVerify = VerifyInstall(session, srv, probe.FilePath, True, True, True, report)
 		Messagebox "CHECK ONLY - nothing was changed." & Chr$(10) & Chr$(10) & DescribeDb(probe) & Chr$(10) & AclSummary(probe) & Chr$(10) & Chr$(10) & report, , "Installer"
 		Exit Sub
 	End If
@@ -146,6 +150,7 @@ Sub Initialize
 	question = question & "WILL IMPORT" & Chr$(10)
 	If INSTALL_DESIGN Then question = question & "  " & nForm & " forms, " & nView & " views" & Chr$(10)
 	If INSTALL_CODE Then question = question & "  " & nLib & " script libraries, " & nAgent & " agents" & Chr$(10)
+	If INSTALL_RESOURCES Then question = question & "  " & nRes & " file resources" & Chr$(10)
 	question = question & Chr$(10) & "Continue?"
 	answer = Messagebox(question, 4 + 32 + 256, "Installer")	' Yes/No, question icon, default = No
 	If answer <> 6 Then	' 6 = IDYES
@@ -191,19 +196,27 @@ Sub Initialize
 	If INSTALL_CODE Then
 		ok2 = ImportCode(session, db, detail)
 		If Not ok2 Then
-			Messagebox "Stage 2 (script library and agents) failed. Forms and views are in place; install the code by hand (Deployment.md, Appendix A)." & Chr$(10) & Left$(detail, 1500), , "Installer"
+			Messagebox "Stage 2 (script library and agents) failed. Forms and views are in place; install the code by hand (Deployment.md Steps 5 and 6)." & Chr$(10) & Left$(detail, 1500), , "Installer"
+		End If
+	End If
+
+	ok3 = True
+	If INSTALL_RESOURCES Then
+		ok3 = ImportResources(session, db, detail)
+		If Not ok3 Then
+			Messagebox "Stage 3 (file resources) failed. Everything else is in place; import LoginActivityViewer.html and loginaudit-hook.js by hand (Deployment.md Step 11, Part 2 A.1)." & Chr$(10) & Left$(detail, 1500), , "Installer"
 		End If
 	End If
 
 	If Not gShared Then db.Title = TARGET_TITLE & " v" & gVersion	' dedicated database only: the title shows the installed version
 
 	' --- read the database back from disk: did the design really arrive? -------------
-	okVerify = VerifyInstall(session, srv, db.FilePath, INSTALL_DESIGN, INSTALL_CODE, report)
-	Call WriteDiagFile("install end", "v" & gVersion & " design=" & ok1 & " code=" & ok2 & " verified=" & okVerify & Chr$(10) & DescribeDb(db) & Chr$(10) & report)
+	okVerify = VerifyInstall(session, srv, db.FilePath, INSTALL_DESIGN, INSTALL_CODE, INSTALL_RESOURCES, report)
+	Call WriteDiagFile("install end", "v" & gVersion & " design=" & ok1 & " code=" & ok2 & " resources=" & ok3 & " verified=" & okVerify & Chr$(10) & DescribeDb(db) & Chr$(10) & report)
 	Messagebox IfText(okVerify, "Installer finished and VERIFIED.", "Installer finished, but VERIFICATION FAILED - the design is NOT all in the database.") & Chr$(10) & Chr$(10) & _
 	"Version " & gVersion & Chr$(10) & DescribeDb(db) & Chr$(10) & Chr$(10) & report & Chr$(10) & Chr$(10) & _
 	AclSummary(db) & Chr$(10) & Chr$(10) & _
-	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the tracking design elements (not the whole database) with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) import nsf\WebContent\LoginActivityViewer.html as a file resource (Step 11), (5) continue with Deployment.md Step 4, then Steps 8 to 15 (the login form goes into domcfg.nsf in Step 12). Delete this installer agent." & Chr$(10) & _
+	"Open exactly this database. Next: (1) edit the constants at the top of script library LoginAuditLib (TRUSTED_PROXIES, SECURITY_MAILBOX, RETENTION_DAYS ...), (2) Recompile All LotusScript and sign the tracking design elements (not the whole database) with " & SIGNER_ID & " (which must be a member of " & REVIEW_GROUP & "), (3) set agent PurgeLoginAudit to run on schedule, daily, on the server (it is imported as an Action-menu agent), (4) continue with Deployment.md Step 4, then Steps 8 to 15 (the login form goes into domcfg.nsf in Step 12). Delete this installer agent." & Chr$(10) & _
 	"Stage logs: " & gRoot & "installer_*.log", , "Installer"
 	Exit Sub
 
@@ -289,7 +302,7 @@ Function DescribeDb(d As NotesDatabase) As String
 End Function
 
 Function ManifestNames(session As NotesSession, wantKind As String) As String
-	' "|Name1|Name2|" of every manifest line of the given kind (F, V, L, A).
+	' "|Name1|Name2|" of every manifest line of the given kind (F, V, L, A, R).
 	Dim manifest As String, lines As Variant, parts As Variant, ln As String, detail As String
 	Dim i As Long
 	manifest = ReadTextFile(session, MANIFEST_REL, detail)
@@ -306,32 +319,35 @@ Function ManifestNames(session As NotesSession, wantKind As String) As String
 End Function
 
 Function NoteTitles(vdb As NotesDatabase, kindCode As String) As String
-	' "|Title1|Title2|" of every script library (L) or agent (A) design note. Reads the notes directly,
+	' "|Title1|Title2|" of every script library (L), agent (A) or file resource (R) design note. Reads the notes directly,
 	' so it also works for UNSIGNED notes (NotesDatabase.GetAgent raises error 4005 "Document is not signed"
 	' on agents that were imported but not signed yet).
 	Dim nc As NotesNoteCollection, doc As NotesDocument, id As String, t As Variant
 	Set nc = vdb.CreateNoteCollection(False)
 	If kindCode = "L" Then nc.SelectScriptLibraries = True
 	If kindCode = "A" Then nc.SelectAgents = True
+	If kindCode = "R" Then Call nc.SelectAllDesignElements(True)	' file resources: design notes whose $Flags contain "g"
 	Call nc.BuildCollection
 	id = nc.GetFirstNoteID
 	Do Until id = ""
 		Set doc = vdb.GetDocumentByID(id)
 		If Not (doc Is Nothing) Then
-			t = doc.GetItemValue("$TITLE")
-			If IsArray(t) Then NoteTitles = NoteTitles & "|" & CStr(t(LBound(t))) & "|"
+			If kindCode <> "R" Or InStr(1, CStr(doc.GetItemValue("$Flags")(0)), "g", 0) > 0 Then
+				t = doc.GetItemValue("$TITLE")
+				If IsArray(t) Then NoteTitles = NoteTitles & "|" & CStr(t(LBound(t))) & "|"
+			End If
 		End If
 		id = nc.GetNextNoteID(id)
 	Loop
 End Function
 
-Function VerifyInstall(session As NotesSession, srv As String, filePath As String, checkDesign As Boolean, checkCode As Boolean, report As String) As Boolean
+Function VerifyInstall(session As NotesSession, srv As String, filePath As String, checkDesign As Boolean, checkCode As Boolean, checkRes As Boolean, report As String) As Boolean
 	' Re-opens the database from disk and looks for every design element named in the manifest.
 	On Error GoTo EH
 	Dim vdb As NotesDatabase
 	Dim lst As Variant, kinds As Variant
 	Dim kindCode As String, itemName As String, label As String
-	Dim missing As String, libs As String, agents As String
+	Dim missing As String, libs As String, agents As String, resources As String
 	Dim found As Long, total As Long
 	Dim i As Long, j As Long
 	Dim hit As Boolean, doKind As Boolean
@@ -343,13 +359,15 @@ Function VerifyInstall(session As NotesSession, srv As String, filePath As Strin
 	End If
 	libs = NoteTitles(vdb, "L")
 	agents = NoteTitles(vdb, "A")
+	If checkRes Then resources = NoteTitles(vdb, "R")
 
-	kinds = Split("F|V|L|A", "|")
+	kinds = Split("F|V|L|A|R", "|")
 	For i = 0 To Ubound(kinds)
 		kindCode = CStr(kinds(i))
 		doKind = True
 		If (kindCode = "F" Or kindCode = "V") And Not checkDesign Then doKind = False
 		If (kindCode = "L" Or kindCode = "A") And Not checkCode Then doKind = False
+		If kindCode = "R" And Not checkRes Then doKind = False
 		If doKind Then
 			found = 0
 			total = 0
@@ -369,6 +387,8 @@ Function VerifyInstall(session As NotesSession, srv As String, filePath As Strin
 						hit = (InStr(1, agents, "|" & itemName & "|", 1) > 0)
 					Case "L"
 						hit = (InStr(1, libs, "|" & itemName & "|", 1) > 0)
+					Case "R"
+						hit = (InStr(1, resources, "|" & itemName & "|", 1) > 0)
 					End Select
 					If hit Then
 						found = found + 1
@@ -386,6 +406,8 @@ Function VerifyInstall(session As NotesSession, srv As String, filePath As Strin
 				label = "Script libraries"
 			Case "A"
 				label = "Agents"
+			Case "R"
+				label = "File resources"
 			End Select
 			report = report & label & ": " & found & " of " & total & " found"
 			If missing <> "" Then report = report & "  MISSING:" & missing
@@ -405,7 +427,7 @@ Function SrcPath(relPath As String) As String
 	SrcPath = gRoot & "nsf" & gSep & Replace(Replace(relPath, "/", gSep), IfText(gSep = "\", "/", "\"), gSep)
 End Function
 
-Function CheckSources(session As NotesSession, nForm As Long, nView As Long, nLib As Long, nAgent As Long) As String
+Function CheckSources(session As NotesSession, nForm As Long, nView As Long, nLib As Long, nAgent As Long, nRes As Long) As String
 	' Reads nsf\MANIFEST.txt and checks every listed file exists. Nothing is created yet.
 	Dim manifest As String, lines As Variant, parts As Variant
 	Dim ln As String, kind As String, s As String, detail As String, src As String
@@ -442,8 +464,11 @@ Function CheckSources(session As NotesSession, nForm As Long, nView As Long, nLi
 					nLib = nLib + 1
 				Case "A"
 					nAgent = nAgent + 1
+				Case "R"
+					nRes = nRes + 1
+					If MimeFor(Trim$(CStr(parts(1)))) = "" Then s = s & "  - MANIFEST line " & (i + 1) & ": file resource name must end with .html, .js, .css, .json, .png, .jpg or .gif" & Chr$(10)
 				Case Else
-					s = s & "  - MANIFEST line " & (i + 1) & ": kind must be F, V, L or A" & Chr$(10)
+					s = s & "  - MANIFEST line " & (i + 1) & ": kind must be F, V, L, A or R" & Chr$(10)
 				End Select
 			End If
 		End If
@@ -794,6 +819,118 @@ EH:
 	detail = "Code stage FAILED: " & Err & " " & Error$ & " (line " & Erl & ")"
 	ImportCode = False
 	Exit Function
+End Function
+
+'------------------------------------------------------------------------------
+' Resource stage: every R line of the manifest becomes a <fileresource> with the
+' file's bytes base64-encoded (NotesMIMEEntity on a document that is never saved).
+'------------------------------------------------------------------------------
+Function ImportResources(session As NotesSession, db As NotesDatabase, detail As String) As Boolean
+	On Error GoTo EH
+	Dim manifest As String, lines As Variant, parts As Variant
+	Dim ln As String, nm As String, b64 As String, x As String, problems As String, tmp As String, mime As String, cs As String
+	Dim i As Long, nRes As Long
+
+	manifest = ReadTextFile(session, MANIFEST_REL, detail)
+	If manifest = "" Then Exit Function
+	x = "<?xml version=""1.0"" encoding=""utf-8""?>" & Chr$(10) & "<database xmlns=""http://www.lotus.com/dxl"">" & Chr$(10)
+	lines = Split(manifest, Chr$(10))
+	For i = 0 To Ubound(lines)
+		ln = Trim$(CStr(lines(i)))
+		If ln <> "" And Left$(ln, 1) <> "#" Then
+			parts = Split(ln, "|")
+			If Ubound(parts) = 2 Then
+				If UCase$(Trim$(CStr(parts(0)))) = "R" Then
+					nm = Trim$(CStr(parts(1)))
+					mime = MimeFor(nm)
+					cs = ""
+					If Left$(mime, 5) = "text/" Or mime = "application/javascript" Or mime = "application/json" Then cs = " charset=""UTF-8"""
+					b64 = FileBase64(session, db, Trim$(CStr(parts(2))), tmp)
+					If b64 = "" Then
+						problems = problems & "  - " & tmp & Chr$(10)
+					Else
+						x = x & "<fileresource name=""" & XmlEsc(nm) & """ mimetype=""" & mime & """" & cs & "><filedata>" & b64 & "</filedata></fileresource>" & Chr$(10)
+						nRes = nRes + 1
+					End If
+				End If
+			End If
+		End If
+	Next
+	If problems <> "" Then
+		detail = "Resource stage NOT imported (nothing partial was written). Problems:" & Chr$(10) & problems
+		Exit Function
+	End If
+	If nRes = 0 Then
+		ImportResources = True
+		detail = "No file resources listed in the manifest."
+		Exit Function
+	End If
+	x = x & "</database>" & Chr$(10)
+	Call WriteDiagFile("resource generated dxl", x)	' installer_resource_generated_dxl.log
+	ImportResources = ImportDxlText(session, db, x, "resources (" & nRes & " files)", detail)
+	Exit Function
+EH:
+	detail = "Resource stage FAILED: " & Err & " " & Error$ & " (line " & Erl & ")"
+	ImportResources = False
+	Exit Function
+End Function
+
+Function FileBase64(session As NotesSession, db As NotesDatabase, relPath As String, detail As String) As String
+	' The file's bytes as one line of base64; "" + detail on failure. The temporary document is never saved.
+	On Error GoTo EH
+	Dim stm As NotesStream, doc As NotesDocument, ent As NotesMIMEEntity
+	Dim oldConvert As Boolean, t As String
+	oldConvert = session.ConvertMime
+	session.ConvertMime = False
+	Set stm = session.CreateStream()
+	If Not stm.Open(SrcPath(relPath)) Then
+		detail = "Cannot open " & SrcPath(relPath)
+		session.ConvertMime = oldConvert
+		Exit Function
+	End If
+	If stm.Bytes = 0 Then
+		detail = relPath & " is empty"
+		Call stm.Close
+		session.ConvertMime = oldConvert
+		Exit Function
+	End If
+	Set doc = db.CreateDocument()
+	Set ent = doc.CreateMIMEEntity("Body")
+	Call ent.SetContentFromBytes(stm, "application/octet-stream", ENC_NONE)
+	Call ent.EncodeContent(ENC_BASE64)
+	t = ent.ContentAsText
+	Call stm.Close
+	session.ConvertMime = oldConvert
+	FileBase64 = Replace(Replace(Replace(t, Chr$(13), ""), Chr$(10), ""), " ", "")
+	If FileBase64 = "" Then detail = relPath & ": base64 encoding returned nothing"
+	Exit Function
+EH:
+	detail = relPath & " encode FAILED: " & Err & " " & Error$
+	session.ConvertMime = oldConvert
+	FileBase64 = ""
+	Exit Function
+End Function
+
+Function MimeFor(nm As String) As String
+	' MIME type from the file name; "" = not supported.
+	Select Case LCase$(StrRightBack(nm, "."))
+	Case "html", "htm"
+		MimeFor = "text/html"
+	Case "js"
+		MimeFor = "application/javascript"
+	Case "css"
+		MimeFor = "text/css"
+	Case "json"
+		MimeFor = "application/json"
+	Case "png"
+		MimeFor = "image/png"
+	Case "jpg", "jpeg"
+		MimeFor = "image/jpeg"
+	Case "gif"
+		MimeFor = "image/gif"
+	Case Else
+		MimeFor = ""
+	End Select
 End Function
 
 Function BuildCodeElements(src As String, label As String, seen As String, problems As String) As String

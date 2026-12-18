@@ -99,7 +99,7 @@ Tick every line. If one is missing, sort it out first.
 | `nsf\ScriptLibraries\LoginAuditLib.lss` | Step 5 |
 | `nsf\Agents\LoginLanding.lss`, `LogoutLanding.lss`, `GetLoginHistory.lss`, `Heartbeat.lss`, `NotMe.lss`, `PurgeLoginAudit.lss` | Step 6 |
 | `nsf\WebContent\LoginActivityViewer.html` | Step 11 |
-| `domcfg\loginaudit-hook.js` | Part 2 A only |
+| `domcfg\loginaudit-hook.js` | Part 2 A only (the installer, Part 2 C, imports it as well) |
 | `domcfg\DominoEmbeddedForm.html` | Step 12 |
 | `verse\applications.json` | Step 13 |
 
@@ -331,6 +331,8 @@ If you see something else:
 
 ## Step 11. Add the Login Activity page
 
+Used the installer (Part 2 C)? It has imported this file already: do only point 4.
+
 1. Designer > `loginaudit.nsf` > **Resources** > **Files** > click **Import File...** (or **New File Resource** > *Import*) *(verify the button name)*.
 2. Select `<REPO_FOLDER>\nsf\WebContent\LoginActivityViewer.html` > **Open**.
 3. Open the new file resource's properties: *Name* exactly **`LoginActivityViewer.html`**, *MIME type* **`text/html`**. Save.
@@ -471,7 +473,7 @@ Each section is optional and independent. Do Part 1 first.
 |---|---|
 | A. Keep your own login form | you do not want the branded page from Step 12 |
 | B. Exact sign-out time from your own pages | you have portal or intranet pages with a sign-out link |
-| C. Install with the automatic installer | you prefer a tool to do Steps 2, 3, 5, 6, 7 |
+| C. Install with the automatic installer | you prefer a tool to do Steps 2, 3, 5, 6, 7 and 11 |
 | D. Login page extras | logo, picture, SSO buttons, system status, links, languages |
 | E. E-mail alerts | mail on "This wasn't me" or on a new device |
 | F. Reverse proxy / load balancer | users reach Domino through a proxy |
@@ -494,7 +496,7 @@ First find your current form: Notes client > `domcfg.nsf` > **Sign In Form Mappi
 
 ### A.1 Script line
 
-1. Designer > `loginaudit.nsf` > **Resources > Files** > **Import File...** > `<REPO_FOLDER>\domcfg\loginaudit-hook.js`. Properties: *Name* `loginaudit-hook.js`, *MIME type* `application/javascript`. Save.
+1. Used the installer (Part 2 C)? The file is already in `loginaudit.nsf`: go to point 2. Otherwise: Designer > `loginaudit.nsf` > **Resources > Files** > **Import File...** > `<REPO_FOLDER>\domcfg\loginaudit-hook.js`. Properties: *Name* `loginaudit-hook.js`, *MIME type* `application/javascript`. Save.
 2. Check: private window > `https://<SERVER>/loginaudit.nsf/loginaudit-hook.js` shows JavaScript. (The file goes into `loginaudit.nsf` like everything else; only your login form is in `domcfg.nsf`.)
 3. Open your login form in Designer. If it is the template's `$$LoginUserForm`, do not edit it: select it, **Edit > Copy**, **Edit > Paste**, rename the copy (for example `LoginFormTracked`) and change the Sign In Form Mapping's *Target form* to the copy (Step 12d).
 4. At the very end of the form type this line, select it, **Text > Pass-Thru HTML**:
@@ -564,9 +566,9 @@ The sign-out time (and so the time spent) is exact only when the user signs out 
 
 A sign-out link can be opened from another site; the only effect is that the user is signed out.
 
-## C. Install with the automatic installer (instead of Steps 2, 3, 5, 6, 7)
+## C. Install with the automatic installer (instead of Steps 2, 3, 5, 6, 7, 11)
 
-`installer\Agent0_Installer_DXL.lss` creates `loginaudit.nsf` with the access control of Step 3, and the library, agents, views and forms in one run. You then continue with Step 4 and Step 8.
+`installer\Agent0_Installer_DXL.lss` creates `loginaudit.nsf` with the access control of Step 3, and imports the library, agents, views, forms and the two file resources `LoginActivityViewer.html` and `loginaudit-hook.js` in one run. The list comes from `nsf\MANIFEST.txt`. You then continue with Step 4 and Step 8.
 
 1. Notes client > **File > Application > New**: *Server* **Local**, *Title* `Installer scratch`, *File name* `installer_scratch.nsf`, template **-Blank-** > **OK**. (Only a container for the installer.)
 2. Designer > `installer_scratch.nsf` > **Code > Agents > New Agent**: *Name* `Installer`, *Type* **LotusScript**. Properties: *Trigger* **On event > Action menu selection**, *Target* **None**.
@@ -584,8 +586,8 @@ A sign-out link can be opened from another site; the only effect is that the use
    Leave all other lines. Save.
 5. Notes client > open `installer_scratch.nsf` > **Actions > Installer**. Expected on a first install: `CHECK ONLY - nothing was changed.` and `NOT FOUND` for `loginaudit.nsf` (correct: it does not exist yet). If it **finds** a `loginaudit.nsf`, someone created it already: use `UPDATE` in point 6 instead of `NEW`.
 6. Set `INSTALL_MODE` to `NEW`, save, run **Actions > Installer** again. Read the confirmation, answer **Yes**.
-7. Expected final report: `Installer finished and VERIFIED.`, `Forms: 2 of 2`, `Views: 4 of 4`, `Script libraries: 1 of 1`, `Agents: 6 of 6`, and `ACL: -Default- = Reader, Anonymous = Reader`. A message `imported WITH WARNINGS` means a compile error: the log `<REPO_FOLDER>\installer_*.log` names it.
-8. Set the three settings of Step 5 point 5 in `LoginAuditLib`, save. Continue with **Step 4**, then **Step 8** to Step 15.
+7. Expected final report: `Installer finished and VERIFIED.`, `Forms: 2 of 2`, `Views: 4 of 4`, `Script libraries: 1 of 1`, `Agents: 6 of 6`, `File resources: 2 of 2`, and `ACL: -Default- = Reader, Anonymous = Reader`. If only the file resources fail (*Stage 3 (file resources) failed*), everything else is installed: import the two files by hand (Step 11, A.1 point 1) and send the log `installer_resource_generated_dxl.log` / `installer_resources__2_files_.log` to the package maintainer *(verify: stage 3 has not yet been run on a server)*. A message `imported WITH WARNINGS` means a compile error: the log `<REPO_FOLDER>\installer_*.log` names it.
+8. Set the three settings of Step 5 point 5 in `LoginAuditLib`, save. Continue with **Step 4**, then **Steps 8, 9, 10**, the check in **Step 11 point 4**, then Steps 12 to 15.
 9. Delete `installer_scratch.nsf` afterwards.
 
 The installer never touches `domcfg.nsf` or `names.nsf`, never imports documents and never changes a login form. For later releases run it with `INSTALL_MODE = "UPDATE"` (R5).
@@ -867,7 +869,7 @@ After test 1 check the server console and `log.nsf` > *Miscellaneous Events*: no
 
 1. Back up `loginaudit.nsf`: **File > Application > New Copy** to *Local*, design and documents, with ACL (as Step 12a).
 2. Write down your changed settings in `LoginAuditLib` and in the agents (R2): an upgrade replaces them.
-3. Replace the code: open each element in Designer, select all, paste the new `.lss` file (Steps 5 and 6). Create any new element the `CHANGELOG.md` lists. (With the installer: Part 2 C with `INSTALL_MODE = "UPDATE"`.)
+3. Replace the code: open each element in Designer, select all, paste the new `.lss` file (Steps 5 and 6). Create any new element the `CHANGELOG.md` lists. (With the installer: Part 2 C with `INSTALL_MODE = "UPDATE"`; it also replaces the two file resources.)
 4. Put your settings back, save, sign everything (Step 8), `tell http restart`.
 5. If `CHANGELOG.md` lists changes to `LoginActivityViewer.html` or the login page: Step 11 (Designer: select the file resource > **Refresh**) and Step 12 (paste again with your settings).
 
@@ -913,7 +915,7 @@ nsf/                        the design that goes INTO loginaudit.nsf
   Agents/                   6 agents (*.lss)                          Step 6
   Views/  Forms/            DXL definitions (used by the installer; by hand: Step 7, Part 2 H)
   WebContent/               LoginActivityViewer.html                  Step 11
-  MANIFEST.txt              list the installer imports
+  MANIFEST.txt              list the installer imports (F form, V view, L library, A agent, R file resource)
 installer/                  Agent0_Installer_DXL.lss                  Part 2 C
 domcfg/                     login page files (the folder name is historical)
                             DominoEmbeddedForm.html    -> form in domcfg.nsf          Step 12 (readable source)
@@ -926,6 +928,6 @@ docs/screenshots/           pictures of the login page and Login Activity
 README.md  Deployment.md  Deployment.html  CHANGELOG.md  VERSION
 ```
 
-**For developers.** Code lives only in the `.lss` files; the installer builds the agent and library DXL from them at install time. `nsf/MANIFEST.txt` lists what is imported (`F` form, `V` view, `L` library, `A` agent). Rules checked by `tools/validate_dxl.py`: `<run>` holds plain text only; no whitespace between tags inside `par`, `field`, `code`, `column`; field types `text`, `number`, `datetime`, `names`, `keyword`, `richtext`, `readers`. `.lss` files must be ASCII and `Sub` / `Function` / `End` lines start in column 1 (`tools/lint_lss.py`). Before a release: `python3 tools/lint_lss.py .`, `python3 tools/validate_dxl.py nsf`, `python3 tools/validate_verse.py`, then `bash tools/bump-version.sh X.Y.Z`, a `CHANGELOG.md` entry, and `bash tools/github-sync.sh -m "release: vX.Y.Z"`.
+**For developers.** Code lives only in the `.lss` files; the installer builds the agent and library DXL from them at install time. `nsf/MANIFEST.txt` lists what is imported (`F` form, `V` view, `L` library, `A` agent, `R` file resource; the extension sets the MIME type). File resources are read as bytes, base64-encoded by the installer and imported as `<fileresource name=... mimetype=... charset=...><filedata>`, then looked up again by `$TITLE` among design notes whose `$Flags` contain `g`. Rules checked by `tools/validate_dxl.py`: `<run>` holds plain text only; no whitespace between tags inside `par`, `field`, `code`, `column`; field types `text`, `number`, `datetime`, `names`, `keyword`, `richtext`, `readers`. `.lss` files must be ASCII and `Sub` / `Function` / `End` lines start in column 1 (`tools/lint_lss.py`). Before a release: `python3 tools/lint_lss.py .`, `python3 tools/validate_dxl.py nsf`, `python3 tools/validate_verse.py`, then `bash tools/bump-version.sh X.Y.Z`, a `CHANGELOG.md` entry, and `bash tools/github-sync.sh -m "release: vX.Y.Z"`.
 
 **Verse extension details** (`verse/applications.json`, per HCL's [Extension Points](https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/extension-points/) and [Domino Server Deployment](https://opensource.hcltechsw.com/Verse-Extension-Documentation/docs/domino-server-deployment/)): `type` `com.ibm.action.link`, `id` `domino-login-activity`, `path` `com.ibm.navbar.order.96500` (96000–96999 = *More* menu), `title` `Login Activity`, `payload.link` absolute address of `LoginActivityViewer.html`, `payload.window_features` `width=1040,height=720,resizable=yes,scrollbars=yes`. Verse re-reads `applications.json` periodically, so later edits to the file need no restart; changes to the `notes.ini` lines do. HTTP provider instead of a local file: `VOP_Extensibility_Data_Provider_Name=httpDataProvider` and `VOP_Extensibility_Applications_Json_URL=https://<SERVER>/<path>/applications.json`.
