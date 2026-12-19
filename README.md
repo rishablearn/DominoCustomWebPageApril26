@@ -57,3 +57,11 @@ python3 tools/build_docs.py            # Deployment.md -> Deployment.html
 python3 tools/build_login_page.py      # DominoEmbeddedForm.html -> .min.html
 bash tools/github-sync.sh -m "msg"     # commit, rebase, push
 ```
+
+### Releasing a new version
+
+1. **Choose the number** ([Semantic Versioning](https://semver.org); the current one is in `VERSION`): bug fix `4.3.0` → `4.3.1`, backwards-compatible feature → `4.4.0`, breaking change → `5.0.0`.
+2. **Bump it everywhere:** `bash tools/bump-version.sh X.Y.Z`. It updates `VERSION`; the `Version :` header of every `nsf/ScriptLibraries/*.lss` and `nsf/Agents/*.lss`; `INSTALLER_VERSION` in the installer; the version in `LoginActivityViewer.html`, `DominoEmbeddedForm.html` (`version`, `versionDate`, footer) and `loginaudit-hook.js`; the **Version** / **Last Updated** lines of `README.md` and `Deployment.md`; and it rebuilds `DominoEmbeddedForm.min.html` and `Deployment.html`.
+3. **Changelog and checks:** add a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md` (move the *Unreleased* items into it), then run `lint_lss.py`, `validate_dxl.py` and `validate_verse.py` (above).
+4. **Re-deploy what changed** (Deployment.md R5): installer agent with `INSTALL_MODE = "UPDATE"` for the library, agents, views, forms and the two file resources; your settings back into `LoginAuditLib`; sign (Step 7); login page pasted again if it changed (Step 10c); Verse `applications.json` only if `verse/` changed (Step 11); `tell http restart`.
+5. **Commit and push:** `bash tools/github-sync.sh -m "release: vX.Y.Z"`.

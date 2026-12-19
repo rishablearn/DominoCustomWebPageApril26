@@ -41,7 +41,7 @@ Option Declare
 Const TARGET_SERVER = "<TARGET_SERVER>"          ' server to create the NSF on; the word LOCAL = this workstation
 Const TARGET_FILE = "loginaudit.nsf"             ' HOST (tracking) database, e.g. loginaudit.nsf or apps\loginaudit.nsf. Not recommended: domcfg.nsf (must already exist: UPDATE or CHECK only)
 Const TARGET_TITLE = "Login Audit"               ' title of the NEW database; an existing database keeps its title
-Const REPO_FOLDER = "<REPO_FOLDER_PATH>"         ' repository root (the folder that CONTAINS the nsf folder), AS SEEN BY THIS WORKSTATION, e.g. C:\Temp\DominoCustomWebPage or /Users/<you>/CascadeProjects/DominoCustomWebPageApril26
+Const REPO_FOLDER = "<REPO_FOLDER_PATH>"         ' repository root (the folder that CONTAINS the nsf folder), AS SEEN BY THIS WORKSTATION, e.g. C:\Temp\DominoCustomWebPage or /Users/<you>/LoginTracking
 Const SIGNER_ID = "<SIGNER_ID>"                  ' service ID that signs the app (Editor, new DB only). MUST be a member of REVIEW_GROUP (Readers fields apply to agents)
 Const REVIEW_GROUP = "LocalDomainAdmins"         ' Editor; reviews "not me" reports; must equal READER_ADMIN_GROUP in LoginAuditLib.lss
 Const SERVER_GROUP = "LocalDomainServers"        ' Manager (new DB only)

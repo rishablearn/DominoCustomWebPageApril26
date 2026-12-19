@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Removed
+- IDE-specific workflow folder; its release checklist is now in README, *Maintaining* > *Releasing a new version*. Installer example path for `REPO_FOLDER` made generic.
+
 ### Changed (documentation)
 - Deployment.md Part 1 is now **Install on a new server, Steps 0-13, installer first**: checklist, package on the PC, signing ID may run agents, create the installer agent, `CHECK`, `NEW` (creates `loginaudit.nsf`, ACL, DXL import of forms, views, library, agents, file resources) with the expected report and an error table for each run, ACL check, settings, schedule and sign (now including the two forms), restart, check five addresses (agents, viewer page, hook file), login form in `domcfg.nsf`, Verse, test, go live. The manual element-by-element installation moved to **Part 2 A** (A.1-A.6); former Part 2 A-C became B (own login form), C (sign-out); the installer section was folded into Part 1. All cross-references, R2 (installer settings added), R4 (installer rows), R5 (upgrade with the installer) and R8 follow the new numbering. README quick start, installer messages and code comments point to the new step numbers.
 
@@ -59,7 +62,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 ### Changed (documentation and artifacts)
 - Deployment.md section 7: table of every extension field with the matching rule from HCL's *Extension Points* and *Domino Server Deployment* pages; same-host requirement for the session cookie; documented no-restart behaviour for `applications.json` edits; sign-out step in the Verse test; time-spent note replaces the old duration note; new troubleshooting rows. Overview diagram shows `LogoutLanding` and idle-session closing.
 - `verse/*.json` descriptions mention sign-out and time spent.
-- `.windsurf/workflows/bump-version.md`: lists the hook and minified page, current re-deploy steps for `domcfg.nsf`; release checks include `validate_verse.py` (also in README, Deployment.md, `bump-version.sh`).
+- Release checklist (README, *Maintaining*): lists the hook and minified page, current re-deploy steps; release checks include `validate_verse.py` (also in Deployment.md and `bump-version.sh`).
 
 ## [4.2.0] - 2026-12-18
 
